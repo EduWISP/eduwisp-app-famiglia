@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<resources>
+    <string name="app_name">EduWISP Famiglia</string>
+    <string name="accesso_spiegazione">Accedi con l\'utente e la password che ti ha dato la scuola.</string>
+    <string name="server">Server della scuola</string>
+    <string name="utente">Utente</string>
+    <string name="password">Password</string>
+    <string name="accesso_demo">Demo con soli dati fittizi: utente demo, password demo (sola lettura).</string>
+    <string name="accedi">Accedi</string>
+    <string name="istituto">Istituto</string>
+    <string name="vedi_come">Vedi come</string>
+    <string name="esci">Esci</string>
+    <string name="banner_vedi_come">Stai vedendo come %1$s. Sola lettura, accesso registrato.</string>
+    <string name="banner_sola_lettura">Account in sola lettura: puoi guardare tutto ma non modificare nulla.</string>
+    <string name="esci_dalla_vista">Esci dalla vista</string>
+    <string name="nessun_figlio_collegato">Il tuo account non è collegato a uno studente di un istituto attivo. Se lavori nella scuola, usa l\'app EduWISP Scuola.</string>
+    <string name="nessun_figlio">Nessuno studente collegato al tuo account.</string>
+    <string name="maggiorenne_senza_consenso">È maggiorenne: vedi i suoi dati solo se lo consente dal suo tablet.</string>
+    <string name="nessuna_classe">Nessuna classe nell\'anno in corso</string>
+    <string name="nessun_tablet">Nessun tablet della scuola affidato</string>
+    <string name="tablet_non_conforme">%1$s · non rispetta le regole della scuola</string>
+    <string name="tablet_senza_contatto">%1$s · nessun contatto da 24 ore</string>
+    <string name="tablet_ok">%1$s · a posto</string>
+    <string name="indietro">← Indietro</string>
+    <string name="tablet_della_scuola">Tablet della scuola</string>
+    <string name="ultimo_contatto">Ultimo contatto: %1$s</string>
+    <string name="sblocchi_in_corso">Sbloccate ora dal docente</string>
+    <string name="sbloccata_fino">%1$s fino alle %2$s</string>
+    <string name="app_consentite_n">App consentite (%1$d)</string>
+    <string name="app_consentite_spiegazione">Le altre app restano bloccate sul tablet della scuola. Social, VPN e Tor sono sempre vietati.</string>
+    <string name="app_solo_per_lui">Approvate solo per questo studente: %1$s</string>
+    <string name="nessuna">nessuna</string>
+    <string name="richieste_di_app">Richieste di app</string>
+    <string name="richieste_spiegazione">Quando lo studente chiede un\'app dal tablet, puoi dare un parere favorevole motivato. Decide il docente.</string>
+    <string name="nessuna_richiesta">Nessuna richiesta.</string>
+    <string name="in_attesa">in attesa</string>
+    <string name="approvata">approvata</string>
+    <string name="respinta">respinta</string>
+    <string name="motivazione_studente">Motivazione dello studente: %1$s</string>
+    <string name="pareri_famiglia">Pareri della famiglia</string>
+    <string name="nessun_parere">Nessun parere.</string>
+    <string name="decisione">Decisione del docente: %1$s</string>
+    <string name="dai_parere">Il tuo parere</string>
+    <string name="motivazione_obbligatoria">Motivazione (obbligatoria)</string>
+    <string name="parere_favorevole">Do parere favorevole</string>
+    <string name="aggiorna_parere">Aggiorna il tuo parere</string>
+    <string name="parere_spiegazione">Il parere è solo favorevole e va motivato: la decisione finale è del docente. Il parere resta registrato e lo vedono docenti, coordinatore e dirigente.</string>
+    <string name="vedi_come_spiegazione">Guarda l\'app come la vede una famiglia: sola lettura, accesso registrato.</string>
+    <string name="cerca">Cerca per nome</string>
+    <string name="canale_richieste">Richieste di app</string>
+    <string name="notifica_titolo">Richieste di app da valutare</string>
+    <string name="menu_figli">I miei figli</string>
+    <string name="menu_richieste">Richieste di app</string>
+    <plurals name="notifica_testo">
+        <item quantity="one">%d richiesta aspetta il tuo parere</item>
+        <item quantity="other">%d richieste aspettano il tuo parere</item>
+    </plurals>
+    <plurals name="pareri_n">
+        <item quantity="one">%d parere della famiglia</item>
+        <item quantity="other">%d pareri della famiglia</item>
+    </plurals>
+</resources>

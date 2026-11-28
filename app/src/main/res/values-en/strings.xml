@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<resources>
+    <string name="app_name">EduWISP Family</string>
+    <string name="accesso_spiegazione">Sign in with the username and password the school gave you.</string>
+    <string name="server">School server</string>
+    <string name="utente">Username</string>
+    <string name="password">Password</string>
+    <string name="accesso_demo">Demo with fictitious data only: username demo, password demo (read-only).</string>
+    <string name="accedi">Sign in</string>
+    <string name="istituto">School</string>
+    <string name="vedi_come">View as</string>
+    <string name="esci">Sign out</string>
+    <string name="banner_vedi_come">You are viewing as %1$s. Read-only, access logged.</string>
+    <string name="banner_sola_lettura">Read-only account: you can look at everything but not change anything.</string>
+    <string name="esci_dalla_vista">Leave view</string>
+    <string name="nessun_figlio_collegato">Your account is not linked to a student of an active school. If you work at the school, use the EduWISP School app.</string>
+    <string name="nessun_figlio">No students linked to your account.</string>
+    <string name="maggiorenne_senza_consenso">Of age: you see their data only if they allow it from their tablet.</string>
+    <string name="nessuna_classe">No class in the current school year</string>
+    <string name="nessun_tablet">No school tablet assigned</string>
+    <string name="tablet_non_conforme">%1$s · does not follow the school rules</string>
+    <string name="tablet_senza_contatto">%1$s · no contact for 24 hours</string>
+    <string name="tablet_ok">%1$s · all good</string>
+    <string name="indietro">← Back</string>
+    <string name="tablet_della_scuola">School tablet</string>
+    <string name="ultimo_contatto">Last contact: %1$s</string>
+    <string name="sblocchi_in_corso">Unlocked now by the teacher</string>
+    <string name="sbloccata_fino">%1$s until %2$s</string>
+    <string name="app_consentite_n">Allowed apps (%1$d)</string>
+    <string name="app_consentite_spiegazione">Other apps stay blocked on the school tablet. Social media, VPNs and Tor are always blocked.</string>
+    <string name="app_solo_per_lui">Approved for this student only: %1$s</string>
+    <string name="nessuna">none</string>
+    <string name="richieste_di_app">App requests</string>
+    <string name="richieste_spiegazione">When the student asks for an app from the tablet, you can give a favourable opinion with a reason. The teacher decides.</string>
+    <string name="nessuna_richiesta">No requests.</string>
+    <string name="in_attesa">pending</string>
+    <string name="approvata">approved</string>
+    <string name="respinta">rejected</string>
+    <string name="motivazione_studente">Student\'s reason: %1$s</string>
+    <string name="pareri_famiglia">Family opinions</string>
+    <string name="nessun_parere">No opinions.</string>
+    <string name="decisione">Teacher\'s decision: %1$s</string>
+    <string name="dai_parere">Your opinion</string>
+    <string name="motivazione_obbligatoria">Reason (required)</string>
+    <string name="parere_favorevole">Give a favourable opinion</string>
+    <string name="aggiorna_parere">Update your opinion</string>
+    <string name="parere_spiegazione">The opinion can only be favourable and needs a reason: the teacher makes the final decision. It is recorded and visible to teachers, the class coordinator and the head teacher.</string>
+    <string name="vedi_come_spiegazione">See the app as a family sees it: read-only, access logged.</string>
+    <string name="cerca">Search by name</string>
+    <string name="canale_richieste">App requests</string>
+    <string name="notifica_titolo">App requests to review</string>
+    <string name="menu_figli">My children</string>
+    <string name="menu_richieste">App requests</string>
+    <plurals name="notifica_testo">
+        <item quantity="one">%d request is waiting for your opinion</item>
+        <item quantity="other">%d requests are waiting for your opinion</item>
+    </plurals>
+    <plurals name="pareri_n">
+        <item quantity="one">%d family opinion</item>
+        <item quantity="other">%d family opinions</item>
+    </plurals>
+</resources>

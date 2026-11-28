@@ -1,0 +1,22 @@
+EduWISP Famiglia è l'app per genitori e tutori degli studenti delle scuole che usano EduWISP, la piattaforma libera e gratuita per gestire i tablet della scuola nel rispetto della privacy dei minori.
+
+Per ogni figlio vedi:
+
+• la classe e lo stato del tablet della scuola (se rispetta le regole, ultimo contatto);
+• le app consentite sul tablet, comprese quelle approvate solo per lui; social, VPN e Tor sono sempre bloccati;
+• le app sbloccate in quel momento dal docente per la lezione;
+• le richieste di app fatte dal tablet.
+
+Richieste di app: quando tuo figlio chiede un'app, leggi la sua motivazione e puoi dare un parere favorevole motivato. La decisione finale è del docente, ed è anch'essa motivata e registrata.
+
+Figli maggiorenni: dalla maggiore età vedi i loro dati solo se lo consentono dal loro tablet.
+
+Privacy prima di tutto:
+• vedi solo i tuoi figli, come nel portale web della scuola;
+• nessun dato dei figli viene salvato sul telefono;
+• le notifiche dicono solo quante richieste aspettano il tuo parere, senza nomi;
+• nessuna pubblicità, nessuna statistica, nessun servizio di terzi.
+
+Ti servono l'indirizzo del server EduWISP della scuola e le credenziali che ti ha dato la scuola. Per provarla c'è la demo con soli dati inventati: server https://demo.eduwisp.org, utente demo, password demo (sola lettura), poi «Vedi come» una famiglia.
+
+Software libero (AGPL-3.0): https://github.com/EduWISP/eduwisp-app-famiglia · Documentazione: https://eduwisp.org/docs/

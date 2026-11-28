@@ -1,0 +1,54 @@
+# publiccode.yml — metadati per il catalogo Developers Italia / metadata for the Developers Italia catalogue
+publiccodeYmlVersion: "0"
+
+name: eduwisp-app-famiglia
+url: "https://github.com/EduWISP/eduwisp-app-famiglia"
+landingURL: "https://eduwisp.org/docs/decisioni/0022-app-mobili/"
+platforms:
+  - android
+
+categories:
+  - it-asset-management
+  - it-management
+
+developmentStatus: concept
+softwareType: "standalone/mobile"
+
+intendedAudience:
+  scope:
+    - education
+  countries:
+    - IT
+
+description:
+  it:
+    shortDescription: "EduWISP — App per le famiglie"
+    longDescription: "App Android per genitori e tutori: i propri figli, lo stato dei tablet della scuola, le app consentite e il parere motivato sulle richieste di app; i dati dei figli maggiorenni solo con il loro consenso. Fa parte di EduWISP, piattaforma open source e gratuita per la gestione dei dispositivi digitali di proprietà delle scuole, con MDM, gestione scolastica, Family Control e prevenzione del cyberbullismo. Il progetto è nelle prime fasi di sviluppo e rispetta come vincolo bloccante il GDPR e la normativa italiana su privacy e minori. Documentazione: https://eduwisp.org/docs/"
+    documentation: "https://eduwisp.org/docs/"
+    features:
+      - "App per genitori e tutori"
+  en:
+    shortDescription: "EduWISP — Family app"
+    longDescription: "Android app for parents and guardians: their children, school tablet status, allowed apps and reasoned opinions on app requests; adult students' data only with their consent. Part of EduWISP, a free and open-source platform to manage school-owned digital devices, with MDM, school management, family control and cyberbullying prevention. The project is in early development and treats GDPR and Italian law on privacy and minors as a blocking constraint. Documentation: https://eduwisp.org/docs/en/"
+    documentation: "https://eduwisp.org/docs/en/"
+    features:
+      - "App for parents and guardians"
+
+legal:
+  license: AGPL-3.0-or-later
+  mainCopyrightOwner: Michele Salerno
+
+organisation:
+  name: EduWISP
+  uri: "https://github.com/EduWISP"
+
+maintenance:
+  type: community
+  contacts:
+    - name: Michele Salerno
+
+localisation:
+  localisationReady: true
+  availableLanguages:
+    - it
+    - en
