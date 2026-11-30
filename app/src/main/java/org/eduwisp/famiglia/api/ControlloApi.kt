@@ -53,6 +53,18 @@ class ControlloApi(
         JSONObject(it).let { j -> j.getString("codice") to j.getInt("valido_minuti") }
     }
 
+    /** Codice per l'altro genitore, valido qualche ora e una sola volta. */
+    fun invito(id: Int): Esito<Pair<String, Int>> = chiama("POST", "figli/$id/invito", JSONObject()) {
+        JSONObject(it).let { j -> j.getString("codice") to j.getInt("valido_ore") }
+    }
+
+    fun accettaInvito(codice: String): Esito<FiglioControllo> =
+        chiama("POST", "inviti/accetta", JSONObject().put("codice", codice)) { FiglioControllo.da(JSONObject(it)) }
+
+    /** Smette di seguire il figlio; true se era l'ultimo familiare e i dati sono stati cancellati. */
+    fun esci(id: Int): Esito<Boolean> =
+        chiama("POST", "figli/$id/esci", JSONObject()) { JSONObject(it).optBoolean("figlio_cancellato") }
+
     /** Aggiorna solo i campi presenti in [campi] (chiavi come nell'API). */
     fun regole(id: Int, campi: JSONObject): Esito<Unit> = chiama("PUT", "figli/$id/regole", campi) { }
 
