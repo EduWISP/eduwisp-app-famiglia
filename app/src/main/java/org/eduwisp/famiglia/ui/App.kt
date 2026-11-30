@@ -232,7 +232,8 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
             )
         },
         bottomBar = {
-            if (voci.size > 1) {
+            // Con una sola voce la barra serve solo per tornarci da «Vedi come» o da un dettaglio.
+            if (voci.size > 1 || (voci.isNotEmpty() && pagina !is Pagina.Sezione)) {
                 NavigationBar {
                     voci.forEach { v ->
                         NavigationBarItem(
