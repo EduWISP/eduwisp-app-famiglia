@@ -1,0 +1,97 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Michele Salerno e i contributori di EduWISP
+package org.eduwisp.famiglia
+
+import org.eduwisp.famiglia.api.ControlloApi
+import org.eduwisp.famiglia.api.Esito
+import org.eduwisp.famiglia.ui.Tessere
+import org.eduwisp.famiglia.ui.minutiFinoAlMattino
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.LocalDateTime
+
+/** Controllo familiare completo (ADR-0024): solo dati fittizi. */
+class ControlloApiTest {
+    private val figlio = """
+        {"id":1,"nome":"Luca","data_nascita":"2013-05-10","maggiorenne":false,
+         "telefoni":[
+           {"id":"a","modello":"Vecchio","ultimo_contatto":"2026-11-29T10:00:00+00:00","protezioni":{"admin":false},
+            "protetto":false,"posizione":null,"rimozione_chiesta":false,"rimozione_consentita":true},
+           {"id":"b","modello":"Telefono","ultimo_contatto":"2026-11-30T10:00:00+00:00","protezioni":{"admin":true},
+            "protetto":true,"posizione":{"lat":40.66,"lon":16.6,"precisione":5,"il":"2026-11-30T10:00:00+00:00"},
+            "rimozione_chiesta":false,"rimozione_consentita":false}],
+         "avvisi_da_leggere":1,"richieste_in_attesa":1,
+         "regole":{"limite_giornaliero":60,"notte_dalle":"22:00","notte_fino":"07:00","app_bloccate":["com.example.gioco"],
+                   "limiti_app":{},"sempre_consentite":[],"pausa_fino":null},
+         "tempo_extra_oggi":30,
+         "uso":{"2026-11-29":{"totale":600,"app":[]},
+                "2026-11-30":{"totale":1500,"app":[{"pacchetto":"com.example.video","nome":"Video","secondi":1500}]}},
+         "richieste":[{"id":7,"minuti":30,"nota":"compiti","stato":"pending","il":"2026-11-30T10:00:00+00:00"}],
+         "avvisi":[{"id":3,"tipo":"silent","testo":"…","dettaglio":"10:00","il":"2026-11-30T10:00:00+00:00","letto":false}],
+         "familiari":["Anna Prova"]}
+    """.trimIndent()
+
+    @Test
+    fun schedaDelFiglio() {
+        val chiamate = mutableListOf<String>()
+        val api = ControlloApi("https://demo.example/", { "tok" }) { metodo, url, token, _ ->
+            chiamate += "$metodo $url $token"
+            200 to figlio
+        }
+        val f = (api.figlio(1) as Esito.Ok).valore
+        assertEquals("GET https://demo.example/api/family/v1/figli/1 tok", chiamate.single())
+        assertEquals(60, f.regole?.limiteGiornaliero)
+        assertEquals(listOf("b"), f.telefoniAttivi.map { it.id }) // il telefono liberato non conta
+        assertEquals(40.66, f.posizione!!.lat, 0.0)
+        assertEquals("2026-11-30", f.usoOggi!!.giorno)
+        assertEquals("Video", f.usoOggi!!.app.single().nome)
+        assertEquals("compiti", f.richieste.single().nota)
+    }
+
+    @Test
+    fun azioniDelGenitore() {
+        val chiamate = mutableListOf<Pair<String, String?>>()
+        val api = ControlloApi("https://demo.example", { "tok" }) { metodo, url, _, corpo ->
+            chiamate += "$metodo $url" to corpo
+            if (metodo == "DELETE") 204 to "" else 200 to "{}"
+        }
+        api.pausa(1, 15)
+        api.regole(1, JSONObject().put("limite_giornaliero", JSONObject.NULL))
+        api.decidiTempoExtra(7, true)
+        assertTrue(api.togliTelefono("b") is Esito.Ok)
+        assertEquals(
+            listOf(
+                "POST https://demo.example/api/family/v1/figli/1/pausa",
+                "PUT https://demo.example/api/family/v1/figli/1/regole",
+                "POST https://demo.example/api/family/v1/tempo-extra/7",
+                "DELETE https://demo.example/api/family/v1/telefoni/b",
+            ),
+            chiamate.map { it.first },
+        )
+        assertEquals(15, JSONObject(chiamate[0].second!!).getInt("minuti"))
+        assertTrue(JSONObject(chiamate[1].second!!).isNull("limite_giornaliero"))
+    }
+
+    @Test
+    fun serverSenzaControlloFamiliare() {
+        val api = ControlloApi("https://demo.example", { "tok" }) { _, _, _, _ -> 404 to "<html>Not found</html>" }
+        assertEquals(404, (api.figli() as Esito.Errore).codice)
+    }
+
+    @Test
+    fun tessereDellaMappa() {
+        // Matera, zoom 16
+        assertEquals(35789, Tessere.x(16.6, 16).toInt())
+        assertEquals(24651, Tessere.y(40.666, 16).toInt())
+        assertEquals("https://demo.example/tiles/16/35789/24651.png", Tessere.url("https://demo.example/", 16, 35789, 24651))
+    }
+
+    @Test
+    fun pausaFinoAlMattino() {
+        assertEquals(9 * 60, minutiFinoAlMattino(LocalDateTime.of(2026, 11, 30, 22, 0)))
+        assertEquals(60, minutiFinoAlMattino(LocalDateTime.of(2026, 11, 30, 6, 0)))
+        assertEquals(24 * 60, minutiFinoAlMattino(LocalDateTime.of(2026, 11, 30, 7, 0)))
+    }
+}

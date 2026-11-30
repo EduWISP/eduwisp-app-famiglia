@@ -31,6 +31,13 @@ class ControlloWorker(context: Context, params: WorkerParameters) : Worker(conte
     override fun doWork(): Result {
         val sessione = Sessione(applicationContext)
         if (!sessione.connesso) return Result.success()
+        // Controllo familiare completo: avvisi (protezione spenta, telefono muto) e richieste del figlio.
+        val figli = sessione.controllo().figli()
+        if (figli is Esito.Ok) {
+            val novita = figli.valore.sumOf { it.avvisiDaLeggere + it.richiesteInAttesa }
+            if (nuoveDaNotificare(novita, sessione.ultimeNovitaControllo)) Controllo.notificaControllo(applicationContext, novita)
+            sessione.ultimeNovitaControllo = novita
+        }
         return when (val e = sessione.api().riepilogo()) {
             is Esito.Ok -> {
                 if (nuoveDaNotificare(e.valore, sessione.ultimeInAttesa)) Controllo.notifica(applicationContext, e.valore)
@@ -57,7 +64,20 @@ object Controllo {
             .enqueueUniquePeriodicWork("eduwisp-famiglia-controllo", ExistingPeriodicWorkPolicy.KEEP, richiesta)
     }
 
-    fun notifica(context: Context, quante: Int) {
+    fun notifica(context: Context, quante: Int) = mostra(
+        context, CANALE, R.string.canale_richieste, 1,
+        context.getString(R.string.notifica_titolo),
+        context.resources.getQuantityString(R.plurals.notifica_testo, quante, quante),
+    )
+
+    /** Senza nomi: la notifica compare sulla schermata di blocco. */
+    fun notificaControllo(context: Context, quante: Int) = mostra(
+        context, "controllo", R.string.canale_controllo, 2,
+        context.getString(R.string.notifica_controllo_titolo),
+        context.resources.getQuantityString(R.plurals.notifica_controllo_testo, quante, quante),
+    )
+
+    private fun mostra(context: Context, canale: String, nomeCanale: Int, id: Int, titolo: String, testo: String) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
@@ -65,19 +85,19 @@ object Controllo {
         }
         val nm = context.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel(CANALE, context.getString(R.string.canale_richieste), NotificationManager.IMPORTANCE_DEFAULT),
+            NotificationChannel(canale, context.getString(nomeCanale), NotificationManager.IMPORTANCE_DEFAULT),
         )
         val apri = PendingIntent.getActivity(
             context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
         )
-        val n = android.app.Notification.Builder(context, CANALE)
+        val n = android.app.Notification.Builder(context, canale)
             .setSmallIcon(R.drawable.ic_eduwisp)
-            .setContentTitle(context.getString(R.string.notifica_titolo))
-            .setContentText(context.resources.getQuantityString(R.plurals.notifica_testo, quante, quante))
+            .setContentTitle(titolo)
+            .setContentText(testo)
             .setContentIntent(apri)
             .setAutoCancel(true)
             .setVisibility(android.app.Notification.VISIBILITY_PRIVATE)
             .build()
-        nm.notify(1, n)
+        nm.notify(id, n)
     }
 }
