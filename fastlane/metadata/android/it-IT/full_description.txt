@@ -11,12 +11,26 @@ Richieste di app: quando tuo figlio chiede un'app, leggi la sua motivazione e pu
 
 Figli maggiorenni: dalla maggiore età vedi i loro dati solo se lo consentono dal loro tablet.
 
+CONTROLLO FAMILIARE (facoltativo) — monitoraggio del telefono personale di tuo figlio
+Se lo scegli, puoi seguire anche il telefono personale di tuo figlio minorenne. Sul telefono del figlio va installata l'app «EduWISP Controllo familiare» e la colleghi con un codice. Da qui:
+• vedi dove si trova il telefono adesso, sulla mappa OpenStreetMap (solo l'ultima posizione, nessuno storico);
+• vedi quanto usa le app oggi;
+• imposti il tempo al giorno, la pausa notturna e le app bloccate, e puoi mettere in pausa il telefono;
+• rispondi sì o no alle sue richieste di tempo in più;
+• ricevi un avviso se una protezione viene spenta o il telefono smette di comunicare;
+• l'altro genitore si aggiunge con un codice di invito.
+
+Il controllo non è mai nascosto: sul telefono del figlio una notifica sempre visibile dice che è attivo e chi vede la posizione, e il figlio vede le stesse regole che vedi tu. Telefonare, anche ai numeri di emergenza, resta sempre possibile. Dai 18 anni il ragazzo decide da solo se condividere la posizione e può togliere l'app. È pensato solo per genitori e tutori di figli minorenni: non usarlo per controllare altre persone.
+
+La scuola non vede mai posizione, mappe e uso del telefono personale: sono dati solo della famiglia.
+
 Privacy prima di tutto:
 • vedi solo i tuoi figli, come nel portale web della scuola;
+• la posizione del figlio viene mostrata e non salvata sul tuo telefono; le tessere della mappa arrivano dal server, così i servizi esterni non vedono dove si trova;
 • nessun dato dei figli viene salvato sul telefono;
 • le notifiche dicono solo quante richieste aspettano il tuo parere, senza nomi;
 • nessuna pubblicità, nessuna statistica, nessun servizio di terzi.
 
-Ti servono l'indirizzo del server EduWISP della scuola e le credenziali che ti ha dato la scuola. Per provarla c'è la demo con soli dati inventati: server https://demo.eduwisp.org, utente demo, password demo (sola lettura), poi «Vedi come» una famiglia.
+Ti servono l'indirizzo del server EduWISP della scuola e le credenziali che ti ha dato la scuola. Per provarla c'è la demo con soli dati inventati: server https://demo.eduwisp.org, utente demo, password demo (sola lettura), poi «Vedi come» una famiglia; nella scheda «Controllo familiare» c'è una figlia di esempio.
 
 Software libero (AGPL-3.0): https://github.com/EduWISP/eduwisp-app-famiglia · Documentazione: https://eduwisp.org/docs/
