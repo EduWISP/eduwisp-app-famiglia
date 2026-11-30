@@ -11,12 +11,26 @@ App requests: when your child asks for an app, you read their reason and can giv
 
 Adult children: once they come of age, you see their data only if they allow it from their tablet.
 
+FAMILY CONTROL (optional) — monitoring your child's personal phone
+If you choose to, you can also follow your minor child's personal phone. Install the «EduWISP Family Control» app on the child's phone and pair it with a code. From here:
+• see where the phone is now on an OpenStreetMap map (latest location only, no history);
+• see today's app usage;
+• set daily time, night pause and blocked apps, and pause the phone;
+• answer yes or no to requests for more time;
+• get an alert if a protection is turned off or the phone stops communicating;
+• the other parent joins with an invite code.
+
+Control is never hidden: on the child's phone a permanent notification says it is active and who sees the location, and the child sees the same rules you see. Calling, including emergency numbers, is always possible. From 18 the young person decides alone whether to share the location and can remove the app. It is meant only for parents and guardians of minor children: do not use it to monitor other people.
+
+The school never sees location, maps or personal phone usage: these data belong to the family only.
+
 Privacy first:
 • you only see your own children, as in the school web portal;
+• your child's location is shown, not stored on your phone; map tiles come through the server, so outside services do not see where your child is;
 • no data about your children is stored on the phone;
 • notifications only say how many requests are waiting for your opinion, without names;
 • no ads, no analytics, no third-party services.
 
-You need the address of the school's EduWISP server and the credentials the school gave you. To try it there is a demo with fictitious data only: server https://demo.eduwisp.org, username demo, password demo (read-only), then "View as" a family.
+You need the address of the school's EduWISP server and the credentials the school gave you. To try it there is a demo with fictitious data only: server https://demo.eduwisp.org, username demo, password demo (read-only), then "View as" a family; the "Family control" tab has an example daughter.
 
 Free software (AGPL-3.0): https://github.com/EduWISP/eduwisp-app-famiglia · Documentation: https://eduwisp.org/docs/en/
