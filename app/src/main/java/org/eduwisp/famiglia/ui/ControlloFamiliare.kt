@@ -139,6 +139,7 @@ fun ElencoControllo(sessione: Sessione, solaLettura: Boolean, onFiglio: (Int) ->
     var giro by remember { mutableIntStateOf(0) }
     var stato by remember { mutableStateOf<Esito<List<FiglioControllo>>?>(null) }
     var aggiungi by remember { mutableStateOf(false) }
+    var invito by remember { mutableStateOf(false) }
     LaunchedEffect(giro) { stato = suspendIo { sessione.controllo().figli() } }
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         item {
@@ -160,9 +161,19 @@ fun ElencoControllo(sessione: Sessione, solaLettura: Boolean, onFiglio: (Int) ->
                     item {
                         Spacer(Modifier.height(8.dp))
                         BottoneGrande(stringResource(R.string.cf_aggiungi_figlio)) { aggiungi = true }
+                        OutlinedButton(onClick = { invito = true }, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                            Text(stringResource(R.string.cf_ho_codice_invito))
+                        }
                     }
                 }
             }
+        }
+    }
+    if (invito) {
+        AccettaInvito(sessione, { invito = false }) {
+            invito = false
+            giro++
+            onFiglio(it)
         }
     }
     if (aggiungi) {
@@ -195,6 +206,41 @@ private fun SchedaBreve(f: FiglioControllo, onClick: () -> Unit) {
             if (f.richiesteInAttesa > 0) Text(stringResource(R.string.cf_richieste_attesa, f.richiesteInAttesa), color = MaterialTheme.colorScheme.primary)
         }
     }
+}
+
+@Composable
+private fun AccettaInvito(sessione: Sessione, chiudi: () -> Unit, fatto: (Int) -> Unit) {
+    val scope = rememberCoroutineScope()
+    var codice by remember { mutableStateOf("") }
+    var errore by remember { mutableStateOf<String?>(null) }
+    AlertDialog(
+        onDismissRequest = chiudi,
+        title = { Text(stringResource(R.string.cf_ho_codice_invito)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.cf_invito_inserisci))
+                OutlinedTextField(
+                    codice,
+                    { v -> codice = v.uppercase().filter { it.isLetterOrDigit() }.take(10) },
+                    label = { Text(stringResource(R.string.cf_codice_invito)) },
+                    singleLine = true,
+                    textStyle = MaterialTheme.typography.headlineSmall.copy(fontFamily = FontFamily.Monospace),
+                )
+                errore?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            }
+        },
+        confirmButton = {
+            Button(enabled = codice.length == 10, onClick = {
+                scope.launch {
+                    when (val e = suspendIo { sessione.controllo().accettaInvito(codice) }) {
+                        is Esito.Ok -> fatto(e.valore.id)
+                        else -> errore = messaggio(e)
+                    }
+                }
+            }) { Text(stringResource(R.string.cf_continua)) }
+        },
+        dismissButton = { TextButton(onClick = chiudi) { Text(stringResource(R.string.cf_annulla)) } },
+    )
 }
 
 @Composable
@@ -257,6 +303,8 @@ fun SchedaFiglioControllo(sessione: Sessione, id: Int, solaLettura: Boolean, onI
     var modificaRegole by remember { mutableStateOf(false) }
     var confermaRimozione by remember { mutableStateOf<String?>(null) }
     var togli by remember { mutableStateOf<String?>(null) }
+    var invita by remember { mutableStateOf(false) }
+    var esci by remember { mutableStateOf(false) }
     LaunchedEffect(id, giro) { stato = suspendIo { sessione.controllo().figlio(id) } }
     // Si aggiorna da sola ogni minuto: la posizione e l'uso cambiano.
     LaunchedEffect(id) {
@@ -444,8 +492,19 @@ fun SchedaFiglioControllo(sessione: Sessione, id: Int, solaLettura: Boolean, onI
                 }
             }
         }
+        // 8. Chi segue il figlio.
         item {
-            Text(stringResource(R.string.cf_familiari, f.familiari.joinToString(", ")), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 12.dp))
+            Scheda(stringResource(R.string.cf_famiglia)) {
+                Text(stringResource(R.string.cf_familiari, f.familiari.joinToString(", ")))
+                if (!solaLettura) {
+                    if (f.familiari.size < 2) Text(stringResource(R.string.cf_invita_perche), style = MaterialTheme.typography.bodySmall)
+                    OutlinedButton(onClick = { invita = true }, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.cf_invita))
+                    }
+                    TextButton(onClick = { esci = true }) { Text(stringResource(R.string.cf_smetti, f.nome)) }
+                }
+            }
+            Spacer(Modifier.height(16.dp))
         }
     }
 
@@ -455,6 +514,34 @@ fun SchedaFiglioControllo(sessione: Sessione, id: Int, solaLettura: Boolean, onI
             modificaRegole = false
             esegui { sessione.controllo().regole(f.id, campi) }
         }
+    }
+    if (invita && f != null) Invita(sessione, f) { invita = false }
+    if (esci && f != null) {
+        val ultimo = f.familiari.size <= 1
+        AlertDialog(
+            onDismissRequest = { esci = false },
+            title = { Text(stringResource(R.string.cf_smetti, f.nome)) },
+            text = {
+                Text(
+                    stringResource(
+                        if (ultimo) R.string.cf_smetti_ultimo else R.string.cf_smetti_spiegazione,
+                        f.nome,
+                    ),
+                )
+            },
+            confirmButton = {
+                Button(onClick = {
+                    esci = false
+                    scope.launch {
+                        val e = suspendIo { sessione.controllo().esci(f.id) }
+                        if (e is Esito.Ok) onIndietro() else avviso = messaggio(e)
+                    }
+                }, colors = if (ultimo) ButtonDefaults.buttonColors(containerColor = Rosso) else ButtonDefaults.buttonColors()) {
+                    Text(stringResource(R.string.cf_smetti_conferma))
+                }
+            },
+            dismissButton = { TextButton(onClick = { esci = false }) { Text(stringResource(R.string.cf_annulla)) } },
+        )
     }
     togli?.let { tel ->
         AlertDialog(
@@ -498,6 +585,7 @@ private fun testoAvviso(tipo: String, dettaglio: String): String = when (tipo) {
     "silent" -> stringResource(R.string.cf_avviso_silenzio)
     "removal" -> stringResource(R.string.cf_avviso_rimozione)
     "extra_time" -> stringResource(R.string.cf_avviso_tempo)
+    "guardian" -> stringResource(R.string.cf_avviso_familiare, dettaglio)
     else -> dettaglio
 }
 
@@ -538,6 +626,43 @@ private fun CodiceCollegamento(sessione: Sessione, f: FiglioControllo, chiudi: (
             }
         },
         confirmButton = { Button(onClick = chiudi) { Text(stringResource(R.string.cf_fatto)) } },
+    )
+}
+
+@Composable
+private fun Invita(sessione: Sessione, f: FiglioControllo, chiudi: () -> Unit) {
+    val ctx = LocalContext.current
+    var codice by remember { mutableStateOf<Esito<Pair<String, Int>>?>(null) }
+    LaunchedEffect(Unit) { codice = suspendIo { sessione.controllo().invito(f.id) } }
+    AlertDialog(
+        onDismissRequest = chiudi,
+        title = { Text(stringResource(R.string.cf_invita)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                when (val c = codice) {
+                    null -> Text(stringResource(R.string.cf_caricamento))
+                    is Esito.Ok -> {
+                        Text(stringResource(R.string.cf_invito_passi, f.nome))
+                        Text(
+                            c.valore.first.chunked(5).joinToString(" "),
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 32.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Text(stringResource(R.string.cf_invito_valido, c.valore.second), style = MaterialTheme.typography.bodySmall)
+                        Button(onClick = {
+                            val testo = ctx.getString(R.string.cf_invito_messaggio, f.nome, c.valore.first, c.valore.second)
+                            val invio = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, testo)
+                            ctx.startActivity(Intent.createChooser(invio, null))
+                        }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.cf_condividi)) }
+                    }
+                    else -> Text(messaggio(c).orEmpty(), color = MaterialTheme.colorScheme.error)
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = chiudi) { Text(stringResource(R.string.cf_fatto)) } },
     )
 }
 
