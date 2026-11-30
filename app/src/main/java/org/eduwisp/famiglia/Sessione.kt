@@ -6,6 +6,7 @@ import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import org.eduwisp.famiglia.api.ControlloApi
 import org.eduwisp.famiglia.api.EduApi
 import java.security.KeyStore
 import javax.crypto.Cipher
@@ -34,11 +35,19 @@ class Sessione(context: Context) {
         get() = prefs.getInt("ultime_in_attesa", 0)
         set(v) = prefs.edit().putInt("ultime_in_attesa", v).apply()
 
+    /** Avvisi e richieste del controllo familiare già notificati. */
+    var ultimeNovitaControllo: Int
+        get() = prefs.getInt("ultime_novita_controllo", 0)
+        set(v) = prefs.edit().putInt("ultime_novita_controllo", v).apply()
+
     val connesso: Boolean get() = token != null
 
     fun api() = EduApi(server, { token }, { ruolo })
 
-    fun esci() = prefs.edit().remove("token").remove("ruolo").remove("ultime_in_attesa").apply()
+    /** Controllo familiare completo (ADR-0024): stesso accesso, dati separati dalla scuola. */
+    fun controllo() = ControlloApi(server, { token })
+
+    fun esci() = prefs.edit().remove("token").remove("ruolo").remove("ultime_in_attesa").remove("ultime_novita_controllo").apply()
 
     companion object {
         const val SERVER_PREDEFINITO = "https://demo.eduwisp.org"

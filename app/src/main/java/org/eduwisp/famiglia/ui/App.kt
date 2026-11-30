@@ -58,6 +58,7 @@ import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
+import org.eduwisp.famiglia.BuildConfig
 import org.eduwisp.famiglia.R
 import org.eduwisp.famiglia.Sessione
 import org.eduwisp.famiglia.api.Esito
@@ -81,6 +82,11 @@ fun messaggio(e: Esito<*>): String? = when (e) {
 }
 
 private suspend fun <T> io(blocco: () -> T): T = withContext(Dispatchers.IO) { blocco() }
+
+internal suspend fun <T> suspendIo(blocco: () -> T): T = io(blocco)
+
+/** Voce del controllo familiare completo: la aggiunge l'app se il server ha il modulo (ADR-0024). */
+private const val CONTROLLO = "controllo"
 
 @Composable
 fun AppFamiglia(sessione: Sessione) {
@@ -118,7 +124,8 @@ private fun Accesso(sessione: Sessione, onFatto: () -> Unit) {
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), modifier = Modifier.fillMaxWidth())
         if (server.trimEnd('/') == Sessione.SERVER_PREDEFINITO) Text(stringResource(R.string.accesso_demo))
         errore?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        Button(enabled = !attesa && utente.isNotBlank() && password.isNotBlank() && server.startsWith("https://"), onClick = {
+        Button(enabled = !attesa && utente.isNotBlank() && password.isNotBlank() &&
+            (server.startsWith("https://") || (BuildConfig.DEBUG && server.startsWith("http://10.0.2.2"))), onClick = {
             attesa = true
             errore = null
             scope.launch {
@@ -140,6 +147,7 @@ private sealed interface Pagina {
     data class Sezione(val id: String) : Pagina
     data class DettaglioFiglio(val id: Int) : Pagina
     data class DettaglioRichiesta(val id: Int, val daFiglio: Int?) : Pagina
+    data class DettaglioControllo(val id: Int) : Pagina
     data object VediCome : Pagina
 }
 
@@ -152,6 +160,12 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
     var pagina by remember { mutableStateOf<Pagina?>(null) }
     var aggiorna by remember { mutableIntStateOf(0) }
     var menuRuoli by remember { mutableStateOf(false) }
+    // null finché non si sa; poi se il server ha il controllo familiare completo.
+    var controllo by remember { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(aggiorna) {
+        val e = io { sessione.controllo().figli() }
+        controllo = e is Esito.Ok || (e is Esito.Errore && e.codice != 404)
+    }
 
     LaunchedEffect(aggiorna) {
         when (val e = io { sessione.api().io() }) {
@@ -166,7 +180,8 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
                 }
                 io = dati
                 errore = null
-                val menu = if (dati.ruoloAttualeFamiglia) dati.menu else emptyList()
+                val menu = (if (dati.ruoloAttualeFamiglia) dati.menu else emptyList()) +
+                    listOfNotNull(VoceMenu(CONTROLLO, "").takeIf { controllo == true })
                 if (pagina == null || pagina is Pagina.Sezione && menu.none { it.id == (pagina as Pagina.Sezione).id }) {
                     pagina = menu.firstOrNull()?.let { Pagina.Sezione(it.id) }
                         ?: if (dati.amministratore) Pagina.VediCome else null
@@ -177,7 +192,12 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
         }
     }
     val dati = io
-    val voci = if (dati?.ruoloAttualeFamiglia == true) dati.menu else emptyList()
+    val voci = (if (dati?.ruoloAttualeFamiglia == true) dati.menu else emptyList()) +
+        listOfNotNull(VoceMenu(CONTROLLO, "").takeIf { controllo == true && dati?.vediCome == null })
+    // Senza ruoli nella scuola si apre direttamente il controllo familiare.
+    LaunchedEffect(controllo, dati) {
+        if (pagina == null && controllo == true && dati != null && dati.vediCome == null) pagina = Pagina.Sezione(CONTROLLO)
+    }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -246,6 +266,7 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
                 is Pagina.Sezione -> when (p.id) {
                     "figli" -> ElencoFigli(sessione) { pagina = Pagina.DettaglioFiglio(it) }
                     "richieste" -> ElencoRichieste(sessione) { pagina = Pagina.DettaglioRichiesta(it, null) }
+                    CONTROLLO -> ElencoControllo(sessione, solaLettura) { pagina = Pagina.DettaglioControllo(it) }
                     else -> Text(p.id, Modifier.padding(16.dp))
                 }
                 is Pagina.DettaglioFiglio -> DettaglioFiglio(sessione, p.id,
@@ -253,6 +274,9 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
                     onIndietro = { pagina = Pagina.Sezione("figli") })
                 is Pagina.DettaglioRichiesta -> DettaglioRichiesta(sessione, p.id, solaLettura) {
                     pagina = p.daFiglio?.let { Pagina.DettaglioFiglio(it) } ?: Pagina.Sezione("richieste")
+                }
+                is Pagina.DettaglioControllo -> SchedaFiglioControllo(sessione, p.id, solaLettura) {
+                    pagina = Pagina.Sezione(CONTROLLO)
                 }
                 Pagina.VediCome -> VediCome(sessione) {
                     pagina = null
@@ -469,6 +493,7 @@ private fun VediCome(sessione: Sessione, onAttivata: () -> Unit) {
 private fun voceIcona(id: String): Int? = when (id) {
     "richieste" -> R.drawable.ic_richieste
     "figli" -> R.drawable.ic_figli
+    CONTROLLO -> R.drawable.ic_controllo
     else -> null
 }
 
@@ -477,5 +502,6 @@ private fun voceIcona(id: String): Int? = when (id) {
 private fun voceTitolo(v: VoceMenu): String = when (v.id) {
     "richieste" -> stringResource(R.string.menu_richieste)
     "figli" -> stringResource(R.string.menu_figli)
+    CONTROLLO -> stringResource(R.string.menu_controllo)
     else -> v.titolo
 }

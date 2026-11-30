@@ -1,0 +1,608 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Michele Salerno e i contributori di EduWISP
+package org.eduwisp.famiglia.ui
+
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.text.format.DateUtils
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Badge
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import org.eduwisp.famiglia.R
+import org.eduwisp.famiglia.Sessione
+import org.eduwisp.famiglia.api.Esito
+import org.eduwisp.famiglia.api.FiglioControllo
+import org.eduwisp.famiglia.api.RegoleFiglio
+import org.json.JSONArray
+import org.json.JSONObject
+import java.time.Duration
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.OffsetDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
+
+private val Verde = Color(0xFF0F766E)
+private val Rosso = Color(0xFFB91C1C)
+
+/** «2026-11-30T09:00:00+00:00» → millisecondi; null se non leggibile. */
+private fun ms(iso: String?): Long? = try {
+    iso?.let { OffsetDateTime.parse(it).toInstant().toEpochMilli() }
+} catch (e: DateTimeParseException) {
+    null
+}
+
+/** «5 minuti fa» nella lingua del telefono. */
+@Composable
+private fun fa(iso: String?): String {
+    val t = ms(iso) ?: return stringResource(R.string.cf_mai)
+    val adesso = System.currentTimeMillis()
+    return if (adesso - t < 60_000) {
+        stringResource(R.string.cf_adesso)
+    } else {
+        DateUtils.getRelativeTimeSpanString(t, adesso, DateUtils.MINUTE_IN_MILLIS).toString()
+    }
+}
+
+private fun oraLocale(iso: String?): String = try {
+    iso?.let { OffsetDateTime.parse(it).atZoneSameInstant(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm")) }.orEmpty()
+} catch (e: DateTimeParseException) {
+    ""
+}
+
+fun durata(secondi: Long): String {
+    val min = secondi / 60
+    return when {
+        min >= 60 && min % 60 == 0L -> "${min / 60} h"
+        min >= 60 -> "${min / 60} h ${min % 60} min"
+        else -> "$min min"
+    }
+}
+
+/** Minuti da adesso alle 7 di domattina, per la pausa «fino a domattina». */
+fun minutiFinoAlMattino(adesso: LocalDateTime = LocalDateTime.now()): Int {
+    var mattino = adesso.toLocalDate().atTime(7, 0)
+    if (!mattino.isAfter(adesso)) mattino = mattino.plusDays(1)
+    return Duration.between(adesso, mattino).toMinutes().toInt().coerceIn(1, 24 * 60)
+}
+
+@Composable
+private fun Scheda(
+    titolo: String? = null,
+    colore: Color = MaterialTheme.colorScheme.surfaceVariant,
+    contenuto: @Composable () -> Unit,
+) = Card(Modifier.fillMaxWidth().padding(vertical = 6.dp), colors = CardDefaults.cardColors(containerColor = colore)) {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        titolo?.let { Text(it, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold) }
+        contenuto()
+    }
+}
+
+@Composable
+private fun BottoneGrande(testo: String, abilitato: Boolean = true, azione: () -> Unit) =
+    Button(onClick = azione, enabled = abilitato, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(testo) }
+
+// --- Elenco ----------------------------------------------------------------------
+
+@Composable
+fun ElencoControllo(sessione: Sessione, solaLettura: Boolean, onFiglio: (Int) -> Unit) {
+    var giro by remember { mutableIntStateOf(0) }
+    var stato by remember { mutableStateOf<Esito<List<FiglioControllo>>?>(null) }
+    var aggiungi by remember { mutableStateOf(false) }
+    LaunchedEffect(giro) { stato = suspendIo { sessione.controllo().figli() } }
+    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        item {
+            Text(stringResource(R.string.cf_spiegazione), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 12.dp))
+        }
+        when (val s = stato) {
+            null -> item { Text(stringResource(R.string.cf_caricamento)) }
+            is Esito.Errore -> item {
+                Text(
+                    if (s.codice == 404) stringResource(R.string.cf_non_attivo) else s.messaggio,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+            is Esito.Rete -> item { Text(messaggio(s).orEmpty(), color = MaterialTheme.colorScheme.error) }
+            is Esito.Ok -> {
+                items(s.valore, key = { it.id }) { f -> SchedaBreve(f) { onFiglio(f.id) } }
+                if (s.valore.isEmpty()) item { Text(stringResource(R.string.cf_nessun_figlio), Modifier.padding(vertical = 8.dp)) }
+                if (!solaLettura) {
+                    item {
+                        Spacer(Modifier.height(8.dp))
+                        BottoneGrande(stringResource(R.string.cf_aggiungi_figlio)) { aggiungi = true }
+                    }
+                }
+            }
+        }
+    }
+    if (aggiungi) {
+        AggiungiFiglio(sessione, { aggiungi = false }) {
+            aggiungi = false
+            giro++
+            onFiglio(it)
+        }
+    }
+}
+
+@Composable
+private fun SchedaBreve(f: FiglioControllo, onClick: () -> Unit) {
+    Card(
+        Modifier.fillMaxWidth().padding(vertical = 6.dp).clickable(onClick = onClick),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(f.nome, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                val da = f.avvisiDaLeggere + f.richiesteInAttesa
+                if (da > 0) Badge { Text("$da") }
+            }
+            when {
+                f.telefoni.isEmpty() -> Text(stringResource(R.string.cf_nessun_telefono))
+                f.telefoniAttivi.all { it.protetto } -> Text("✓ " + stringResource(R.string.cf_tutto_a_posto), color = Verde)
+                else -> Text("⚠ " + stringResource(R.string.cf_protezione_spenta), color = Rosso)
+            }
+            f.posizione?.let { Text(stringResource(R.string.cf_posizione_di, fa(it.il)), style = MaterialTheme.typography.bodySmall) }
+            if (f.richiesteInAttesa > 0) Text(stringResource(R.string.cf_richieste_attesa, f.richiesteInAttesa), color = MaterialTheme.colorScheme.primary)
+        }
+    }
+}
+
+@Composable
+private fun AggiungiFiglio(sessione: Sessione, chiudi: () -> Unit, fatto: (Int) -> Unit) {
+    val scope = rememberCoroutineScope()
+    var nome by remember { mutableStateOf("") }
+    var anno by remember { mutableStateOf("") }
+    var errore by remember { mutableStateOf<String?>(null) }
+    AlertDialog(
+        onDismissRequest = chiudi,
+        title = { Text(stringResource(R.string.cf_aggiungi_figlio)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(nome, { nome = it.take(60) }, label = { Text(stringResource(R.string.cf_nome)) }, singleLine = true)
+                OutlinedTextField(
+                    anno,
+                    { v -> anno = v.filter { it.isDigit() || it == '/' }.take(10) },
+                    label = { Text(stringResource(R.string.cf_nascita)) },
+                    placeholder = { Text("15/05/2013") },
+                    supportingText = { Text(stringResource(R.string.cf_nascita_perche)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                )
+                errore?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            }
+        },
+        confirmButton = {
+            Button(enabled = nome.isNotBlank(), onClick = {
+                val data = anno.takeIf { it.isNotBlank() }?.let {
+                    try {
+                        LocalDate.parse(it, DateTimeFormatter.ofPattern("d/M/yyyy")).toString()
+                    } catch (e: DateTimeParseException) {
+                        errore = "?"
+                        return@Button
+                    }
+                }
+                scope.launch {
+                    when (val e = suspendIo { sessione.controllo().aggiungiFiglio(nome.trim(), data) }) {
+                        is Esito.Ok -> fatto(e.valore.id)
+                        else -> errore = messaggio(e)
+                    }
+                }
+            }) { Text(stringResource(R.string.cf_aggiungi)) }
+        },
+        dismissButton = { TextButton(onClick = chiudi) { Text(stringResource(R.string.cf_annulla)) } },
+    )
+}
+
+// --- Scheda del figlio -----------------------------------------------------------
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun SchedaFiglioControllo(sessione: Sessione, id: Int, solaLettura: Boolean, onIndietro: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    val ctx = LocalContext.current
+    var giro by remember { mutableIntStateOf(0) }
+    var stato by remember { mutableStateOf<Esito<FiglioControllo>?>(null) }
+    var avviso by remember { mutableStateOf<String?>(null) }
+    var codice by remember { mutableStateOf(false) }
+    var modificaRegole by remember { mutableStateOf(false) }
+    var confermaRimozione by remember { mutableStateOf<String?>(null) }
+    var togli by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(id, giro) { stato = suspendIo { sessione.controllo().figlio(id) } }
+    // Si aggiorna da sola ogni minuto: la posizione e l'uso cambiano.
+    LaunchedEffect(id) {
+        while (true) {
+            delay(60_000)
+            giro++
+        }
+    }
+    fun esegui(azione: () -> Esito<Unit>) {
+        scope.launch {
+            avviso = messaggio(suspendIo(azione))
+            giro++
+        }
+    }
+
+    val f = (stato as? Esito.Ok)?.valore
+    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        item {
+            TextButton(onClick = onIndietro) { Text(stringResource(R.string.indietro)) }
+            if (stato is Esito.Errore || stato is Esito.Rete) Text(messaggio(stato!!).orEmpty(), color = MaterialTheme.colorScheme.error)
+        }
+        if (f == null) return@LazyColumn
+        item {
+            Text(f.nome, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+            avviso?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        }
+
+        // 1. Cose da decidere, in alto.
+        val inAttesa = f.richieste.filter { it.stato == "pending" }
+        for (r in inAttesa) {
+            item(key = "r${r.id}") {
+                Scheda(colore = MaterialTheme.colorScheme.primaryContainer) {
+                    Text(stringResource(R.string.cf_chiede_tempo, f.nome, r.minuti), style = MaterialTheme.typography.titleMedium)
+                    if (r.nota.isNotBlank()) Text("«${r.nota}»")
+                    if (!solaLettura) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = { esegui { sessione.controllo().decidiTempoExtra(r.id, true) } }, modifier = Modifier.weight(1f)) {
+                                Text(stringResource(R.string.cf_si))
+                            }
+                            OutlinedButton(onClick = { esegui { sessione.controllo().decidiTempoExtra(r.id, false) } }, modifier = Modifier.weight(1f)) {
+                                Text(stringResource(R.string.cf_no))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        for (t in f.telefoni.filter { it.rimozioneChiesta }) {
+            item(key = "rim${t.id}") {
+                Scheda(colore = MaterialTheme.colorScheme.primaryContainer) {
+                    Text(stringResource(R.string.cf_chiede_rimozione, f.nome, t.modello), style = MaterialTheme.typography.titleMedium)
+                    if (!solaLettura) {
+                        OutlinedButton(onClick = { confermaRimozione = t.id }, modifier = Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.cf_consenti_rimozione))
+                        }
+                    }
+                }
+            }
+        }
+        // Le richieste di tempo extra hanno già la loro scheda in alto.
+        val nonLetti = f.avvisi.filter { !it.letto && it.tipo != "extra_time" }
+        if (nonLetti.isNotEmpty()) {
+            item {
+                Scheda(stringResource(R.string.cf_avvisi), MaterialTheme.colorScheme.errorContainer) {
+                    nonLetti.take(5).forEach { a -> Text("• " + testoAvviso(a.tipo, a.dettaglio) + " · " + fa(a.il)) }
+                    if (!solaLettura) {
+                        TextButton(onClick = { esegui { sessione.controllo().avvisiLetti(f.id) } }) { Text(stringResource(R.string.cf_ho_visto)) }
+                    }
+                }
+            }
+        }
+
+        // 2. Nessun telefono: come collegarlo.
+        if (f.telefoni.isEmpty()) {
+            item {
+                Scheda(stringResource(R.string.cf_collega_titolo, f.nome)) {
+                    Text(stringResource(R.string.cf_collega_passi))
+                    if (!solaLettura) BottoneGrande(stringResource(R.string.cf_collega_telefono)) { codice = true }
+                }
+            }
+        }
+
+        // 3. Dove si trova.
+        if (f.telefoni.isNotEmpty()) {
+            item {
+                Scheda(stringResource(R.string.cf_dove)) {
+                    val p = f.posizione
+                    if (p == null) {
+                        Text(stringResource(if (f.maggiorenne) R.string.cf_posizione_maggiorenne else R.string.cf_posizione_nessuna, f.nome))
+                    } else {
+                        Text(stringResource(R.string.cf_aggiornata, fa(p.il)) + (p.precisioneM?.let { " · ±$it m" } ?: ""))
+                        Mappa(sessione.server, p.lat, p.lon, p.precisioneM)
+                        OutlinedButton(onClick = {
+                            val geo = Uri.parse("geo:${p.lat},${p.lon}?q=${p.lat},${p.lon}(${Uri.encode(f.nome)})")
+                            try {
+                                ctx.startActivity(Intent(Intent.ACTION_VIEW, geo))
+                            } catch (e: ActivityNotFoundException) {
+                                avviso = ctx.getString(R.string.cf_nessuna_app_mappe)
+                            }
+                        }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.cf_apri_mappe)) }
+                        Text(stringResource(R.string.cf_solo_ultima), style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+        }
+
+        // 4. Pausa.
+        val pausa = f.regole?.pausaFino
+        item {
+            Scheda(stringResource(R.string.cf_pausa)) {
+                if (pausa != null) {
+                    Text(stringResource(R.string.cf_in_pausa, oraLocale(pausa)), color = Rosso, style = MaterialTheme.typography.titleMedium)
+                    if (!solaLettura) {
+                        OutlinedButton(onClick = { esegui { sessione.controllo().pausa(f.id, 0) } }, modifier = Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.cf_togli_pausa))
+                        }
+                    }
+                } else {
+                    Text(stringResource(R.string.cf_pausa_spiegazione))
+                    if (!solaLettura) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(onClick = { esegui { sessione.controllo().pausa(f.id, 15) } }) { Text("15 min") }
+                            OutlinedButton(onClick = { esegui { sessione.controllo().pausa(f.id, 60) } }) { Text("1 h") }
+                            OutlinedButton(onClick = { esegui { sessione.controllo().pausa(f.id, minutiFinoAlMattino()) } }) {
+                                Text(stringResource(R.string.cf_fino_domattina))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 5. Tempo di oggi.
+        item {
+            Scheda(stringResource(R.string.cf_oggi)) {
+                val oggi = f.usoOggi?.takeIf { it.giorno == LocalDate.now().toString() }
+                val usato = oggi?.totale ?: 0
+                val limite = f.regole?.limiteGiornaliero
+                Text(durata(usato), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                if (limite != null) {
+                    val totale = (limite + f.tempoExtraOggi) * 60L
+                    LinearProgressIndicator(progress = { (usato.toFloat() / totale).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(8.dp))
+                    Text(stringResource(R.string.cf_su, durata(totale)) + if (f.tempoExtraOggi > 0) " " + stringResource(R.string.cf_con_extra, f.tempoExtraOggi) else "")
+                }
+                oggi?.app?.filter { it.secondi >= 60 }?.take(5)?.forEach { a ->
+                    Row(Modifier.fillMaxWidth()) {
+                        Text(a.nome, Modifier.weight(1f))
+                        Text(durata(a.secondi), fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        }
+
+        // 6. Regole.
+        f.regole?.let { r ->
+            item {
+                Scheda(stringResource(R.string.cf_regole)) {
+                    Text("⏱ " + (r.limiteGiornaliero?.let { stringResource(R.string.cf_al_giorno, durata(it * 60L)) } ?: stringResource(R.string.cf_nessun_limite)))
+                    Text("🌙 " + if (r.notteDalle != null && r.notteFino != null) stringResource(R.string.cf_notte, r.notteDalle, r.notteFino) else stringResource(R.string.cf_nessuna_notte))
+                    val nomi = nomiApp(f)
+                    Text("🚫 " + if (r.appBloccate.isEmpty()) stringResource(R.string.cf_nessuna_bloccata) else r.appBloccate.joinToString(", ") { nomi[it] ?: it })
+                    if (!solaLettura) BottoneGrande(stringResource(R.string.cf_cambia_regole)) { modificaRegole = true }
+                }
+            }
+        }
+
+        // 7. Telefoni.
+        if (f.telefoni.isNotEmpty()) {
+            item {
+                Scheda(stringResource(R.string.cf_telefoni)) {
+                    for (t in f.telefoni) {
+                        Text(t.modello.ifBlank { stringResource(R.string.cf_telefono) }, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.cf_ultimo_contatto, fa(t.ultimoContatto)), style = MaterialTheme.typography.bodySmall)
+                        val spente = t.protezioni.filterValues { !it }.keys
+                        when {
+                            t.rimozioneConsentita -> Text(stringResource(R.string.cf_rimozione_consentita), style = MaterialTheme.typography.bodySmall)
+                            spente.isEmpty() -> Text("✓ " + stringResource(R.string.cf_protezioni_ok), color = Verde)
+                            else -> Text("⚠ " + stringResource(R.string.cf_protezioni_spente, spente.joinToString(", ") { nomeProtezione(ctx, it) }), color = Rosso)
+                        }
+                        if (!solaLettura) {
+                            TextButton(onClick = { togli = t.id }) { Text(stringResource(R.string.cf_togli_telefono)) }
+                        }
+                    }
+                    if (!solaLettura) TextButton(onClick = { codice = true }) { Text(stringResource(R.string.cf_collega_altro)) }
+                }
+            }
+        }
+        item {
+            Text(stringResource(R.string.cf_familiari, f.familiari.joinToString(", ")), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 12.dp))
+        }
+    }
+
+    if (codice && f != null) CodiceCollegamento(sessione, f) { codice = false; giro++ }
+    if (modificaRegole && f?.regole != null) {
+        ModificaRegole(f, f.regole, { modificaRegole = false }) { campi ->
+            modificaRegole = false
+            esegui { sessione.controllo().regole(f.id, campi) }
+        }
+    }
+    togli?.let { tel ->
+        AlertDialog(
+            onDismissRequest = { togli = null },
+            title = { Text(stringResource(R.string.cf_togli_telefono)) },
+            text = { Text(stringResource(R.string.cf_togli_spiegazione)) },
+            confirmButton = {
+                Button(onClick = {
+                    togli = null
+                    esegui { sessione.controllo().togliTelefono(tel) }
+                }) { Text(stringResource(R.string.cf_togli)) }
+            },
+            dismissButton = { TextButton(onClick = { togli = null }) { Text(stringResource(R.string.cf_annulla)) } },
+        )
+    }
+    confermaRimozione?.let { tel ->
+        AlertDialog(
+            onDismissRequest = { confermaRimozione = null },
+            title = { Text(stringResource(R.string.cf_consenti_rimozione)) },
+            text = { Text(stringResource(R.string.cf_consenti_rimozione_spiegazione, f?.nome.orEmpty())) },
+            confirmButton = {
+                Button(onClick = {
+                    confermaRimozione = null
+                    esegui { sessione.controllo().consentiRimozione(tel) }
+                }) { Text(stringResource(R.string.cf_consenti)) }
+            },
+            dismissButton = { TextButton(onClick = { confermaRimozione = null }) { Text(stringResource(R.string.cf_annulla)) } },
+        )
+    }
+}
+
+/** Nomi delle app viste negli ultimi giorni, per mostrare «Video» invece di «com.example.video». */
+private fun nomiApp(f: FiglioControllo): Map<String, String> = f.uso.flatMap { it.app }.associate { it.pacchetto to it.nome }
+
+@Composable
+private fun testoAvviso(tipo: String, dettaglio: String): String = when (tipo) {
+    "protection" -> {
+        val ctx = LocalContext.current
+        stringResource(R.string.cf_avviso_protezione, dettaglio.split(", ").joinToString(", ") { nomeProtezione(ctx, it) })
+    }
+    "silent" -> stringResource(R.string.cf_avviso_silenzio)
+    "removal" -> stringResource(R.string.cf_avviso_rimozione)
+    "extra_time" -> stringResource(R.string.cf_avviso_tempo)
+    else -> dettaglio
+}
+
+private fun nomeProtezione(ctx: Context, chiave: String): String = when (chiave) {
+    "admin" -> ctx.getString(R.string.cf_prot_admin)
+    "accessibility" -> ctx.getString(R.string.cf_prot_accessibilita)
+    "location" -> ctx.getString(R.string.cf_prot_posizione)
+    "usage_access" -> ctx.getString(R.string.cf_prot_uso)
+    "notification" -> ctx.getString(R.string.cf_prot_notifiche)
+    else -> chiave
+}
+
+@Composable
+private fun CodiceCollegamento(sessione: Sessione, f: FiglioControllo, chiudi: () -> Unit) {
+    var codice by remember { mutableStateOf<Esito<Pair<String, Int>>?>(null) }
+    LaunchedEffect(Unit) { codice = suspendIo { sessione.controllo().codice(f.id) } }
+    AlertDialog(
+        onDismissRequest = chiudi,
+        title = { Text(stringResource(R.string.cf_collega_telefono)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                when (val c = codice) {
+                    null -> Text(stringResource(R.string.cf_caricamento))
+                    is Esito.Ok -> {
+                        Text(stringResource(R.string.cf_codice_passi, f.nome))
+                        Text(
+                            c.valore.first.chunked(5).joinToString(" "),
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 32.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Text(stringResource(R.string.cf_codice_valido, c.valore.second), style = MaterialTheme.typography.bodySmall)
+                    }
+                    else -> Text(messaggio(c).orEmpty(), color = MaterialTheme.colorScheme.error)
+                }
+            }
+        },
+        confirmButton = { Button(onClick = chiudi) { Text(stringResource(R.string.cf_fatto)) } },
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ModificaRegole(f: FiglioControllo, r: RegoleFiglio, chiudi: () -> Unit, salva: (JSONObject) -> Unit) {
+    var limite by remember { mutableStateOf(r.limiteGiornaliero) }
+    var notte by remember { mutableStateOf(r.notteDalle != null) }
+    var dalle by remember { mutableStateOf(r.notteDalle ?: "22:00") }
+    var fino by remember { mutableStateOf(r.notteFino ?: "07:00") }
+    var bloccate by remember { mutableStateOf(r.appBloccate.toSet()) }
+    val nomi = nomiApp(f)
+    val candidate = (nomi.keys + r.appBloccate).sortedBy { nomi[it] ?: it }
+    AlertDialog(
+        onDismissRequest = chiudi,
+        title = { Text(stringResource(R.string.cf_regole_di, f.nome)) },
+        text = {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                item {
+                    Text(stringResource(R.string.cf_tempo_giorno), fontWeight = FontWeight.SemiBold)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FilterChip(limite == null, { limite = null }, { Text(stringResource(R.string.cf_nessun_limite)) })
+                        for (m in listOf(60, 90, 120, 180, 240)) FilterChip(limite == m, { limite = m }, { Text(durata(m * 60L)) })
+                    }
+                }
+                item {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.cf_notte_titolo), fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        Switch(notte, { notte = it })
+                    }
+                    if (notte) {
+                        Text(stringResource(R.string.cf_dalle))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            for (o in listOf("21:00", "21:30", "22:00", "22:30", "23:00")) FilterChip(dalle == o, { dalle = o }, { Text(o) })
+                        }
+                        Text(stringResource(R.string.cf_fino_alle))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            for (o in listOf("06:30", "07:00", "07:30", "08:00")) FilterChip(fino == o, { fino = o }, { Text(o) })
+                        }
+                    }
+                }
+                item {
+                    Text(stringResource(R.string.cf_app_bloccate), fontWeight = FontWeight.SemiBold)
+                    if (candidate.isEmpty()) Text(stringResource(R.string.cf_app_bloccate_vuoto), style = MaterialTheme.typography.bodySmall)
+                }
+                items(candidate) { p ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(nomi[p] ?: p, Modifier.weight(1f))
+                        Spacer(Modifier.width(8.dp))
+                        Switch(p in bloccate, { if (it) bloccate = bloccate + p else bloccate = bloccate - p })
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(onClick = {
+                salva(
+                    JSONObject()
+                        .put("limite_giornaliero", limite ?: JSONObject.NULL)
+                        .put("notte_dalle", if (notte) dalle else JSONObject.NULL)
+                        .put("notte_fino", if (notte) fino else JSONObject.NULL)
+                        .put("app_bloccate", JSONArray(bloccate.sorted())),
+                )
+            }, colors = ButtonDefaults.buttonColors()) { Text(stringResource(R.string.cf_salva)) }
+        },
+        dismissButton = { TextButton(onClick = chiudi) { Text(stringResource(R.string.cf_annulla)) } },
+    )
+}

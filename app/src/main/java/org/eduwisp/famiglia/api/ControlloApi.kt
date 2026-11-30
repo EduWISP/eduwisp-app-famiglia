@@ -1,0 +1,182 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Michele Salerno e i contributori di EduWISP
+package org.eduwisp.famiglia.api
+
+import org.json.JSONArray
+import org.json.JSONException
+import org.json.JSONObject
+import java.io.IOException
+
+/**
+ * Client del controllo familiare completo, `/api/family/v1/` (eduwisp-family, ADR-0024).
+ * Stesso accesso dell'app: i dati del telefono del figlio non passano mai dalla scuola.
+ */
+class ControlloApi(
+    server: String,
+    private val token: () -> String?,
+    private val trasporto: Trasporto = HttpTrasporto(),
+) {
+    private val base = server.trimEnd('/') + "/api/family/v1/"
+
+    private fun <T> chiama(metodo: String, percorso: String, corpo: JSONObject?, leggi: (String) -> T): Esito<T> {
+        val (codice, testo) = try {
+            trasporto.scambia(metodo, base + percorso, token(), corpo?.toString())
+        } catch (e: IOException) {
+            return Esito.Rete(e.message ?: e.javaClass.simpleName)
+        }
+        return try {
+            if (codice in 200..299) {
+                Esito.Ok(leggi(testo))
+            } else {
+                val messaggio = testo.takeIf { it.trimStart().startsWith("{") }?.let {
+                    JSONObject(it).let { j -> j.optString("errore").ifBlank { j.optString("detail") } }
+                }.orEmpty()
+                Esito.Errore(codice, messaggio.ifBlank { "Errore $codice" })
+            }
+        } catch (e: JSONException) {
+            Esito.Rete("risposta non valida (HTTP $codice)")
+        }
+    }
+
+    fun figli(): Esito<List<FiglioControllo>> =
+        chiama("GET", "figli", null) { JSONObject(it).getJSONArray("figli").oggetti().map(FiglioControllo::da) }
+
+    fun aggiungiFiglio(nome: String, dataNascita: String?): Esito<FiglioControllo> = chiama(
+        "POST",
+        "figli",
+        JSONObject().put("nome", nome).put("data_nascita", dataNascita ?: JSONObject.NULL),
+    ) { FiglioControllo.da(JSONObject(it)) }
+
+    fun figlio(id: Int): Esito<FiglioControllo> = chiama("GET", "figli/$id", null) { FiglioControllo.da(JSONObject(it)) }
+
+    fun codice(id: Int): Esito<Pair<String, Int>> = chiama("POST", "figli/$id/codice", JSONObject()) {
+        JSONObject(it).let { j -> j.getString("codice") to j.getInt("valido_minuti") }
+    }
+
+    /** Aggiorna solo i campi presenti in [campi] (chiavi come nell'API). */
+    fun regole(id: Int, campi: JSONObject): Esito<Unit> = chiama("PUT", "figli/$id/regole", campi) { }
+
+    /** [minuti] 0 toglie la pausa. */
+    fun pausa(id: Int, minuti: Int): Esito<Unit> = chiama("POST", "figli/$id/pausa", JSONObject().put("minuti", minuti)) { }
+
+    fun avvisiLetti(id: Int): Esito<Unit> = chiama("POST", "figli/$id/avvisi-letti", JSONObject()) { }
+
+    fun decidiTempoExtra(richiesta: Int, approva: Boolean): Esito<Unit> =
+        chiama("POST", "tempo-extra/$richiesta", JSONObject().put("approva", approva)) { }
+
+    /** Toglie il telefono dall'elenco: il server cancella credenziale, posizione e uso. */
+    fun togliTelefono(telefono: String): Esito<Unit> = chiama("DELETE", "telefoni/$telefono", null) { }
+
+    fun consentiRimozione(telefono: String): Esito<Unit> = chiama("POST", "telefoni/$telefono/rimozione", JSONObject()) { }
+}
+
+data class Posizione(val lat: Double, val lon: Double, val precisioneM: Int?, val il: String)
+
+data class TelefonoFiglio(
+    val id: String,
+    val modello: String,
+    val ultimoContatto: String?,
+    val protezioni: Map<String, Boolean>,
+    val protetto: Boolean,
+    val posizione: Posizione?,
+    val rimozioneChiesta: Boolean,
+    val rimozioneConsentita: Boolean,
+)
+
+data class RegoleFiglio(
+    val limiteGiornaliero: Int?,
+    val notteDalle: String?,
+    val notteFino: String?,
+    val appBloccate: List<String>,
+    val limitiApp: Map<String, Int>,
+    val pausaFino: String?,
+)
+
+data class UsoApp(val pacchetto: String, val nome: String, val secondi: Long)
+
+data class UsoGiorno(val giorno: String, val totale: Long, val app: List<UsoApp>)
+
+data class RichiestaTempo(val id: Int, val minuti: Int, val nota: String, val stato: String, val il: String)
+
+data class Avviso(val id: Int, val tipo: String, val testo: String, val dettaglio: String, val il: String, val letto: Boolean)
+
+/** Figlio nel controllo familiare: elenco (senza dettagli) o scheda completa. */
+data class FiglioControllo(
+    val id: Int,
+    val nome: String,
+    val maggiorenne: Boolean,
+    val telefoni: List<TelefonoFiglio>,
+    val avvisiDaLeggere: Int,
+    val richiesteInAttesa: Int,
+    val regole: RegoleFiglio? = null,
+    val tempoExtraOggi: Int = 0,
+    val uso: List<UsoGiorno> = emptyList(),
+    val richieste: List<RichiestaTempo> = emptyList(),
+    val avvisi: List<Avviso> = emptyList(),
+    val familiari: List<String> = emptyList(),
+) {
+    /** Telefoni ancora sotto controllo: quelli liberati dal genitore non contano per gli avvisi. */
+    val telefoniAttivi: List<TelefonoFiglio> get() = telefoni.filter { !it.rimozioneConsentita }
+
+    /** Il telefono con la posizione più recente. */
+    val posizione: Posizione? get() = telefoni.mapNotNull { it.posizione }.maxByOrNull { it.il }
+
+    /** Uso di oggi (l'ultimo giorno arrivato dal server). */
+    val usoOggi: UsoGiorno? get() = uso.maxByOrNull { it.giorno }
+
+    companion object {
+        fun da(j: JSONObject): FiglioControllo = FiglioControllo(
+            id = j.getInt("id"),
+            nome = j.getString("nome"),
+            maggiorenne = j.optBoolean("maggiorenne"),
+            telefoni = j.optJSONArray("telefoni")?.oggetti().orEmpty().map(::telefono),
+            avvisiDaLeggere = j.optInt("avvisi_da_leggere"),
+            richiesteInAttesa = j.optInt("richieste_in_attesa"),
+            regole = j.optJSONObject("regole")?.let { r ->
+                RegoleFiglio(
+                    limiteGiornaliero = if (r.isNull("limite_giornaliero")) null else r.optInt("limite_giornaliero"),
+                    notteDalle = r.testo("notte_dalle"),
+                    notteFino = r.testo("notte_fino"),
+                    appBloccate = r.optJSONArray("app_bloccate").stringhe(),
+                    limitiApp = r.optJSONObject("limiti_app")?.let { o -> o.keys().asSequence().associateWith { o.getInt(it) } }.orEmpty(),
+                    pausaFino = r.testo("pausa_fino"),
+                )
+            },
+            tempoExtraOggi = j.optInt("tempo_extra_oggi"),
+            uso = j.optJSONObject("uso")?.let { u ->
+                u.keys().asSequence().map { g ->
+                    val d = u.getJSONObject(g)
+                    UsoGiorno(
+                        g,
+                        d.optLong("totale"),
+                        d.optJSONArray("app")?.oggetti().orEmpty().map {
+                            UsoApp(it.getString("pacchetto"), it.optString("nome").ifBlank { it.getString("pacchetto") }, it.optLong("secondi"))
+                        },
+                    )
+                }.sortedBy { it.giorno }.toList()
+            }.orEmpty(),
+            richieste = j.optJSONArray("richieste")?.oggetti().orEmpty().map {
+                RichiestaTempo(it.getInt("id"), it.getInt("minuti"), it.optString("nota"), it.getString("stato"), it.getString("il"))
+            },
+            avvisi = j.optJSONArray("avvisi")?.oggetti().orEmpty().map {
+                Avviso(it.getInt("id"), it.getString("tipo"), it.optString("testo"), it.optString("dettaglio"), it.getString("il"), it.optBoolean("letto"))
+            },
+            familiari = j.optJSONArray("familiari").stringhe(),
+        )
+
+        private fun telefono(t: JSONObject) = TelefonoFiglio(
+            id = t.getString("id"),
+            modello = t.optString("modello"),
+            ultimoContatto = t.testo("ultimo_contatto"),
+            protezioni = t.optJSONObject("protezioni")?.let { p -> p.keys().asSequence().associateWith { p.optBoolean(it) } }.orEmpty(),
+            protetto = t.optBoolean("protetto"),
+            posizione = t.optJSONObject("posizione")?.let {
+                Posizione(it.getDouble("lat"), it.getDouble("lon"), if (it.isNull("precisione")) null else it.optInt("precisione"), it.getString("il"))
+            },
+            rimozioneChiesta = t.optBoolean("rimozione_chiesta"),
+            rimozioneConsentita = t.optBoolean("rimozione_consentita"),
+        )
+
+        private fun JSONArray?.stringhe(): List<String> = if (this == null) emptyList() else (0 until length()).map { getString(it) }
+    }
+}
