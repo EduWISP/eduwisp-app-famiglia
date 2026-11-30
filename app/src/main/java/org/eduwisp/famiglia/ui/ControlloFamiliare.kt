@@ -135,7 +135,7 @@ private fun BottoneGrande(testo: String, abilitato: Boolean = true, azione: () -
 // --- Elenco ----------------------------------------------------------------------
 
 @Composable
-fun ElencoControllo(sessione: Sessione, solaLettura: Boolean, onFiglio: (Int) -> Unit) {
+fun ElencoControllo(sessione: Sessione, solaLettura: Boolean, onSicurezza: () -> Unit, onFiglio: (Int) -> Unit) {
     var giro by remember { mutableIntStateOf(0) }
     var stato by remember { mutableStateOf<Esito<List<FiglioControllo>>?>(null) }
     var aggiungi by remember { mutableStateOf(false) }
@@ -148,10 +148,18 @@ fun ElencoControllo(sessione: Sessione, solaLettura: Boolean, onFiglio: (Int) ->
         when (val s = stato) {
             null -> item { Text(stringResource(R.string.cf_caricamento)) }
             is Esito.Errore -> item {
-                Text(
-                    if (s.codice == 404) stringResource(R.string.cf_non_attivo) else s.messaggio,
-                    color = MaterialTheme.colorScheme.error,
-                )
+                if (s.tipo == "totp_richiesto") {
+                    // Posizione di un minore: con la sola password non si vede (ADR-0025).
+                    Scheda(stringResource(R.string.cf_serve_verifica), MaterialTheme.colorScheme.primaryContainer) {
+                        Text(stringResource(R.string.cf_serve_verifica_spiegazione))
+                        BottoneGrande(stringResource(R.string.sicurezza_attiva_bottone), azione = onSicurezza)
+                    }
+                } else {
+                    Text(
+                        if (s.codice == 404) stringResource(R.string.cf_non_attivo) else s.messaggio,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
             }
             is Esito.Rete -> item { Text(messaggio(s).orEmpty(), color = MaterialTheme.colorScheme.error) }
             is Esito.Ok -> {
@@ -496,6 +504,10 @@ fun SchedaFiglioControllo(sessione: Sessione, id: Int, solaLettura: Boolean, onI
         item {
             Scheda(stringResource(R.string.cf_famiglia)) {
                 Text(stringResource(R.string.cf_familiari, f.familiari.joinToString(", ")))
+                if (f.accessiPosizione.isNotEmpty()) {
+                    Text(stringResource(R.string.cf_accessi_titolo), fontWeight = FontWeight.SemiBold)
+                    f.accessiPosizione.take(5).forEach { (chi, il) -> Text("• $chi · ${fa(il)}", style = MaterialTheme.typography.bodySmall) }
+                }
                 if (!solaLettura) {
                     if (f.familiari.size < 2) Text(stringResource(R.string.cf_invita_perche), style = MaterialTheme.typography.bodySmall)
                     OutlinedButton(onClick = { invita = true }, modifier = Modifier.fillMaxWidth()) {

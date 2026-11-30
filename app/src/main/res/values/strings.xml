@@ -166,4 +166,40 @@
         <item quantity="one">%d novità da vedere</item>
         <item quantity="other">%d novità da vedere</item>
     </plurals>
+    <!-- Sicurezza (ADR-0025) -->
+    <string name="codice_titolo">Codice di verifica</string>
+    <string name="codice_spiegazione">Apri la tua app di autenticazione e scrivi il codice di 6 cifre di EduWISP. Se non hai il telefono, usa uno dei codici di recupero.</string>
+    <string name="codice_campo">Codice</string>
+    <string name="verifica">Verifica</string>
+    <string name="annulla">Annulla</string>
+    <string name="altro">Altro</string>
+    <string name="copia">Copia</string>
+    <string name="sicurezza_titolo">Sicurezza dell\'account</string>
+    <string name="sicurezza_spiegazione">La verifica in due passaggi chiede, oltre alla password, un codice che cambia ogni 30 secondi nella tua app di autenticazione. È obbligatoria per il controllo familiare, perché protegge la posizione di tuo figlio.</string>
+    <string name="sicurezza_attiva">Verifica in due passaggi attiva</string>
+    <string name="sicurezza_codici_rimasti">Codici di recupero non ancora usati: %1$d</string>
+    <string name="sicurezza_attiva_bottone">Attiva la verifica in due passaggi</string>
+    <string name="sicurezza_disattiva">Disattiva la verifica</string>
+    <string name="sicurezza_disattiva_avviso">Senza verifica non potrai più vedere il controllo familiare.</string>
+    <string name="sicurezza_conferma_codice">Per confermare, scrivi un codice dell\'app di autenticazione.</string>
+    <string name="sicurezza_sola_lettura">Account in sola lettura: la verifica non si può attivare.</string>
+    <string name="totp_passo1">1. Installa un\'app di autenticazione, per esempio Aegis o FreeOTP (libere, su F-Droid e Google Play). Poi tocca qui sotto.</string>
+    <string name="totp_apri">Apri nell\'app di autenticazione</string>
+    <string name="totp_oppure">Oppure aggiungi a mano questa chiave:</string>
+    <string name="totp_passo2">2. Scrivi il codice di 6 cifre che compare nell\'app.</string>
+    <string name="totp_nessuna_app">Nessuna app di autenticazione installata: aggiungi la chiave a mano.</string>
+    <string name="recupero_titolo">Codici di recupero</string>
+    <string name="recupero_spiegazione">Servono se perdi il telefono. Ognuno vale una volta. Conservali in un posto sicuro, per esempio stampati o in un gestore di password: non li vedrai più.</string>
+    <string name="recupero_salvati">Li ho salvati</string>
+    <string name="recupero_nuovi">Nuovi codici di recupero</string>
+    <string name="sblocco_titolo">Controllo familiare protetto</string>
+    <string name="sblocco_sottotitolo">Sblocca per vedere i tuoi figli</string>
+    <string name="sblocco_spiegazione">Per proteggere la posizione dei tuoi figli serve l\'impronta, il volto o il PIN del telefono.</string>
+    <string name="sblocca">Sblocca</string>
+    <string name="sblocco_serve_blocco">Imposta un blocco schermo (PIN, sequenza o password) sul telefono: senza, chiunque lo prenda in mano vedrebbe dove si trovano i tuoi figli.</string>
+    <string name="sblocco_imposta">Imposta il blocco schermo</string>
+    <string name="cf_serve_verifica">Serve la verifica in due passaggi</string>
+    <string name="cf_serve_verifica_spiegazione">La posizione e l\'uso del telefono di un minore non si vedono con la sola password. Attiva la verifica: bastano due minuti.</string>
+    <string name="cf_accessi_titolo">Chi ha visto la posizione</string>
+    <string name="cf_conferma">Conferma</string>
 </resources>

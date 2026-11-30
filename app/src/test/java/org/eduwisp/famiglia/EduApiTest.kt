@@ -27,11 +27,25 @@ class EduApiTest {
     fun `accesso senza token e con il nome del telefono`() {
         risposta = 201 to """{"token":"3.abc","scade":"2026-12-27T10:00:00+00:00"}"""
         token = null
-        assertEquals(Esito.Ok("3.abc"), api.accedi("madre", "segreta", "Pixel 8"))
+        assertEquals(Esito.Ok(org.eduwisp.famiglia.api.Accesso.Token("3.abc")), api.accedi("madre", "segreta", "Pixel 8"))
         val (url, bearer, corpo) = chiamate.single()
         assertEquals("POST https://demo.eduwisp.org/api/app/v1/accedi", url)
         assertEquals("", bearer)
         assertEquals("Pixel 8", JSONObject(corpo!!).getString("telefono"))
+    }
+
+    @Test
+    fun `accesso in due passaggi`() {
+        risposta = 200 to """{"serve_codice":true,"sfida":"42:firma"}"""
+        token = null
+        assertEquals(Esito.Ok(org.eduwisp.famiglia.api.Accesso.Codice("42:firma")), api.accedi("madre", "segreta", "Pixel 8"))
+        risposta = 201 to """{"token":"4.xyz","scade":"2026-12-27T10:00:00+00:00"}"""
+        assertEquals(Esito.Ok("4.xyz"), api.accediCodice("42:firma", "123456", "Pixel 8"))
+        val (url, _, corpo) = chiamate.last()
+        assertEquals("POST https://demo.eduwisp.org/api/app/v1/accedi/codice", url)
+        assertEquals("123456", JSONObject(corpo!!).getString("codice"))
+        risposta = 200 to """{"codici_recupero":["AAAAA-BBBBB","CCCCC-DDDDD"]}"""
+        assertEquals(Esito.Ok(listOf("AAAAA-BBBBB", "CCCCC-DDDDD")), api.totpConferma("654321"))
     }
 
     @Test

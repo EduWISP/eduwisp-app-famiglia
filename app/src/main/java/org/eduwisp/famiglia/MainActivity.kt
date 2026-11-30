@@ -5,12 +5,14 @@ package org.eduwisp.famiglia
 import android.Manifest
 import android.os.Build
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import androidx.fragment.app.FragmentActivity
 import androidx.activity.compose.setContent
 import org.eduwisp.famiglia.sync.Controllo
 import org.eduwisp.famiglia.ui.AppFamiglia
+import org.eduwisp.famiglia.ui.Sblocco
 
-class MainActivity : ComponentActivity() {
+/** FragmentActivity: serve allo sblocco con impronta o PIN del telefono (androidx.biometric). */
+class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -18,5 +20,15 @@ class MainActivity : ComponentActivity() {
         }
         Controllo.pianifica(this)
         setContent { AppFamiglia(Sessione(this)) }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        Sblocco.inPrimoPiano()
+    }
+
+    override fun onStop() {
+        Sblocco.inSottofondo()
+        super.onStop()
     }
 }

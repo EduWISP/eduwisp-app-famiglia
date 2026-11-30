@@ -28,10 +28,9 @@ class ControlloApi(
             if (codice in 200..299) {
                 Esito.Ok(leggi(testo))
             } else {
-                val messaggio = testo.takeIf { it.trimStart().startsWith("{") }?.let {
-                    JSONObject(it).let { j -> j.optString("errore").ifBlank { j.optString("detail") } }
-                }.orEmpty()
-                Esito.Errore(codice, messaggio.ifBlank { "Errore $codice" })
+                val j = testo.takeIf { it.trimStart().startsWith("{") }?.let { JSONObject(it) }
+                val messaggio = j?.let { it.optString("errore").ifBlank { it.optString("detail") } }.orEmpty()
+                Esito.Errore(codice, messaggio.ifBlank { "Errore $codice" }, j?.optString("codice")?.ifBlank { null })
             }
         } catch (e: JSONException) {
             Esito.Rete("risposta non valida (HTTP $codice)")
@@ -126,6 +125,8 @@ data class FiglioControllo(
     val richieste: List<RichiestaTempo> = emptyList(),
     val avvisi: List<Avviso> = emptyList(),
     val familiari: List<String> = emptyList(),
+    /** Chi ha visto la posizione e quando (ADR-0025). */
+    val accessiPosizione: List<Pair<String, String>> = emptyList(),
 ) {
     /** Telefoni ancora sotto controllo: quelli liberati dal genitore non contano per gli avvisi. */
     val telefoniAttivi: List<TelefonoFiglio> get() = telefoni.filter { !it.rimozioneConsentita }
@@ -174,6 +175,7 @@ data class FiglioControllo(
                 Avviso(it.getInt("id"), it.getString("tipo"), it.optString("testo"), it.optString("dettaglio"), it.getString("il"), it.optBoolean("letto"))
             },
             familiari = j.optJSONArray("familiari").stringhe(),
+            accessiPosizione = j.optJSONArray("accessi_posizione")?.oggetti().orEmpty().map { it.getString("chi") to it.getString("il") },
         )
 
         private fun telefono(t: JSONObject) = TelefonoFiglio(
