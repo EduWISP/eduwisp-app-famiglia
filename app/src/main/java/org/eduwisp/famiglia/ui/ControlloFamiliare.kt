@@ -354,6 +354,7 @@ fun SchedaFiglioControllo(
                 f.regole,
                 solaLettura,
                 onSalva = { campi -> esegui { sessione.controllo().regole(f.id, campi) } },
+                onDecidi = { a, minuti -> esegui { sessione.controllo().decidiApp(f.id, a.pacchetto, minuti) } },
                 onTempo = { tempoApp = it.pacchetto to it.nome },
                 onIndietro = { gestisciApp = false },
             )
@@ -389,6 +390,27 @@ fun SchedaFiglioControllo(
                 }
             }
         }
+        for (a in f.appDaApprovare) {
+            item(key = "nuova${a.pacchetto}") {
+                Scheda(colore = MaterialTheme.colorScheme.primaryContainer) {
+                    Text(stringResource(R.string.app_nuova, f.nome, a.nome), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.app_nuova_spiegazione), style = MaterialTheme.typography.bodySmall)
+                    if (!solaLettura) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = { esegui { sessione.controllo().decidiApp(f.id, a.pacchetto, null) } }, modifier = Modifier.weight(1f)) {
+                                Text(stringResource(R.string.cf_consenti))
+                            }
+                            OutlinedButton(onClick = { esegui { sessione.controllo().decidiApp(f.id, a.pacchetto, 30) } }, modifier = Modifier.weight(1f)) {
+                                Text(durata(30 * 60L))
+                            }
+                            OutlinedButton(onClick = { esegui { sessione.controllo().decidiApp(f.id, a.pacchetto, 0) } }, modifier = Modifier.weight(1f)) {
+                                Text(stringResource(R.string.app_blocca))
+                            }
+                        }
+                    }
+                }
+            }
+        }
         for (t in f.telefoni.filter { it.rimozioneChiesta }) {
             item(key = "rim${t.id}") {
                 Scheda(colore = MaterialTheme.colorScheme.primaryContainer) {
@@ -402,7 +424,7 @@ fun SchedaFiglioControllo(
             }
         }
         // Le richieste di tempo extra hanno già la loro scheda in alto.
-        val nonLetti = f.avvisi.filter { !it.letto && it.tipo != "extra_time" }
+        val nonLetti = f.avvisi.filter { !it.letto && it.tipo != "extra_time" && it.tipo != "new_app" }
         if (nonLetti.isNotEmpty()) {
             item {
                 Scheda(stringResource(R.string.cf_avvisi), MaterialTheme.colorScheme.errorContainer) {
@@ -728,6 +750,7 @@ private fun testoAvviso(tipo: String, dettaglio: String): String = when (tipo) {
     "silent" -> stringResource(R.string.cf_avviso_silenzio)
     "removal" -> stringResource(R.string.cf_avviso_rimozione)
     "extra_time" -> stringResource(R.string.cf_avviso_tempo)
+    "new_app" -> stringResource(R.string.app_da_approvare) + ": " + dettaglio
     "guardian" -> stringResource(R.string.cf_avviso_familiare, dettaglio)
     else -> dettaglio
 }

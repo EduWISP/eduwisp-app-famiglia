@@ -119,6 +119,15 @@ class ControlloApiTest {
     }
 
     @Test
+    fun tutteBloccateTranneLeScelte() {
+        val r = org.eduwisp.famiglia.api.RegoleFiglio(null, null, null, emptyList(), mapOf("com.v" to 30), null, true, listOf("com.libro"))
+        assertEquals(listOf(null, 30, 0), listOf("com.libro", "com.v", "com.nuova").map { org.eduwisp.famiglia.ui.sceltaPer(r, it) })
+        val libera = org.eduwisp.famiglia.ui.campiPer(r, "com.nuova", null)
+        assertEquals("[\"com.libro\",\"com.nuova\"]", libera.getJSONArray("app_scelte").toString())
+        assertEquals("[]", org.eduwisp.famiglia.ui.campiPer(r, "com.libro", 0).getJSONArray("app_scelte").toString())
+    }
+
+    @Test
     fun serverSenzaControlloFamiliare() {
         val api = ControlloApi("https://demo.example", { "tok" }) { _, _, _, _ -> 404 to "<html>Not found</html>" }
         assertEquals(404, (api.figli() as Esito.Errore).codice)

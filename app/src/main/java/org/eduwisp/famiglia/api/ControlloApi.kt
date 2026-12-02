@@ -85,6 +85,13 @@ class ControlloApi(
     /** Posizione in tempo reale per 5 minuti; il figlio lo legge nella notifica. */
     fun seguiOra(telefono: String): Esito<Unit> = chiama("POST", "telefoni/$telefono/segui", JSONObject()) { }
 
+    /** Nuova app: [minuti] null libera, 0 bloccata, altrimenti minuti al giorno. */
+    fun decidiApp(id: Int, pacchetto: String, minuti: Int?): Esito<Unit> = chiama(
+        "POST",
+        "figli/$id/app-nuova",
+        JSONObject().put("pacchetto", pacchetto).put("minuti", minuti ?: JSONObject.NULL),
+    ) { }
+
     /** Solo l'impronta: il PIN non lascia questo telefono. */
     fun pin(id: Int, impronta: String): Esito<Unit> = chiama("PUT", "figli/$id/pin", JSONObject().put("impronta", impronta)) { }
 
@@ -126,6 +133,11 @@ data class RegoleFiglio(
     val appBloccate: List<String>,
     val limitiApp: Map<String, Int>,
     val pausaFino: String?,
+    /** Tutto bloccato tranne [appScelte] e le app a tempo; null = server che non lo gestisce. */
+    val soloScelte: Boolean? = null,
+    val appScelte: List<String> = emptyList(),
+    /** null = server che non lo gestisce. */
+    val approvaNuove: Boolean? = null,
 )
 
 /** App installata sui dispositivi personali del figlio. */
@@ -156,6 +168,7 @@ data class FiglioControllo(
     val uso: List<UsoGiorno> = emptyList(),
     /** null = server che non le conosce. */
     val appInstallate: List<AppInstallata>? = null,
+    val appDaApprovare: List<AppInstallata> = emptyList(),
     val richieste: List<RichiestaTempo> = emptyList(),
     val avvisi: List<Avviso> = emptyList(),
     val familiari: List<String> = emptyList(),
@@ -187,6 +200,9 @@ data class FiglioControllo(
                     appBloccate = r.optJSONArray("app_bloccate").stringhe(),
                     limitiApp = r.optJSONObject("limiti_app")?.let { o -> o.keys().asSequence().associateWith { o.getInt(it) } }.orEmpty(),
                     pausaFino = r.testo("pausa_fino"),
+                    soloScelte = if (r.has("solo_scelte")) r.optBoolean("solo_scelte") else null,
+                    appScelte = r.optJSONArray("app_scelte").stringhe(),
+                    approvaNuove = if (r.has("approva_nuove")) r.optBoolean("approva_nuove") else null,
                 )
             },
             tempoExtraOggi = j.optInt("tempo_extra_oggi"),
@@ -205,6 +221,7 @@ data class FiglioControllo(
                 }.sortedBy { it.giorno }.toList()
             }.orEmpty(),
             appInstallate = j.optJSONArray("app_installate")?.oggetti()?.map { AppInstallata(it.getString("pacchetto"), it.getString("nome")) },
+            appDaApprovare = j.optJSONArray("app_da_approvare")?.oggetti().orEmpty().map { AppInstallata(it.getString("pacchetto"), it.getString("nome")) },
             richieste = j.optJSONArray("richieste")?.oggetti().orEmpty().map {
                 RichiestaTempo(it.getInt("id"), it.getInt("minuti"), it.optString("nota"), it.getString("stato"), it.getString("il"), it.optString("nome").ifBlank { it.optString("pacchetto") })
             },

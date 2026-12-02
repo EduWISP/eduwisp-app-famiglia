@@ -244,4 +244,12 @@
     <string name="pin_banale">Too easy: avoid equal or consecutive digits.</string>
     <string name="pin_cambia">Change the parent PIN</string>
     <string name="pin_scegli">Choose the parent PIN</string>
+    <string name="app_blocca_tutte">Block all except the ones I choose</string>
+    <string name="app_blocca_tutte_spiegazione">New apps too. Then tap the ones to allow or give a time.</string>
+    <string name="app_approva_nuove">Approve new apps</string>
+    <string name="app_approva_nuove_spiegazione">Apps already there are allowed. An app installed later stays closed until you decide.</string>
+    <string name="app_da_approvare">To be approved</string>
+    <string name="app_nuova">%1$s installed %2$s</string>
+    <string name="app_nuova_spiegazione">It stays closed until you decide.</string>
+    <string name="app_blocca">Block</string>
 </resources>

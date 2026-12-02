@@ -20,6 +20,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -41,13 +42,24 @@ import org.json.JSONObject
 import java.time.LocalDate
 
 /** Cosa decide il genitore per un'app: libera (null), bloccata (0) o minuti al giorno. */
-fun sceltaPer(r: RegoleFiglio, pacchetto: String): Int? = if (pacchetto in r.appBloccate) 0 else r.limitiApp[pacchetto]
+fun sceltaPer(r: RegoleFiglio, pacchetto: String): Int? = when {
+    pacchetto in r.appBloccate -> 0
+    pacchetto in r.limitiApp -> r.limitiApp[pacchetto]
+    // Blocco generale: tutto ciò che il genitore non ha scelto è bloccato, anche le app nuove.
+    r.soloScelte == true && pacchetto !in r.appScelte -> 0
+    else -> null
+}
 
 /** Campi da inviare per cambiare una sola app, lasciando le altre come sono. */
 fun campiPer(r: RegoleFiglio, pacchetto: String, scelta: Int?): JSONObject {
     val bloccate = r.appBloccate.toSet() - pacchetto + (if (scelta == 0) setOf(pacchetto) else emptySet())
     val limiti = r.limitiApp - pacchetto + (if (scelta != null && scelta > 0) mapOf(pacchetto to scelta) else emptyMap())
-    return JSONObject().put("app_bloccate", JSONArray(bloccate.sorted())).put("limiti_app", JSONObject(limiti))
+    val campi = JSONObject().put("app_bloccate", JSONArray(bloccate.sorted())).put("limiti_app", JSONObject(limiti))
+    if (r.soloScelte == true) {
+        val scelte = r.appScelte.toSet() - pacchetto + (if (scelta == null) setOf(pacchetto) else emptySet())
+        campi.put("app_scelte", JSONArray(scelte.sorted()))
+    }
+    return campi
 }
 
 @Composable
@@ -64,6 +76,7 @@ fun AppDelFiglio(
     regole: RegoleFiglio,
     solaLettura: Boolean,
     onSalva: (JSONObject) -> Unit,
+    onDecidi: (AppInstallata, Int?) -> Unit,
     onTempo: (AppInstallata) -> Unit,
     onIndietro: () -> Unit,
 ) {
@@ -71,12 +84,31 @@ fun AppDelFiglio(
     var scelta by remember { mutableStateOf<AppInstallata?>(null) }
     val uso = f.usoOggi?.takeIf { it.giorno == LocalDate.now().toString() }?.app.orEmpty().associate { it.pacchetto to it.secondi }
     val app = f.appInstallate.orEmpty().filter { cerca.isBlank() || it.nome.contains(cerca.trim(), ignoreCase = true) }
+    val nuove = f.appDaApprovare.map { it.pacchetto }.toSet()
     BackHandler(onBack = onIndietro)
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         item {
             TextButton(onClick = onIndietro) { Text(stringResource(R.string.indietro)) }
             Text(stringResource(R.string.app_di, f.nome), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
             Text(stringResource(R.string.app_spiegazione), style = MaterialTheme.typography.bodySmall)
+            if (regole.approvaNuove != null) {
+                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.app_approva_nuove), fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.app_approva_nuove_spiegazione), style = MaterialTheme.typography.bodySmall)
+                    }
+                    Switch(regole.approvaNuove, { onSalva(JSONObject().put("approva_nuove", it)) }, enabled = !solaLettura)
+                }
+            }
+            if (regole.soloScelte != null) {
+                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.app_blocca_tutte), fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.app_blocca_tutte_spiegazione), style = MaterialTheme.typography.bodySmall)
+                    }
+                    Switch(regole.soloScelte, { onSalva(JSONObject().put("solo_scelte", it)) }, enabled = !solaLettura)
+                }
+            }
             OutlinedTextField(cerca, { cerca = it }, label = { Text(stringResource(R.string.app_cerca)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         }
         items(app, key = { it.pacchetto }) { a ->
@@ -87,7 +119,7 @@ fun AppDelFiglio(
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(a.nome, fontWeight = FontWeight.SemiBold)
-                    Text(testoScelta(s), color = if (s == 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
+                    Text(if (a.pacchetto in nuove) stringResource(R.string.app_da_approvare) else testoScelta(s), color = if (s == 0 || a.pacchetto in nuove) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
                     f.tempoExtraApp?.get(a.pacchetto)?.let { Text(stringResource(R.string.cf_extra_app, it), style = MaterialTheme.typography.bodySmall) }
                 }
                 Text(durata(uso[a.pacchetto] ?: 0))
@@ -99,7 +131,7 @@ fun AppDelFiglio(
     scelta?.let { a ->
         ScegliPerApp(a, sceltaPer(regole, a.pacchetto), { scelta = null }, onTempo = { scelta = null; onTempo(a) }) {
             scelta = null
-            onSalva(campiPer(regole, a.pacchetto, it))
+            if (a.pacchetto in nuove) onDecidi(a, it) else onSalva(campiPer(regole, a.pacchetto, it))
         }
     }
 }

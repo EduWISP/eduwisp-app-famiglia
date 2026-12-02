@@ -244,4 +244,12 @@
     <string name="pin_banale">Troppo facile: evita cifre uguali o in fila.</string>
     <string name="pin_cambia">Cambia il PIN del genitore</string>
     <string name="pin_scegli">Scegli il PIN del genitore</string>
+    <string name="app_blocca_tutte">Blocca tutte, tranne quelle che scelgo</string>
+    <string name="app_blocca_tutte_spiegazione">Vale anche per le app nuove. Poi tocca quelle da lasciare libere o a tempo.</string>
+    <string name="app_approva_nuove">Approva le app nuove</string>
+    <string name="app_approva_nuove_spiegazione">Quelle che ha già sono libere. Un\'app installata dopo resta chiusa finché non decidi.</string>
+    <string name="app_da_approvare">Da approvare</string>
+    <string name="app_nuova">%1$s ha installato %2$s</string>
+    <string name="app_nuova_spiegazione">Resta chiusa finché non decidi.</string>
+    <string name="app_blocca">Blocca</string>
 </resources>
