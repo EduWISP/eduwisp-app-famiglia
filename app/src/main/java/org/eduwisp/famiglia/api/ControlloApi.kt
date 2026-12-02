@@ -82,6 +82,12 @@ class ControlloApi(
         JSONObject().put("minuti", minuti).put("pacchetto", pacchetto).put("nome", nome),
     ) { }
 
+    /** Posizione in tempo reale per 5 minuti; il figlio lo legge nella notifica. */
+    fun seguiOra(telefono: String): Esito<Unit> = chiama("POST", "telefoni/$telefono/segui", JSONObject()) { }
+
+    /** Solo l'impronta: il PIN non lascia questo telefono. */
+    fun pin(id: Int, impronta: String): Esito<Unit> = chiama("PUT", "figli/$id/pin", JSONObject().put("impronta", impronta)) { }
+
     /** Posizione e limite di un solo dispositivo (chiavi come nell'API). */
     fun dispositivo(telefono: String, campi: JSONObject): Esito<Unit> = chiama("PUT", "telefoni/$telefono", campi) { }
 
@@ -105,6 +111,8 @@ data class TelefonoFiglio(
     val tablet: Boolean = false,
     /** null = server senza la scelta per dispositivo. */
     val posizioneAttiva: Boolean? = null,
+    /** Secondi di posizione in tempo reale che restano; null = server che non la gestisce. */
+    val dalVivo: Int? = null,
     val limiteGiornaliero: Int? = null,
 ) {
     /** Collegato, ma sul dispositivo del figlio mancano ancora PIN e permessi. */
@@ -141,6 +149,8 @@ data class FiglioControllo(
     val richiesteInAttesa: Int,
     val regole: RegoleFiglio? = null,
     val tempoExtraOggi: Int = 0,
+    /** null = server che non gestisce il PIN dall'app del genitore. */
+    val pinImpostato: Boolean? = null,
     /** Minuti extra di oggi per singola app; null = server che non li gestisce. */
     val tempoExtraApp: Map<String, Int>? = null,
     val uso: List<UsoGiorno> = emptyList(),
@@ -180,6 +190,7 @@ data class FiglioControllo(
                 )
             },
             tempoExtraOggi = j.optInt("tempo_extra_oggi"),
+            pinImpostato = if (j.has("pin_impostato")) j.optBoolean("pin_impostato") else null,
             tempoExtraApp = j.optJSONObject("tempo_extra_app")?.let { o -> o.keys().asSequence().associateWith { o.getInt(it) } },
             uso = j.optJSONObject("uso")?.let { u ->
                 u.keys().asSequence().map { g ->
@@ -217,6 +228,7 @@ data class FiglioControllo(
             rimozioneConsentita = t.optBoolean("rimozione_consentita"),
             tablet = t.optString("tipo") == "tablet",
             posizioneAttiva = if (t.has("posizione_attiva")) t.optBoolean("posizione_attiva") else null,
+            dalVivo = if (t.has("dal_vivo")) t.optInt("dal_vivo") else null,
             limiteGiornaliero = if (t.isNull("limite_giornaliero")) null else t.optInt("limite_giornaliero"),
         )
 

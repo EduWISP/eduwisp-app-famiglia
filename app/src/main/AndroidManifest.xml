@@ -10,13 +10,14 @@
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="false"
-        android:icon="@drawable/ic_eduwisp"
+        android:icon="@mipmap/ic_icona"
         android:label="@string/app_name"
         android:networkSecurityConfig="${reteConfig}"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity
             android:name=".MainActivity"
+            android:label="@string/nome_corto"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>

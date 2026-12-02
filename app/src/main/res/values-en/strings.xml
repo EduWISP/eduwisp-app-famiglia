@@ -233,4 +233,15 @@
     <string name="app_bloccata">Blocked</string>
     <string name="app_tempo_al_giorno">Or a daily time:</string>
     <string name="app_solo_oggi">Just for today: grant some time</string>
+    <string name="nome_corto">Parent</string>
+    <string name="vivo_segui">Update location now</string>
+    <string name="vivo_attivo">Live for a few minutes</string>
+    <string name="vivo_spiegazione">Updates live for 5 minutes, usually starting within a minute. Your child sees it in the notification.</string>
+    <string name="qr_passi">On %1$s\'s device open «Child» and tap «Scan the parent\'s QR code»:</string>
+    <string name="pin_titolo">Parent PIN</string>
+    <string name="pin_spiegazione">Needed to remove the app or change its settings on %1$s\'s devices. 6 to 12 digits, not to be told to the child.</string>
+    <string name="pin_ripeti">Repeat the PIN</string>
+    <string name="pin_banale">Too easy: avoid equal or consecutive digits.</string>
+    <string name="pin_cambia">Change the parent PIN</string>
+    <string name="pin_scegli">Choose the parent PIN</string>
 </resources>

@@ -233,4 +233,15 @@
     <string name="app_bloccata">Bloccata</string>
     <string name="app_tempo_al_giorno">Oppure un tempo al giorno:</string>
     <string name="app_solo_oggi">Solo per oggi: concedi del tempo</string>
+    <string name="nome_corto">Genitore</string>
+    <string name="vivo_segui">Aggiorna la posizione adesso</string>
+    <string name="vivo_attivo">In tempo reale per qualche minuto</string>
+    <string name="vivo_spiegazione">Si aggiorna in tempo reale per 5 minuti, di solito entro un minuto. Il figlio lo legge nella notifica.</string>
+    <string name="qr_passi">Sul dispositivo di %1$s apri «Figlio» e tocca «Inquadra il QR del genitore»:</string>
+    <string name="pin_titolo">PIN del genitore</string>
+    <string name="pin_spiegazione">Serve per togliere l\'app o cambiarne le impostazioni sui dispositivi di %1$s. Da 6 a 12 cifre, da non dire al figlio.</string>
+    <string name="pin_ripeti">Ripeti il PIN</string>
+    <string name="pin_banale">Troppo facile: evita cifre uguali o in fila.</string>
+    <string name="pin_cambia">Cambia il PIN del genitore</string>
+    <string name="pin_scegli">Scegli il PIN del genitore</string>
 </resources>

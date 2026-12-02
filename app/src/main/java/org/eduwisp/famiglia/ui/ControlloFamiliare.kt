@@ -60,6 +60,7 @@ import kotlinx.coroutines.launch
 import org.eduwisp.famiglia.R
 import org.eduwisp.famiglia.Sessione
 import org.eduwisp.famiglia.StudenteScuola
+import org.eduwisp.famiglia.testoQr
 import org.eduwisp.famiglia.api.Esito
 import org.eduwisp.famiglia.api.FiglioControllo
 import org.eduwisp.famiglia.api.RegoleFiglio
@@ -326,12 +327,14 @@ fun SchedaFiglioControllo(
     var tempoApp by remember { mutableStateOf<Pair<String, String>?>(null) }
     var altreApp by remember { mutableStateOf(false) }
     var gestisciApp by remember { mutableStateOf(false) }
+    var cambiaPin by remember { mutableStateOf(false) }
     var esci by remember { mutableStateOf(false) }
     LaunchedEffect(id, giro) { stato = suspendIo { sessione.controllo().figlio(id) } }
-    // Si aggiorna da sola ogni minuto: la posizione e l'uso cambiano.
-    LaunchedEffect(id) {
+    // Si aggiorna da sola ogni minuto, ogni 5 secondi durante la posizione in tempo reale.
+    val seguo = (stato as? Esito.Ok)?.valore?.telefoni.orEmpty().any { (it.dalVivo ?: 0) > 0 }
+    LaunchedEffect(id, seguo) {
         while (true) {
-            delay(60_000)
+            delay(if (seguo) 5_000 else 60_000)
             giro++
         }
     }
@@ -429,6 +432,19 @@ fun SchedaFiglioControllo(
             item {
                 Scheda(stringResource(R.string.cf_dove)) {
                     val p = f.posizione
+                    val daSeguire = f.telefoniAttivi.filter { it.posizioneAttiva == true && it.dalVivo != null }
+                    if (seguo) {
+                        Text(stringResource(R.string.vivo_attivo), color = Verde, fontWeight = FontWeight.SemiBold)
+                    } else if (daSeguire.isNotEmpty() && !solaLettura) {
+                        BottoneGrande(stringResource(R.string.vivo_segui)) {
+                            esegui {
+                                // Tutti i dispositivi con la posizione accesa; si segnala il primo errore.
+                                val esiti = daSeguire.map { sessione.controllo().seguiOra(it.id) }
+                                esiti.firstOrNull { it !is Esito.Ok } ?: esiti.first()
+                            }
+                        }
+                        Text(stringResource(R.string.vivo_spiegazione), style = MaterialTheme.typography.bodySmall)
+                    }
                     if (p == null) {
                         Text(stringResource(if (f.maggiorenne) R.string.cf_posizione_maggiorenne else R.string.cf_posizione_nessuna, f.nome))
                     } else {
@@ -558,6 +574,9 @@ fun SchedaFiglioControllo(
                         }
                     }
                     if (!solaLettura) TextButton(onClick = { codice = true }) { Text(stringResource(R.string.cf_collega_altro)) }
+                    if (!solaLettura && f.pinImpostato != null) {
+                        TextButton(onClick = { cambiaPin = true }) { Text(stringResource(if (f.pinImpostato) R.string.pin_cambia else R.string.pin_scegli)) }
+                    }
                 }
             }
         }
@@ -581,7 +600,13 @@ fun SchedaFiglioControllo(
         }
     }
 
-    if (codice && f != null) CodiceCollegamento(sessione, f) { codice = false; giro++ }
+    // Prima il PIN, poi il QR: sul dispositivo del figlio non si deve scrivere niente.
+    if (codice && f != null && f.pinImpostato == false) {
+        ScegliPin(sessione, f.id, f.nome, { codice = false }) { giro++ }
+    } else if (codice && f != null) {
+        CodiceCollegamento(sessione, f) { codice = false; giro++ }
+    }
+    if (cambiaPin && f != null) ScegliPin(sessione, f.id, f.nome, { cambiaPin = false }) { cambiaPin = false; giro++ }
     if (modificaRegole && f?.regole != null) {
         ModificaRegole(f, f.regole, { modificaRegole = false }) { campi ->
             modificaRegole = false
@@ -728,7 +753,9 @@ private fun CodiceCollegamento(sessione: Sessione, f: FiglioControllo, chiudi: (
                 when (val c = codice) {
                     null -> Text(stringResource(R.string.cf_caricamento))
                     is Esito.Ok -> {
-                        Text(stringResource(R.string.cf_codice_passi, f.nome))
+                        Text(stringResource(R.string.qr_passi, f.nome))
+                        Qr(testoQr(sessione.server, c.valore.first))
+                        Text(stringResource(R.string.cf_codice_passi, f.nome), style = MaterialTheme.typography.bodySmall)
                         Text(
                             c.valore.first.chunked(5).joinToString(" "),
                             fontFamily = FontFamily.Monospace,
