@@ -221,4 +221,5 @@
     <string name="scuola_mai_posizione">The location of the school tablet is never shown.</string>
     <string name="scuola_togli">Remove the link</string>
     <string name="scuola_abbina">Which student is this? The link stays on this phone only.</string>
+    <string name="cf_da_configurare">Setup to be completed on the child\'s device</string>
 </resources>

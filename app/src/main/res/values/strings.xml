@@ -221,4 +221,5 @@
     <string name="scuola_mai_posizione">La posizione del tablet della scuola non si vede mai.</string>
     <string name="scuola_togli">Togli l\'abbinamento</string>
     <string name="scuola_abbina">Quale studente è? L\'abbinamento resta solo su questo telefono.</string>
+    <string name="cf_da_configurare">Configurazione da finire sul dispositivo del figlio</string>
 </resources>

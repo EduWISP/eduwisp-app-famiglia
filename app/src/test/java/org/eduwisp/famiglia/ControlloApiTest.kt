@@ -93,6 +93,9 @@ class ControlloApiTest {
         val nuovo = JSONObject(figlio).put("tempo_extra_app", JSONObject().put("com.example.video", 25))
         nuovo.getJSONArray("telefoni").getJSONObject(0).put("tipo", "tablet").put("posizione_attiva", false).put("limite_giornaliero", 45)
         val f = org.eduwisp.famiglia.api.FiglioControllo.da(nuovo)
+        val tel = f.telefoni.last()
+        assertEquals(false, tel.daConfigurare)
+        assertEquals(true, tel.copy(protezioni = emptyMap(), protetto = false).daConfigurare)
         assertEquals(25, f.tempoExtraApp!!["com.example.video"])
         assertEquals(Triple(true, false, 45), f.telefoni.first().let { Triple(it.tablet, it.posizioneAttiva, it.limiteGiornaliero) })
     }

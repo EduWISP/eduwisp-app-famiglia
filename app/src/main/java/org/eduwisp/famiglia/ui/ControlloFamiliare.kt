@@ -210,7 +210,10 @@ private fun SchedaBreve(f: FiglioControllo, onClick: () -> Unit) {
             when {
                 f.telefoni.isEmpty() -> Text(stringResource(R.string.cf_nessun_telefono))
                 f.telefoniAttivi.all { it.protetto } -> Text("✓ " + stringResource(R.string.cf_tutto_a_posto), color = Verde)
-                else -> Text("⚠ " + stringResource(R.string.cf_protezione_spenta), color = Rosso)
+                // Una protezione davvero spenta conta più di un altro dispositivo da configurare.
+                f.telefoniAttivi.any { !it.protetto && !it.daConfigurare } ->
+                    Text("⚠ " + stringResource(R.string.cf_protezione_spenta), color = Rosso)
+                else -> Text("… " + stringResource(R.string.cf_da_configurare), color = MaterialTheme.colorScheme.primary)
             }
             f.posizione?.let { Text(stringResource(R.string.cf_posizione_di, fa(it.il)), style = MaterialTheme.typography.bodySmall) }
             if (f.richiesteInAttesa > 0) Text(stringResource(R.string.cf_richieste_attesa, f.richiesteInAttesa), color = MaterialTheme.colorScheme.primary)
@@ -520,6 +523,7 @@ fun SchedaFiglioControllo(
                         val spente = t.protezioni.filterValues { !it }.keys
                         when {
                             t.rimozioneConsentita -> Text(stringResource(R.string.cf_rimozione_consentita), style = MaterialTheme.typography.bodySmall)
+                            t.daConfigurare -> Text("… " + stringResource(R.string.cf_da_configurare), color = MaterialTheme.colorScheme.primary)
                             spente.isEmpty() -> Text("✓ " + stringResource(R.string.cf_protezioni_ok), color = Verde)
                             else -> Text("⚠ " + stringResource(R.string.cf_protezioni_spente, spente.joinToString(", ") { nomeProtezione(ctx, it) }), color = Rosso)
                         }

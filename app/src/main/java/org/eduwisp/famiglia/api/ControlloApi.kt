@@ -106,7 +106,10 @@ data class TelefonoFiglio(
     /** null = server senza la scelta per dispositivo. */
     val posizioneAttiva: Boolean? = null,
     val limiteGiornaliero: Int? = null,
-)
+) {
+    /** Collegato, ma sul dispositivo del figlio mancano ancora PIN e permessi. */
+    val daConfigurare: Boolean get() = protezioni.isEmpty() && !rimozioneConsentita
+}
 
 data class RegoleFiglio(
     val limiteGiornaliero: Int?,
