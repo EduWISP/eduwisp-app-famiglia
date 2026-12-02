@@ -53,6 +53,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -115,6 +116,7 @@ private fun Accesso(sessione: Sessione, onFatto: () -> Unit) {
     var server by remember { mutableStateOf(sessione.server) }
     var utente by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var mostraPassword by remember { mutableStateOf(false) }
     var errore by remember { mutableStateOf<String?>(null) }
     var attesa by remember { mutableStateOf(false) }
     // Secondo passaggio (ADR-0025): la sfida del server dopo la password giusta.
@@ -131,7 +133,12 @@ private fun Accesso(sessione: Sessione, onFatto: () -> Unit) {
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), modifier = Modifier.fillMaxWidth())
             OutlinedTextField(utente, { utente = it }, label = { Text(stringResource(R.string.utente)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(password, { password = it }, label = { Text(stringResource(R.string.password)) }, singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
+                visualTransformation = if (mostraPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                trailingIcon = {
+                    TextButton(onClick = { mostraPassword = !mostraPassword }) {
+                        Text(stringResource(if (mostraPassword) R.string.nascondi else R.string.mostra))
+                    }
+                },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), modifier = Modifier.fillMaxWidth())
             if (server.trimEnd('/') == Sessione.SERVER_PREDEFINITO) Text(stringResource(R.string.accesso_demo))
             errore?.let { Text(it, color = MaterialTheme.colorScheme.error) }

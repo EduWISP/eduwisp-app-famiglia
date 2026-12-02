@@ -252,4 +252,16 @@
     <string name="app_nuova">%1$s installed %2$s</string>
     <string name="app_nuova_spiegazione">It stays closed until you decide.</string>
     <string name="app_blocca">Block</string>
+    <string name="mostra">Show</string>
+    <string name="nascondi">Hide</string>
+    <string name="luogo_salva">Save this place</string>
+    <string name="luogo_spiegazione">Name the point where your child is now. Visits are not recorded.</string>
+    <string name="luogo_raggio">How large it is:</string>
+    <string-array name="luoghi_comuni">
+        <item>Home</item>
+        <item>School</item>
+        <item>Grandparents</item>
+        <item>Relatives</item>
+        <item>Gym</item>
+    </string-array>
 </resources>

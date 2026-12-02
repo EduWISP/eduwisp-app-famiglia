@@ -63,8 +63,10 @@ import org.eduwisp.famiglia.StudenteScuola
 import org.eduwisp.famiglia.testoQr
 import org.eduwisp.famiglia.api.Esito
 import org.eduwisp.famiglia.api.FiglioControllo
+import org.eduwisp.famiglia.api.Posizione
 import org.eduwisp.famiglia.api.RegoleFiglio
 import org.eduwisp.famiglia.api.TelefonoFiglio
+import org.eduwisp.famiglia.api.luogoDi
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.Duration
@@ -328,6 +330,7 @@ fun SchedaFiglioControllo(
     var altreApp by remember { mutableStateOf(false) }
     var gestisciApp by remember { mutableStateOf(false) }
     var cambiaPin by remember { mutableStateOf(false) }
+    var nuovoLuogo by remember { mutableStateOf<Posizione?>(null) }
     var esci by remember { mutableStateOf(false) }
     LaunchedEffect(id, giro) { stato = suspendIo { sessione.controllo().figlio(id) } }
     // Si aggiorna da sola ogni minuto, ogni 5 secondi durante la posizione in tempo reale.
@@ -470,6 +473,9 @@ fun SchedaFiglioControllo(
                     if (p == null) {
                         Text(stringResource(if (f.maggiorenne) R.string.cf_posizione_maggiorenne else R.string.cf_posizione_nessuna, f.nome))
                     } else {
+                        luogoDi(f.luoghi.orEmpty(), p)?.let {
+                            Text("📍 " + it.nome, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = Verde)
+                        }
                         Text(stringResource(R.string.cf_aggiornata, fa(p.il)) + (p.precisioneM?.let { " · ±$it m" } ?: ""))
                         Mappa(sessione.server, p.lat, p.lon, p.precisioneM)
                         OutlinedButton(onClick = {
@@ -481,6 +487,15 @@ fun SchedaFiglioControllo(
                             }
                         }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.cf_apri_mappe)) }
                         Text(stringResource(R.string.cf_solo_ultima), style = MaterialTheme.typography.bodySmall)
+                        if (f.luoghi != null && !solaLettura) {
+                            OutlinedButton(onClick = { nuovoLuogo = p }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.luogo_salva)) }
+                        }
+                    }
+                    for (l in f.luoghi.orEmpty()) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("📍 ${l.nome}", Modifier.weight(1f))
+                            if (!solaLettura) TextButton(onClick = { esegui { sessione.controllo().togliLuogo(l.id) } }) { Text(stringResource(R.string.cf_togli)) }
+                        }
                     }
                 }
             }
@@ -633,6 +648,12 @@ fun SchedaFiglioControllo(
         ModificaRegole(f, f.regole, { modificaRegole = false }) { campi ->
             modificaRegole = false
             esegui { sessione.controllo().regole(f.id, campi) }
+        }
+    }
+    nuovoLuogo?.let { p ->
+        SalvaLuogo({ nuovoLuogo = null }) { nome, raggio ->
+            nuovoLuogo = null
+            esegui { sessione.controllo().salvaLuogo(id, nome, p.lat, p.lon, raggio) }
         }
     }
     tempoApp?.let { (pacchetto, nome) ->

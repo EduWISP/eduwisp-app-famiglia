@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
@@ -54,6 +55,7 @@ fun ScegliPin(sessione: Sessione, figlio: Int, nome: String, chiudi: () -> Unit,
     val scope = rememberCoroutineScope()
     var pin by remember { mutableStateOf("") }
     var ripeti by remember { mutableStateOf("") }
+    var mostra by remember { mutableStateOf(false) }
     var attesa by remember { mutableStateOf(false) }
     var errore by remember { mutableStateOf<String?>(null) }
     val campo = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
@@ -64,9 +66,10 @@ fun ScegliPin(sessione: Sessione, figlio: Int, nome: String, chiudi: () -> Unit,
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.pin_spiegazione, nome))
                 OutlinedTextField(pin, { v -> pin = v.filter { it in '0'..'9' }.take(12) }, label = { Text("PIN") }, singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(), keyboardOptions = campo)
+                    trailingIcon = { TextButton(onClick = { mostra = !mostra }) { Text(stringResource(if (mostra) R.string.nascondi else R.string.mostra)) } },
+                    visualTransformation = if (mostra) VisualTransformation.None else PasswordVisualTransformation(), keyboardOptions = campo)
                 OutlinedTextField(ripeti, { v -> ripeti = v.filter { it in '0'..'9' }.take(12) }, label = { Text(stringResource(R.string.pin_ripeti)) },
-                    singleLine = true, visualTransformation = PasswordVisualTransformation(), keyboardOptions = campo)
+                    singleLine = true, visualTransformation = if (mostra) VisualTransformation.None else PasswordVisualTransformation(), keyboardOptions = campo)
                 if (pin.length >= 6 && !PinFiglio.accettabile(pin)) Text(stringResource(R.string.pin_banale), color = MaterialTheme.colorScheme.error)
                 errore?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }

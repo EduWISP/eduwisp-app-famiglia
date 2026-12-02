@@ -6,6 +6,11 @@ import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 import java.io.IOException
+import kotlin.math.asin
+import kotlin.math.cos
+import kotlin.math.pow
+import kotlin.math.sin
+import kotlin.math.sqrt
 
 /**
  * Client del controllo familiare completo, `/api/family/v1/` (eduwisp-family, ADR-0024).
@@ -85,6 +90,14 @@ class ControlloApi(
     /** Posizione in tempo reale per 5 minuti; il figlio lo legge nella notifica. */
     fun seguiOra(telefono: String): Esito<Unit> = chiama("POST", "telefoni/$telefono/segui", JSONObject()) { }
 
+    fun salvaLuogo(id: Int, nome: String, lat: Double, lon: Double, raggio: Int): Esito<Unit> = chiama(
+        "POST",
+        "figli/$id/luoghi",
+        JSONObject().put("nome", nome).put("lat", lat).put("lon", lon).put("raggio", raggio),
+    ) { }
+
+    fun togliLuogo(luogo: Int): Esito<Unit> = chiama("DELETE", "luoghi/$luogo", null) { }
+
     /** Nuova app: [minuti] null libera, 0 bloccata, altrimenti minuti al giorno. */
     fun decidiApp(id: Int, pacchetto: String, minuti: Int?): Esito<Unit> = chiama(
         "POST",
@@ -105,6 +118,21 @@ class ControlloApi(
 }
 
 data class Posizione(val lat: Double, val lon: Double, val precisioneM: Int?, val il: String)
+
+/** Luogo salvato dai familiari: «casa», «nonni», «scuola». */
+data class Luogo(val id: Int, val nome: String, val lat: Double, val lon: Double, val raggio: Int) {
+    /** Metri in linea d'aria (formula dell'emisenoverso). */
+    fun distanza(p: Posizione): Double {
+        val dLat = Math.toRadians(p.lat - lat)
+        val dLon = Math.toRadians(p.lon - lon)
+        val a = sin(dLat / 2).pow(2) + cos(Math.toRadians(lat)) * cos(Math.toRadians(p.lat)) * sin(dLon / 2).pow(2)
+        return 2 * 6_371_000 * asin(sqrt(a.coerceIn(0.0, 1.0)))
+    }
+}
+
+/** Il luogo salvato più vicino, se la posizione è al suo interno e abbastanza precisa per dirlo. */
+fun luogoDi(luoghi: List<Luogo>, p: Posizione): Luogo? =
+    if ((p.precisioneM ?: 0) > 500) null else luoghi.filter { it.distanza(p) <= it.raggio }.minByOrNull { it.distanza(p) }
 
 data class TelefonoFiglio(
     val id: String,
@@ -169,6 +197,8 @@ data class FiglioControllo(
     /** null = server che non le conosce. */
     val appInstallate: List<AppInstallata>? = null,
     val appDaApprovare: List<AppInstallata> = emptyList(),
+    /** null = server che non li gestisce. */
+    val luoghi: List<Luogo>? = null,
     val richieste: List<RichiestaTempo> = emptyList(),
     val avvisi: List<Avviso> = emptyList(),
     val familiari: List<String> = emptyList(),
@@ -222,6 +252,9 @@ data class FiglioControllo(
             }.orEmpty(),
             appInstallate = j.optJSONArray("app_installate")?.oggetti()?.map { AppInstallata(it.getString("pacchetto"), it.getString("nome")) },
             appDaApprovare = j.optJSONArray("app_da_approvare")?.oggetti().orEmpty().map { AppInstallata(it.getString("pacchetto"), it.getString("nome")) },
+            luoghi = j.optJSONArray("luoghi")?.oggetti()?.map {
+                Luogo(it.getInt("id"), it.getString("nome"), it.getDouble("lat"), it.getDouble("lon"), it.getInt("raggio"))
+            },
             richieste = j.optJSONArray("richieste")?.oggetti().orEmpty().map {
                 RichiestaTempo(it.getInt("id"), it.getInt("minuti"), it.optString("nota"), it.getString("stato"), it.getString("il"), it.optString("nome").ifBlank { it.optString("pacchetto") })
             },

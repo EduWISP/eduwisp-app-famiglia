@@ -252,4 +252,16 @@
     <string name="app_nuova">%1$s ha installato %2$s</string>
     <string name="app_nuova_spiegazione">Resta chiusa finché non decidi.</string>
     <string name="app_blocca">Blocca</string>
+    <string name="mostra">Mostra</string>
+    <string name="nascondi">Nascondi</string>
+    <string name="luogo_salva">Salva questo luogo</string>
+    <string name="luogo_spiegazione">Dai un nome al punto in cui si trova adesso. Non si registra quando ci va.</string>
+    <string name="luogo_raggio">Quanto è grande:</string>
+    <string-array name="luoghi_comuni">
+        <item>Casa</item>
+        <item>Scuola</item>
+        <item>Nonni</item>
+        <item>Zii</item>
+        <item>Palestra</item>
+    </string-array>
 </resources>

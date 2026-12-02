@@ -128,6 +128,19 @@ class ControlloApiTest {
     }
 
     @Test
+    fun luoghiSalvati() {
+        val casa = org.eduwisp.famiglia.api.Luogo(1, "Casa", 40.6660, 16.6000, 150)
+        val scuola = org.eduwisp.famiglia.api.Luogo(2, "Scuola", 40.6700, 16.6000, 150)
+        fun qui(lat: Double, m: Int?) = org.eduwisp.famiglia.api.Posizione(lat, 16.6000, m, "")
+        assertEquals(444.8, casa.distanza(qui(40.6700, 5)), 1.0)
+        val luoghi = listOf(casa, scuola)
+        assertEquals("Casa", org.eduwisp.famiglia.api.luogoDi(luoghi, qui(40.6661, 10))?.nome)
+        assertEquals("Scuola", org.eduwisp.famiglia.api.luogoDi(luoghi, qui(40.6695, null))?.nome)
+        assertEquals(null, org.eduwisp.famiglia.api.luogoDi(luoghi, qui(40.6680, 10)))
+        assertEquals(null, org.eduwisp.famiglia.api.luogoDi(luoghi, qui(40.6660, 2000))) // troppo imprecisa
+    }
+
+    @Test
     fun serverSenzaControlloFamiliare() {
         val api = ControlloApi("https://demo.example", { "tok" }) { _, _, _, _ -> 404 to "<html>Not found</html>" }
         assertEquals(404, (api.figli() as Esito.Errore).codice)
