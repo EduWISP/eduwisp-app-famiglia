@@ -75,6 +75,16 @@ class ControlloApi(
     fun decidiTempoExtra(richiesta: Int, approva: Boolean): Esito<Unit> =
         chiama("POST", "tempo-extra/$richiesta", JSONObject().put("approva", approva)) { }
 
+    /** Concede tempo extra per oggi solo a quell'app, anche senza una richiesta del figlio. */
+    fun concediTempo(id: Int, minuti: Int, pacchetto: String, nome: String): Esito<Unit> = chiama(
+        "POST",
+        "figli/$id/tempo-extra",
+        JSONObject().put("minuti", minuti).put("pacchetto", pacchetto).put("nome", nome),
+    ) { }
+
+    /** Posizione e limite di un solo dispositivo (chiavi come nell'API). */
+    fun dispositivo(telefono: String, campi: JSONObject): Esito<Unit> = chiama("PUT", "telefoni/$telefono", campi) { }
+
     /** Toglie il telefono dall'elenco: il server cancella credenziale, posizione e uso. */
     fun togliTelefono(telefono: String): Esito<Unit> = chiama("DELETE", "telefoni/$telefono", null) { }
 
@@ -92,6 +102,10 @@ data class TelefonoFiglio(
     val posizione: Posizione?,
     val rimozioneChiesta: Boolean,
     val rimozioneConsentita: Boolean,
+    val tablet: Boolean = false,
+    /** null = server senza la scelta per dispositivo. */
+    val posizioneAttiva: Boolean? = null,
+    val limiteGiornaliero: Int? = null,
 )
 
 data class RegoleFiglio(
@@ -107,7 +121,7 @@ data class UsoApp(val pacchetto: String, val nome: String, val secondi: Long)
 
 data class UsoGiorno(val giorno: String, val totale: Long, val app: List<UsoApp>)
 
-data class RichiestaTempo(val id: Int, val minuti: Int, val nota: String, val stato: String, val il: String)
+data class RichiestaTempo(val id: Int, val minuti: Int, val nota: String, val stato: String, val il: String, val app: String = "")
 
 data class Avviso(val id: Int, val tipo: String, val testo: String, val dettaglio: String, val il: String, val letto: Boolean)
 
@@ -121,6 +135,8 @@ data class FiglioControllo(
     val richiesteInAttesa: Int,
     val regole: RegoleFiglio? = null,
     val tempoExtraOggi: Int = 0,
+    /** Minuti extra di oggi per singola app; null = server che non li gestisce. */
+    val tempoExtraApp: Map<String, Int>? = null,
     val uso: List<UsoGiorno> = emptyList(),
     val richieste: List<RichiestaTempo> = emptyList(),
     val avvisi: List<Avviso> = emptyList(),
@@ -156,6 +172,7 @@ data class FiglioControllo(
                 )
             },
             tempoExtraOggi = j.optInt("tempo_extra_oggi"),
+            tempoExtraApp = j.optJSONObject("tempo_extra_app")?.let { o -> o.keys().asSequence().associateWith { o.getInt(it) } },
             uso = j.optJSONObject("uso")?.let { u ->
                 u.keys().asSequence().map { g ->
                     val d = u.getJSONObject(g)
@@ -169,7 +186,7 @@ data class FiglioControllo(
                 }.sortedBy { it.giorno }.toList()
             }.orEmpty(),
             richieste = j.optJSONArray("richieste")?.oggetti().orEmpty().map {
-                RichiestaTempo(it.getInt("id"), it.getInt("minuti"), it.optString("nota"), it.getString("stato"), it.getString("il"))
+                RichiestaTempo(it.getInt("id"), it.getInt("minuti"), it.optString("nota"), it.getString("stato"), it.getString("il"), it.optString("nome").ifBlank { it.optString("pacchetto") })
             },
             avvisi = j.optJSONArray("avvisi")?.oggetti().orEmpty().map {
                 Avviso(it.getInt("id"), it.getString("tipo"), it.optString("testo"), it.optString("dettaglio"), it.getString("il"), it.optBoolean("letto"))
@@ -189,6 +206,9 @@ data class FiglioControllo(
             },
             rimozioneChiesta = t.optBoolean("rimozione_chiesta"),
             rimozioneConsentita = t.optBoolean("rimozione_consentita"),
+            tablet = t.optString("tipo") == "tablet",
+            posizioneAttiva = if (t.has("posizione_attiva")) t.optBoolean("posizione_attiva") else null,
+            limiteGiornaliero = if (t.isNull("limite_giornaliero")) null else t.optInt("limite_giornaliero"),
         )
 
         private fun JSONArray?.stringhe(): List<String> = if (this == null) emptyList() else (0 until length()).map { getString(it) }

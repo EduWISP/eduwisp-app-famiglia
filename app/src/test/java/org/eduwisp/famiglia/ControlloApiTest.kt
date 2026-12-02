@@ -75,6 +75,29 @@ class ControlloApiTest {
     }
 
     @Test
+    fun tempoPerAppEDispositivo() {
+        val chiamate = mutableListOf<Pair<String, String?>>()
+        val api = ControlloApi("https://demo.example", { "tok" }) { metodo, url, _, corpo ->
+            chiamate += "$metodo $url" to corpo
+            200 to "{}"
+        }
+        api.concediTempo(1, 15, "com.example.video", "Video")
+        api.dispositivo("b", JSONObject().put("posizione", false))
+        assertEquals("POST https://demo.example/api/family/v1/figli/1/tempo-extra", chiamate[0].first)
+        assertEquals("com.example.video", JSONObject(chiamate[0].second!!).getString("pacchetto"))
+        assertEquals("PUT https://demo.example/api/family/v1/telefoni/b", chiamate[1].first)
+        // Server precedente: le nuove funzioni non compaiono.
+        val vecchio = org.eduwisp.famiglia.api.FiglioControllo.da(JSONObject(figlio))
+        assertEquals(null, vecchio.tempoExtraApp)
+        assertEquals(null, vecchio.telefoni.first().posizioneAttiva)
+        val nuovo = JSONObject(figlio).put("tempo_extra_app", JSONObject().put("com.example.video", 25))
+        nuovo.getJSONArray("telefoni").getJSONObject(0).put("tipo", "tablet").put("posizione_attiva", false).put("limite_giornaliero", 45)
+        val f = org.eduwisp.famiglia.api.FiglioControllo.da(nuovo)
+        assertEquals(25, f.tempoExtraApp!!["com.example.video"])
+        assertEquals(Triple(true, false, 45), f.telefoni.first().let { Triple(it.tablet, it.posizioneAttiva, it.limiteGiornaliero) })
+    }
+
+    @Test
     fun serverSenzaControlloFamiliare() {
         val api = ControlloApi("https://demo.example", { "tok" }) { _, _, _, _ -> 404 to "<html>Not found</html>" }
         assertEquals(404, (api.figli() as Esito.Errore).codice)

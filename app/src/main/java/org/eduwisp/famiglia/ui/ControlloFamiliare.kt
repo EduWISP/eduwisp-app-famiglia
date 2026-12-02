@@ -62,6 +62,7 @@ import org.eduwisp.famiglia.Sessione
 import org.eduwisp.famiglia.api.Esito
 import org.eduwisp.famiglia.api.FiglioControllo
 import org.eduwisp.famiglia.api.RegoleFiglio
+import org.eduwisp.famiglia.api.TelefonoFiglio
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.Duration
@@ -312,6 +313,8 @@ fun SchedaFiglioControllo(sessione: Sessione, id: Int, solaLettura: Boolean, onI
     var confermaRimozione by remember { mutableStateOf<String?>(null) }
     var togli by remember { mutableStateOf<String?>(null) }
     var invita by remember { mutableStateOf(false) }
+    var tempoApp by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var altreApp by remember { mutableStateOf(false) }
     var esci by remember { mutableStateOf(false) }
     LaunchedEffect(id, giro) { stato = suspendIo { sessione.controllo().figlio(id) } }
     // Si aggiorna da sola ogni minuto: la posizione e l'uso cambiano.
@@ -345,7 +348,7 @@ fun SchedaFiglioControllo(sessione: Sessione, id: Int, solaLettura: Boolean, onI
         for (r in inAttesa) {
             item(key = "r${r.id}") {
                 Scheda(colore = MaterialTheme.colorScheme.primaryContainer) {
-                    Text(stringResource(R.string.cf_chiede_tempo, f.nome, r.minuti), style = MaterialTheme.typography.titleMedium)
+                    Text(if (r.app.isBlank()) stringResource(R.string.cf_chiede_tempo, f.nome, r.minuti) else stringResource(R.string.cf_chiede_tempo_app, f.nome, r.minuti, r.app), style = MaterialTheme.typography.titleMedium)
                     if (r.nota.isNotBlank()) Text("«${r.nota}»")
                     if (!solaLettura) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -457,11 +460,29 @@ fun SchedaFiglioControllo(sessione: Sessione, id: Int, solaLettura: Boolean, onI
                     LinearProgressIndicator(progress = { (usato.toFloat() / totale).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(8.dp))
                     Text(stringResource(R.string.cf_su, durata(totale)) + if (f.tempoExtraOggi > 0) " " + stringResource(R.string.cf_con_extra, f.tempoExtraOggi) else "")
                 }
-                oggi?.app?.filter { it.secondi >= 60 }?.take(5)?.forEach { a ->
-                    Row(Modifier.fillMaxWidth()) {
-                        Text(a.nome, Modifier.weight(1f))
-                        Text(durata(a.secondi), fontWeight = FontWeight.SemiBold)
+                if (f.telefoniAttivi.size > 1) Text(stringResource(R.string.cf_totale_dispositivi), style = MaterialTheme.typography.bodySmall)
+                val extra = f.tempoExtraApp
+                val uso = oggi?.app.orEmpty().associate { it.pacchetto to it.secondi }
+                val nomi = nomiApp(f)
+                val principali = oggi?.app.orEmpty().filter { it.secondi >= 60 }.take(5).map { it.pacchetto }
+                // Tutte le app viste negli ultimi giorni, anche quelle non ancora usate oggi.
+                val elenco = principali + extra.orEmpty().keys.filter { it !in principali } +
+                    if (altreApp) nomi.keys.filter { it !in principali && it !in extra.orEmpty() }.sortedBy { nomi[it] } else emptyList()
+                for (p in elenco) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(nomi[p] ?: p)
+                            extra?.get(p)?.let { Text(stringResource(R.string.cf_extra_app, it), color = Verde, style = MaterialTheme.typography.bodySmall) }
+                        }
+                        Text(durata(uso[p] ?: 0), fontWeight = FontWeight.SemiBold)
+                        // Un'app bloccata resta bloccata: prima si toglie dalle regole.
+                        if (extra != null && !solaLettura && p !in f.regole?.appBloccate.orEmpty()) {
+                            TextButton(onClick = { tempoApp = p to (nomi[p] ?: p) }) { Text(stringResource(R.string.cf_piu_tempo)) }
+                        }
                     }
+                }
+                if (extra != null && !solaLettura && nomi.isNotEmpty()) {
+                    TextButton(onClick = { altreApp = !altreApp }) { Text(stringResource(if (altreApp) R.string.cf_meno_app else R.string.cf_tutte_app)) }
                 }
             }
         }
@@ -484,13 +505,16 @@ fun SchedaFiglioControllo(sessione: Sessione, id: Int, solaLettura: Boolean, onI
             item {
                 Scheda(stringResource(R.string.cf_telefoni)) {
                     for (t in f.telefoni) {
-                        Text(t.modello.ifBlank { stringResource(R.string.cf_telefono) }, fontWeight = FontWeight.SemiBold)
+                        Text(t.modello.ifBlank { stringResource(if (t.tablet) R.string.cf_tablet else R.string.cf_telefono) }, fontWeight = FontWeight.SemiBold)
                         Text(stringResource(R.string.cf_ultimo_contatto, fa(t.ultimoContatto)), style = MaterialTheme.typography.bodySmall)
                         val spente = t.protezioni.filterValues { !it }.keys
                         when {
                             t.rimozioneConsentita -> Text(stringResource(R.string.cf_rimozione_consentita), style = MaterialTheme.typography.bodySmall)
                             spente.isEmpty() -> Text("✓ " + stringResource(R.string.cf_protezioni_ok), color = Verde)
                             else -> Text("⚠ " + stringResource(R.string.cf_protezioni_spente, spente.joinToString(", ") { nomeProtezione(ctx, it) }), color = Rosso)
+                        }
+                        if (t.posizioneAttiva != null && !t.rimozioneConsentita) {
+                            ImpostazioniDispositivo(t, solaLettura) { campi -> esegui { sessione.controllo().dispositivo(t.id, campi) } }
                         }
                         if (!solaLettura) {
                             TextButton(onClick = { togli = t.id }) { Text(stringResource(R.string.cf_togli_telefono)) }
@@ -525,6 +549,12 @@ fun SchedaFiglioControllo(sessione: Sessione, id: Int, solaLettura: Boolean, onI
         ModificaRegole(f, f.regole, { modificaRegole = false }) { campi ->
             modificaRegole = false
             esegui { sessione.controllo().regole(f.id, campi) }
+        }
+    }
+    tempoApp?.let { (pacchetto, nome) ->
+        ConcediTempo(nome, { tempoApp = null }) { minuti ->
+            tempoApp = null
+            esegui { sessione.controllo().concediTempo(id, minuti, pacchetto, nome) }
         }
     }
     if (invita && f != null) Invita(sessione, f) { invita = false }
@@ -582,6 +612,42 @@ fun SchedaFiglioControllo(sessione: Sessione, id: Int, solaLettura: Boolean, onI
             },
             dismissButton = { TextButton(onClick = { confermaRimozione = null }) { Text(stringResource(R.string.cf_annulla)) } },
         )
+    }
+}
+
+@Composable
+private fun ConcediTempo(nome: String, chiudi: () -> Unit, concedi: (Int) -> Unit) {
+    var minuti by remember { mutableIntStateOf(15) }
+    AlertDialog(
+        onDismissRequest = chiudi,
+        title = { Text(stringResource(R.string.cf_tempo_per, nome)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.cf_tempo_per_spiegazione, nome))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for (m in listOf(15, 30, 60)) FilterChip(minuti == m, { minuti = m }, { Text(durata(m * 60L)) })
+                }
+            }
+        },
+        confirmButton = { Button(onClick = { concedi(minuti) }) { Text(stringResource(R.string.cf_concedi)) } },
+        dismissButton = { TextButton(onClick = chiudi) { Text(stringResource(R.string.cf_annulla)) } },
+    )
+}
+
+/** Posizione e limite valgono solo per questo telefono o tablet. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ImpostazioniDispositivo(t: TelefonoFiglio, solaLettura: Boolean, salva: (JSONObject) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.cf_posizione_dispositivo), Modifier.weight(1f))
+        Switch(t.posizioneAttiva == true, { salva(JSONObject().put("posizione", it)) }, enabled = !solaLettura)
+    }
+    Text(stringResource(R.string.cf_limite_dispositivo), style = MaterialTheme.typography.bodySmall)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        FilterChip(t.limiteGiornaliero == null, { salva(JSONObject().put("limite_giornaliero", JSONObject.NULL)) }, { Text(stringResource(R.string.cf_solo_totale)) }, enabled = !solaLettura)
+        for (m in (listOf(30, 60, 120) + listOfNotNull(t.limiteGiornaliero)).distinct().sorted()) {
+            FilterChip(t.limiteGiornaliero == m, { salva(JSONObject().put("limite_giornaliero", m)) }, { Text(durata(m * 60L)) }, enabled = !solaLettura)
+        }
     }
 }
 

@@ -202,4 +202,17 @@
     <string name="cf_serve_verifica_spiegazione">La posizione e l\'uso del telefono di un minore non si vedono con la sola password. Attiva la verifica: bastano due minuti.</string>
     <string name="cf_accessi_titolo">Chi ha visto la posizione</string>
     <string name="cf_conferma">Conferma</string>
+    <string name="cf_chiede_tempo_app">%1$s chiede %2$d minuti in più per %3$s</string>
+    <string name="cf_totale_dispositivi">Totale di tutti i suoi dispositivi personali.</string>
+    <string name="cf_extra_app">+%1$d min solo per questa app</string>
+    <string name="cf_piu_tempo">+ tempo</string>
+    <string name="cf_tutte_app">Mostra tutte le app</string>
+    <string name="cf_meno_app">Mostra meno app</string>
+    <string name="cf_tempo_per">Tempo extra per %1$s</string>
+    <string name="cf_tempo_per_spiegazione">Vale solo per oggi e solo per %1$s, anche se il tempo è finito. La notte e la pausa restano attive.</string>
+    <string name="cf_concedi">Concedi</string>
+    <string name="cf_tablet">Tablet</string>
+    <string name="cf_posizione_dispositivo">Mostra la posizione di questo dispositivo</string>
+    <string name="cf_limite_dispositivo">Limite solo per questo dispositivo</string>
+    <string name="cf_solo_totale">Solo il totale</string>
 </resources>

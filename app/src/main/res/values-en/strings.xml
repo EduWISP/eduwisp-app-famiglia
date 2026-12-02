@@ -202,4 +202,17 @@
     <string name="cf_serve_verifica_spiegazione">A minor\'s location and phone usage are not shown with the password alone. Turn on verification: it takes two minutes.</string>
     <string name="cf_accessi_titolo">Who saw the location</string>
     <string name="cf_conferma">Confirm</string>
+    <string name="cf_chiede_tempo_app">%1$s asks for %2$d more minutes for %3$s</string>
+    <string name="cf_totale_dispositivi">Total across all their personal devices.</string>
+    <string name="cf_extra_app">+%1$d min for this app only</string>
+    <string name="cf_piu_tempo">+ time</string>
+    <string name="cf_tutte_app">Show all apps</string>
+    <string name="cf_meno_app">Show fewer apps</string>
+    <string name="cf_tempo_per">Extra time for %1$s</string>
+    <string name="cf_tempo_per_spiegazione">For today and for %1$s only, even if time is up. Bedtime and pause still apply.</string>
+    <string name="cf_concedi">Grant</string>
+    <string name="cf_tablet">Tablet</string>
+    <string name="cf_posizione_dispositivo">Show the location of this device</string>
+    <string name="cf_limite_dispositivo">Limit for this device only</string>
+    <string name="cf_solo_totale">Total only</string>
 </resources>
