@@ -10,10 +10,18 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 
+sealed interface Accesso {
+    data class Token(val token: String) : Accesso
+    data class Codice(val sfida: String) : Accesso
+}
+
+data class StatoSicurezza(val totpAttivo: Boolean, val codiciRecuperoRimasti: Int)
+
 /** Esito di una chiamata all'API (ADR-0022). */
 sealed interface Esito<out T> {
     data class Ok<T>(val valore: T) : Esito<T>
-    data class Errore(val codice: Int, val messaggio: String) : Esito<Nothing>
+    /** [tipo]: codice di errore del server, se c'è (per esempio `totp_richiesto`). */
+    data class Errore(val codice: Int, val messaggio: String, val tipo: String? = null) : Esito<Nothing>
     data class Rete(val motivo: String) : Esito<Nothing>
 }
 
@@ -86,11 +94,39 @@ class EduApi(
         }
     }
 
-    fun accedi(utente: String, password: String, telefono: String): Esito<String> = chiama(
+    /** Password giusta: il token, oppure la richiesta del codice di verifica (ADR-0025). */
+    fun accedi(utente: String, password: String, telefono: String): Esito<Accesso> = chiama(
         "POST",
         base + "accedi",
         JSONObject().put("username", utente).put("password", password).put("telefono", telefono),
+    ) { JSONObject(it).let { j -> if (j.optBoolean("serve_codice")) Accesso.Codice(j.getString("sfida")) else Accesso.Token(j.getString("token")) } }
+
+    fun accediCodice(sfida: String, codice: String, telefono: String): Esito<String> = chiama(
+        "POST",
+        base + "accedi/codice",
+        JSONObject().put("sfida", sfida).put("codice", codice).put("telefono", telefono),
     ) { JSONObject(it).getString("token") }
+
+    fun sicurezza(): Esito<StatoSicurezza> = chiama("GET", base + "sicurezza", null) {
+        JSONObject(it).let { j -> StatoSicurezza(j.getBoolean("totp_attivo"), j.optInt("codici_recupero_rimasti")) }
+    }
+
+    /** Nuovo segreto TOTP: (segreto, uri otpauth). */
+    fun totpInizia(): Esito<Pair<String, String>> = chiama("POST", base + "sicurezza/totp/inizia", JSONObject()) {
+        JSONObject(it).let { j -> j.getString("segreto") to j.getString("uri") }
+    }
+
+    /** Primo codice giusto: verifica attiva, restituisce i codici di recupero. */
+    fun totpConferma(codice: String): Esito<List<String>> =
+        chiama("POST", base + "sicurezza/totp/conferma", JSONObject().put("codice", codice)) { recupero(it) }
+
+    fun totpNuoviCodici(codice: String): Esito<List<String>> =
+        chiama("POST", base + "sicurezza/totp/nuovi-codici", JSONObject().put("codice", codice)) { recupero(it) }
+
+    fun totpDisattiva(codice: String): Esito<Unit> =
+        chiama("POST", base + "sicurezza/totp/disattiva", JSONObject().put("codice", codice)) { }
+
+    private fun recupero(testo: String) = JSONObject(testo).getJSONArray("codici_recupero").let { a -> (0 until a.length()).map { a.getString(it) } }
 
     fun esci(): Esito<Unit> = chiama("POST", url("esci"), JSONObject()) { }
 

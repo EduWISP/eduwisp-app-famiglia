@@ -24,6 +24,9 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.Icons
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -61,6 +64,7 @@ import java.time.format.DateTimeParseException
 import org.eduwisp.famiglia.BuildConfig
 import org.eduwisp.famiglia.R
 import org.eduwisp.famiglia.Sessione
+import org.eduwisp.famiglia.api.Accesso
 import org.eduwisp.famiglia.api.Esito
 import org.eduwisp.famiglia.api.Figlio
 import org.eduwisp.famiglia.api.FiglioBreve
@@ -112,34 +116,76 @@ private fun Accesso(sessione: Sessione, onFatto: () -> Unit) {
     var password by remember { mutableStateOf("") }
     var errore by remember { mutableStateOf<String?>(null) }
     var attesa by remember { mutableStateOf(false) }
+    // Secondo passaggio (ADR-0025): la sfida del server dopo la password giusta.
+    var sfida by remember { mutableStateOf<String?>(null) }
+    var codice by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
+    val sicuro = server.startsWith("https://") || (BuildConfig.DEBUG && server.startsWith("http://10.0.2.2"))
     Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium, color = Blu)
-        Text(stringResource(R.string.accesso_spiegazione))
-        OutlinedTextField(server, { server = it }, label = { Text(stringResource(R.string.server)) }, singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(utente, { utente = it }, label = { Text(stringResource(R.string.utente)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(password, { password = it }, label = { Text(stringResource(R.string.password)) }, singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), modifier = Modifier.fillMaxWidth())
-        if (server.trimEnd('/') == Sessione.SERVER_PREDEFINITO) Text(stringResource(R.string.accesso_demo))
-        errore?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        Button(enabled = !attesa && utente.isNotBlank() && password.isNotBlank() &&
-            (server.startsWith("https://") || (BuildConfig.DEBUG && server.startsWith("http://10.0.2.2"))), onClick = {
-            attesa = true
-            errore = null
-            scope.launch {
-                sessione.server = server
-                val e = io { sessione.api().accedi(utente.trim(), password, Build.MODEL) }
-                attesa = false
-                if (e is Esito.Ok) {
-                    sessione.token = e.valore
-                    onFatto()
-                } else {
-                    errore = messaggio(e)
+        val s = sfida
+        if (s == null) {
+            Text(stringResource(R.string.accesso_spiegazione))
+            OutlinedTextField(server, { server = it }, label = { Text(stringResource(R.string.server)) }, singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(utente, { utente = it }, label = { Text(stringResource(R.string.utente)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(password, { password = it }, label = { Text(stringResource(R.string.password)) }, singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), modifier = Modifier.fillMaxWidth())
+            if (server.trimEnd('/') == Sessione.SERVER_PREDEFINITO) Text(stringResource(R.string.accesso_demo))
+            errore?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            Button(enabled = !attesa && utente.isNotBlank() && password.isNotBlank() && sicuro, onClick = {
+                attesa = true
+                errore = null
+                scope.launch {
+                    sessione.server = server
+                    val e = io { sessione.api().accedi(utente.trim(), password, Build.MODEL) }
+                    attesa = false
+                    when {
+                        e is Esito.Ok && e.valore is Accesso.Token -> {
+                            sessione.token = (e.valore as Accesso.Token).token
+                            password = ""
+                            onFatto()
+                        }
+                        e is Esito.Ok && e.valore is Accesso.Codice -> {
+                            password = ""
+                            sfida = (e.valore as Accesso.Codice).sfida
+                        }
+                        else -> errore = messaggio(e)
+                    }
                 }
-            }
-        }) { Text(stringResource(R.string.accedi)) }
+            }) { Text(stringResource(R.string.accedi)) }
+        } else {
+            Text(stringResource(R.string.codice_titolo), style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.codice_spiegazione))
+            OutlinedTextField(
+                codice,
+                { v -> codice = v.uppercase().filter { it.isLetterOrDigit() || it == '-' }.take(11) },
+                label = { Text(stringResource(R.string.codice_campo)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            errore?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            Button(enabled = !attesa && codice.length >= 6, onClick = {
+                attesa = true
+                errore = null
+                scope.launch {
+                    val e = io { sessione.api().accediCodice(s, codice, Build.MODEL) }
+                    attesa = false
+                    if (e is Esito.Ok) {
+                        sessione.token = e.valore
+                        onFatto()
+                    } else {
+                        codice = ""
+                        errore = messaggio(e)
+                        // Sfida scaduta o troppi errori: si ricomincia dalla password.
+                        if (e is Esito.Errore && (e.codice == 429 || e.messaggio.contains("password"))) sfida = null
+                    }
+                }
+            }) { Text(stringResource(R.string.verifica)) }
+            TextButton(onClick = { sfida = null; codice = ""; errore = null }) { Text(stringResource(R.string.annulla)) }
+        }
     }
 }
 
@@ -149,6 +195,7 @@ private sealed interface Pagina {
     data class DettaglioRichiesta(val id: Int, val daFiglio: Int?) : Pagina
     data class DettaglioControllo(val id: Int) : Pagina
     data object VediCome : Pagina
+    data object Sicurezza : Pagina
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -160,6 +207,7 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
     var pagina by remember { mutableStateOf<Pagina?>(null) }
     var aggiorna by remember { mutableIntStateOf(0) }
     var menuRuoli by remember { mutableStateOf(false) }
+    var menuAccount by remember { mutableStateOf(false) }
     // null finché non si sa; poi se il server ha il controllo familiare completo.
     var controllo by remember { mutableStateOf<Boolean?>(null) }
     LaunchedEffect(aggiorna) {
@@ -222,12 +270,23 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
                     if (dati?.amministratore == true && dati.vediCome == null) {
                         TextButton(onClick = { pagina = Pagina.VediCome }) { Text(stringResource(R.string.vedi_come)) }
                     }
-                    TextButton(onClick = {
-                        scope.launch {
-                            io { sessione.api().esci() }
-                            onEsci()
-                        }
-                    }) { Text(stringResource(R.string.esci)) }
+                    IconButton(onClick = { menuAccount = true }) {
+                        Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.altro))
+                    }
+                    DropdownMenu(menuAccount, { menuAccount = false }) {
+                        DropdownMenuItem(text = { Text(stringResource(R.string.sicurezza_titolo)) }, onClick = {
+                            menuAccount = false
+                            pagina = Pagina.Sicurezza
+                        })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.esci)) }, onClick = {
+                            menuAccount = false
+                            Sblocco.blocca()
+                            scope.launch {
+                                io { sessione.api().esci() }
+                                onEsci()
+                            }
+                        })
+                    }
                 },
             )
         },
@@ -267,7 +326,11 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
                 is Pagina.Sezione -> when (p.id) {
                     "figli" -> ElencoFigli(sessione) { pagina = Pagina.DettaglioFiglio(it) }
                     "richieste" -> ElencoRichieste(sessione) { pagina = Pagina.DettaglioRichiesta(it, null) }
-                    CONTROLLO -> ElencoControllo(sessione, solaLettura) { pagina = Pagina.DettaglioControllo(it) }
+                    CONTROLLO -> Protetto {
+                        ElencoControllo(sessione, solaLettura, onSicurezza = { pagina = Pagina.Sicurezza }) {
+                            pagina = Pagina.DettaglioControllo(it)
+                        }
+                    }
                     else -> Text(p.id, Modifier.padding(16.dp))
                 }
                 is Pagina.DettaglioFiglio -> DettaglioFiglio(sessione, p.id,
@@ -276,9 +339,12 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
                 is Pagina.DettaglioRichiesta -> DettaglioRichiesta(sessione, p.id, solaLettura) {
                     pagina = p.daFiglio?.let { Pagina.DettaglioFiglio(it) } ?: Pagina.Sezione("richieste")
                 }
-                is Pagina.DettaglioControllo -> SchedaFiglioControllo(sessione, p.id, solaLettura) {
+                is Pagina.DettaglioControllo -> Protetto {
+                    SchedaFiglioControllo(sessione, p.id, solaLettura) {
                     pagina = Pagina.Sezione(CONTROLLO)
                 }
+                }
+                Pagina.Sicurezza -> SicurezzaAccount(sessione, dati?.solaLettura == true) { pagina = null; aggiorna++ }
                 Pagina.VediCome -> VediCome(sessione) {
                     pagina = null
                     aggiorna++
