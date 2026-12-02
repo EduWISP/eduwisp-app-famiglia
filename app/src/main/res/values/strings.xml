@@ -222,4 +222,15 @@
     <string name="scuola_togli">Togli l\'abbinamento</string>
     <string name="scuola_abbina">Quale studente è? L\'abbinamento resta solo su questo telefono.</string>
     <string name="cf_da_configurare">Configurazione da finire sul dispositivo del figlio</string>
+    <string name="app_titolo">App</string>
+    <string name="app_quante">App installate sui suoi dispositivi: %1$d</string>
+    <string name="app_gestisci">Scegli app per app</string>
+    <string name="app_di">App di %1$s</string>
+    <string name="app_spiegazione">Tocca un\'app per bloccarla o darle un tempo. Il telefono e i numeri di emergenza non si bloccano mai. Le modifiche arrivano entro 2 minuti.</string>
+    <string name="app_cerca">Cerca un\'app</string>
+    <string name="app_nessuna">Nessuna app ancora: l\'elenco arriva quando il dispositivo si collega.</string>
+    <string name="app_libera">Libera</string>
+    <string name="app_bloccata">Bloccata</string>
+    <string name="app_tempo_al_giorno">Oppure un tempo al giorno:</string>
+    <string name="app_solo_oggi">Solo per oggi: concedi del tempo</string>
 </resources>

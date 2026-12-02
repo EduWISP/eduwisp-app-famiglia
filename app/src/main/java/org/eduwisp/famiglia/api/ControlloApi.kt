@@ -120,6 +120,9 @@ data class RegoleFiglio(
     val pausaFino: String?,
 )
 
+/** App installata sui dispositivi personali del figlio. */
+data class AppInstallata(val pacchetto: String, val nome: String)
+
 data class UsoApp(val pacchetto: String, val nome: String, val secondi: Long)
 
 data class UsoGiorno(val giorno: String, val totale: Long, val app: List<UsoApp>)
@@ -141,6 +144,8 @@ data class FiglioControllo(
     /** Minuti extra di oggi per singola app; null = server che non li gestisce. */
     val tempoExtraApp: Map<String, Int>? = null,
     val uso: List<UsoGiorno> = emptyList(),
+    /** null = server che non le conosce. */
+    val appInstallate: List<AppInstallata>? = null,
     val richieste: List<RichiestaTempo> = emptyList(),
     val avvisi: List<Avviso> = emptyList(),
     val familiari: List<String> = emptyList(),
@@ -188,6 +193,7 @@ data class FiglioControllo(
                     )
                 }.sortedBy { it.giorno }.toList()
             }.orEmpty(),
+            appInstallate = j.optJSONArray("app_installate")?.oggetti()?.map { AppInstallata(it.getString("pacchetto"), it.getString("nome")) },
             richieste = j.optJSONArray("richieste")?.oggetti().orEmpty().map {
                 RichiestaTempo(it.getInt("id"), it.getInt("minuti"), it.optString("nota"), it.getString("stato"), it.getString("il"), it.optString("nome").ifBlank { it.optString("pacchetto") })
             },

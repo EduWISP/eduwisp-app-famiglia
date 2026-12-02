@@ -101,6 +101,24 @@ class ControlloApiTest {
     }
 
     @Test
+    fun appPerApp() {
+        val j = JSONObject(figlio).put("app_installate", org.json.JSONArray("""[{"pacchetto":"com.v","nome":"Video","dispositivi":["b"]}]"""))
+        assertEquals("Video", org.eduwisp.famiglia.api.FiglioControllo.da(j).appInstallate!!.single().nome)
+        assertEquals(null, org.eduwisp.famiglia.api.FiglioControllo.da(JSONObject(figlio)).appInstallate)
+        val r = org.eduwisp.famiglia.api.RegoleFiglio(null, null, null, listOf("com.gioco"), mapOf("com.v" to 30), null)
+        assertEquals(listOf(0, 30, null), listOf("com.gioco", "com.v", "com.x").map { org.eduwisp.famiglia.ui.sceltaPer(r, it) })
+        // Da «30 minuti» a «bloccata»: il limite sparisce e le altre app non cambiano.
+        val bloccata = org.eduwisp.famiglia.ui.campiPer(r, "com.v", 0)
+        assertEquals("[\"com.gioco\",\"com.v\"]", bloccata.getJSONArray("app_bloccate").toString())
+        assertEquals(0, bloccata.getJSONObject("limiti_app").length())
+        val aTempo = org.eduwisp.famiglia.ui.campiPer(r, "com.gioco", 60)
+        assertEquals(0, aTempo.getJSONArray("app_bloccate").length())
+        assertEquals(60, aTempo.getJSONObject("limiti_app").getInt("com.gioco"))
+        assertEquals(30, aTempo.getJSONObject("limiti_app").getInt("com.v"))
+        assertEquals(0, org.eduwisp.famiglia.ui.campiPer(r, "com.gioco", null).getJSONArray("app_bloccate").length())
+    }
+
+    @Test
     fun serverSenzaControlloFamiliare() {
         val api = ControlloApi("https://demo.example", { "tok" }) { _, _, _, _ -> 404 to "<html>Not found</html>" }
         assertEquals(404, (api.figli() as Esito.Errore).codice)

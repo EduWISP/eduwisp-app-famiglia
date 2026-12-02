@@ -325,6 +325,7 @@ fun SchedaFiglioControllo(
     var invita by remember { mutableStateOf(false) }
     var tempoApp by remember { mutableStateOf<Pair<String, String>?>(null) }
     var altreApp by remember { mutableStateOf(false) }
+    var gestisciApp by remember { mutableStateOf(false) }
     var esci by remember { mutableStateOf(false) }
     LaunchedEffect(id, giro) { stato = suspendIo { sessione.controllo().figlio(id) } }
     // Si aggiorna da sola ogni minuto: la posizione e l'uso cambiano.
@@ -342,7 +343,19 @@ fun SchedaFiglioControllo(
     }
 
     val f = (stato as? Esito.Ok)?.valore
-    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+    if (gestisciApp && f?.regole != null) {
+        Column(Modifier.fillMaxSize()) {
+            avviso?.let { Text(it, Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.error) }
+            AppDelFiglio(
+                f,
+                f.regole,
+                solaLettura,
+                onSalva = { campi -> esegui { sessione.controllo().regole(f.id, campi) } },
+                onTempo = { tempoApp = it.pacchetto to it.nome },
+                onIndietro = { gestisciApp = false },
+            )
+        }
+    } else LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         item {
             TextButton(onClick = onIndietro) { Text(stringResource(R.string.indietro)) }
             if (stato is Esito.Errore || stato is Esito.Rete) Text(messaggio(stato!!).orEmpty(), color = MaterialTheme.colorScheme.error)
@@ -488,14 +501,23 @@ fun SchedaFiglioControllo(
                             extra?.get(p)?.let { Text(stringResource(R.string.cf_extra_app, it), color = Verde, style = MaterialTheme.typography.bodySmall) }
                         }
                         Text(durata(uso[p] ?: 0), fontWeight = FontWeight.SemiBold)
-                        // Un'app bloccata resta bloccata: prima si toglie dalle regole.
-                        if (extra != null && !solaLettura && p !in f.regole?.appBloccate.orEmpty()) {
+                        if (extra != null && !solaLettura) {
                             TextButton(onClick = { tempoApp = p to (nomi[p] ?: p) }) { Text(stringResource(R.string.cf_piu_tempo)) }
                         }
                     }
                 }
                 if (extra != null && !solaLettura && nomi.isNotEmpty()) {
                     TextButton(onClick = { altreApp = !altreApp }) { Text(stringResource(if (altreApp) R.string.cf_meno_app else R.string.cf_tutte_app)) }
+                }
+            }
+        }
+
+        // Tutte le app installate: libera, bloccata o a tempo.
+        f.appInstallate?.let { app ->
+            item(key = "app") {
+                Scheda(stringResource(R.string.app_titolo)) {
+                    Text(if (app.isEmpty()) stringResource(R.string.app_nessuna) else stringResource(R.string.app_quante, app.size))
+                    BottoneGrande(stringResource(R.string.app_gestisci), app.isNotEmpty()) { gestisciApp = true }
                 }
             }
         }
@@ -508,6 +530,7 @@ fun SchedaFiglioControllo(
                     Text("🌙 " + if (r.notteDalle != null && r.notteFino != null) stringResource(R.string.cf_notte, r.notteDalle, r.notteFino) else stringResource(R.string.cf_nessuna_notte))
                     val nomi = nomiApp(f)
                     Text("🚫 " + if (r.appBloccate.isEmpty()) stringResource(R.string.cf_nessuna_bloccata) else r.appBloccate.joinToString(", ") { nomi[it] ?: it })
+                    for ((p, m) in r.limitiApp) Text("⏳ " + (nomi[p] ?: p) + ": " + stringResource(R.string.cf_al_giorno, durata(m * 60L)))
                     if (!solaLettura) BottoneGrande(stringResource(R.string.cf_cambia_regole)) { modificaRegole = true }
                 }
             }
@@ -669,7 +692,7 @@ private fun ImpostazioniDispositivo(t: TelefonoFiglio, solaLettura: Boolean, sal
 }
 
 /** Nomi delle app viste negli ultimi giorni, per mostrare «Video» invece di «com.example.video». */
-private fun nomiApp(f: FiglioControllo): Map<String, String> = f.uso.flatMap { it.app }.associate { it.pacchetto to it.nome }
+private fun nomiApp(f: FiglioControllo): Map<String, String> = f.appInstallate.orEmpty().associate { it.pacchetto to it.nome } + f.uso.flatMap { it.app }.associate { it.pacchetto to it.nome }
 
 @Composable
 private fun testoAvviso(tipo: String, dettaglio: String): String = when (tipo) {

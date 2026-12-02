@@ -222,4 +222,15 @@
     <string name="scuola_togli">Remove the link</string>
     <string name="scuola_abbina">Which student is this? The link stays on this phone only.</string>
     <string name="cf_da_configurare">Setup to be completed on the child\'s device</string>
+    <string name="app_titolo">Apps</string>
+    <string name="app_quante">Apps installed on their devices: %1$d</string>
+    <string name="app_gestisci">Choose app by app</string>
+    <string name="app_di">%1$s\'s apps</string>
+    <string name="app_spiegazione">Tap an app to block it or set a time. The phone and emergency numbers are never blocked. Changes arrive within 2 minutes.</string>
+    <string name="app_cerca">Search for an app</string>
+    <string name="app_nessuna">No apps yet: the list arrives when the device connects.</string>
+    <string name="app_libera">Allowed</string>
+    <string name="app_bloccata">Blocked</string>
+    <string name="app_tempo_al_giorno">Or a daily time:</string>
+    <string name="app_solo_oggi">Just for today: grant some time</string>
 </resources>
