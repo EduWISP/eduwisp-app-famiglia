@@ -121,7 +121,7 @@ private fun Accesso(sessione: Sessione, onFatto: () -> Unit) {
     var sfida by remember { mutableStateOf<String?>(null) }
     var codice by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
-    val sicuro = server.startsWith("https://") || (BuildConfig.DEBUG && server.startsWith("http://10.0.2.2"))
+    val sicuro = server.startsWith("https://") || (BuildConfig.DEBUG && (server.startsWith("http://10.0.2.2") || server.startsWith("http://127.0.0.1")))
     Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium, color = Blu)
         val s = sfida
