@@ -4,7 +4,7 @@ Documento vivo. Riferimenti: [ADR-0022](https://eduwisp.org/docs/decisioni/0022-
 
 - **Solo i propri figli**: il server applica gli stessi permessi del portale; un figlio di un'altra famiglia dà «non trovato» e il tentativo è registrato.
 - **Figli maggiorenni**: senza il loro consenso dal tablet l'app mostra solo che sono maggiorenni, nessun dato.
-- **Sul telefono**: indirizzo del server, token di accesso (cifrato con il Keystore), ruolo scelto, numero dell'ultimo controllo. **Nessun dato dei figli** salvato: l'app lo chiede al server ogni volta.
+- **Sul telefono**: indirizzo del server, token di accesso (cifrato con il Keystore), ruolo scelto, numero dell'ultimo controllo, abbinamento tra studente e figlio del controllo familiare (solo numeri, mai inviato, cancellato uscendo; ADR-0026). **Nessun altro dato dei figli** salvato: l'app lo chiede al server ogni volta.
 - **Inviati al server della scuola**: utente e password all'accesso (la password non si salva), modello del telefono (per l'elenco degli accessi), i pareri sulle richieste di app con la motivazione, che restano registrati e sono visibili a docenti, coordinatore e dirigente.
 - **Niente backup** nel cloud né trasferimento ad altri dispositivi; solo HTTPS e solo autorità di certificazione di sistema (per eduwisp.org le chiavi delle radici sono fissate).
 - **Verifica in due passaggi** (ADR-0025): il segreto TOTP sta nell'app di autenticazione scelta dal genitore, non in questa app; obbligatoria per il controllo familiare.

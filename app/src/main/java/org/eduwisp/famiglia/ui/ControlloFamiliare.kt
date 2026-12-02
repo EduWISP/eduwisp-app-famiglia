@@ -59,6 +59,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.eduwisp.famiglia.R
 import org.eduwisp.famiglia.Sessione
+import org.eduwisp.famiglia.StudenteScuola
 import org.eduwisp.famiglia.api.Esito
 import org.eduwisp.famiglia.api.FiglioControllo
 import org.eduwisp.famiglia.api.RegoleFiglio
@@ -118,7 +119,7 @@ fun minutiFinoAlMattino(adesso: LocalDateTime = LocalDateTime.now()): Int {
 }
 
 @Composable
-private fun Scheda(
+internal fun Scheda(
     titolo: String? = null,
     colore: Color = MaterialTheme.colorScheme.surfaceVariant,
     contenuto: @Composable () -> Unit,
@@ -302,7 +303,13 @@ private fun AggiungiFiglio(sessione: Sessione, chiudi: () -> Unit, fatto: (Int) 
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SchedaFiglioControllo(sessione: Sessione, id: Int, solaLettura: Boolean, onIndietro: () -> Unit) {
+fun SchedaFiglioControllo(
+    sessione: Sessione,
+    id: Int,
+    solaLettura: Boolean,
+    onScuola: (StudenteScuola) -> Unit,
+    onIndietro: () -> Unit,
+) {
     val scope = rememberCoroutineScope()
     val ctx = LocalContext.current
     var giro by remember { mutableIntStateOf(0) }
@@ -387,6 +394,9 @@ fun SchedaFiglioControllo(sessione: Sessione, id: Int, solaLettura: Boolean, onI
                 }
             }
         }
+
+        // Il tablet della scuola, insieme ai dispositivi personali (ADR-0026).
+        item(key = "scuola") { SchedaScuola(sessione, f.id, giro, onScuola) }
 
         // 2. Nessun telefono: come collegarlo.
         if (f.telefoni.isEmpty()) {
@@ -576,7 +586,10 @@ fun SchedaFiglioControllo(sessione: Sessione, id: Int, solaLettura: Boolean, onI
                     esci = false
                     scope.launch {
                         val e = suspendIo { sessione.controllo().esci(f.id) }
-                        if (e is Esito.Ok) onIndietro() else avviso = messaggio(e)
+                        if (e is Esito.Ok) {
+                            sessione.abbinamenti = sessione.abbinamenti.togli(f.id)
+                            onIndietro()
+                        } else avviso = messaggio(e)
                     }
                 }, colors = if (ultimo) ButtonDefaults.buttonColors(containerColor = Rosso) else ButtonDefaults.buttonColors()) {
                     Text(stringResource(R.string.cf_smetti_conferma))

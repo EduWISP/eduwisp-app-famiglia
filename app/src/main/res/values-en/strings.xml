@@ -215,4 +215,10 @@
     <string name="cf_posizione_dispositivo">Show the location of this device</string>
     <string name="cf_limite_dispositivo">Limit for this device only</string>
     <string name="cf_solo_totale">Total only</string>
+    <string name="tutti_i_dispositivi">All their devices</string>
+    <string name="scuola_apri">Open apps and requests</string>
+    <string name="scuola_richieste">Pending app requests: %1$d</string>
+    <string name="scuola_mai_posizione">The location of the school tablet is never shown.</string>
+    <string name="scuola_togli">Remove the link</string>
+    <string name="scuola_abbina">Which student is this? The link stays on this phone only.</string>
 </resources>

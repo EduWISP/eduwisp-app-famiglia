@@ -64,6 +64,7 @@ import java.time.format.DateTimeParseException
 import org.eduwisp.famiglia.BuildConfig
 import org.eduwisp.famiglia.R
 import org.eduwisp.famiglia.Sessione
+import org.eduwisp.famiglia.StudenteScuola
 import org.eduwisp.famiglia.api.Accesso
 import org.eduwisp.famiglia.api.Esito
 import org.eduwisp.famiglia.api.Figlio
@@ -334,15 +335,29 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
                     else -> Text(p.id, Modifier.padding(16.dp))
                 }
                 is Pagina.DettaglioFiglio -> DettaglioFiglio(sessione, p.id,
+                    // Tutti i dispositivi: la pagina del figlio abbinato, o l'elenco per abbinarlo.
+                    onPersonali = if (controllo == true && dati?.vediCome == null) {
+                        {
+                            val figlio = sessione.ruolo?.let { sessione.abbinamenti.figlio(StudenteScuola(it, p.id)) }
+                            pagina = figlio?.let { Pagina.DettaglioControllo(it) } ?: Pagina.Sezione(CONTROLLO)
+                        }
+                    } else {
+                        null
+                    },
                     onRichiesta = { pagina = Pagina.DettaglioRichiesta(it, p.id) },
                     onIndietro = { pagina = Pagina.Sezione("figli") })
                 is Pagina.DettaglioRichiesta -> DettaglioRichiesta(sessione, p.id, solaLettura) {
                     pagina = p.daFiglio?.let { Pagina.DettaglioFiglio(it) } ?: Pagina.Sezione("richieste")
                 }
                 is Pagina.DettaglioControllo -> Protetto {
-                    SchedaFiglioControllo(sessione, p.id, solaLettura) {
-                    pagina = Pagina.Sezione(CONTROLLO)
-                }
+                    SchedaFiglioControllo(sessione, p.id, solaLettura, onScuola = { s ->
+                        // Lo studente può essere in un altro istituto: si passa a quel ruolo.
+                        if (sessione.ruolo != s.ruolo) {
+                            sessione.ruolo = s.ruolo
+                            aggiorna++
+                        }
+                        pagina = Pagina.DettaglioFiglio(s.id)
+                    }) { pagina = Pagina.Sezione(CONTROLLO) }
                 }
                 Pagina.Sicurezza -> SicurezzaAccount(sessione, dati?.solaLettura == true) { pagina = null; aggiorna++ }
                 Pagina.VediCome -> VediCome(sessione) {
@@ -408,20 +423,31 @@ private fun RigaFiglio(f: FiglioBreve, onClick: () -> Unit) {
 }
 
 @Composable
-private fun statoTablet(t: Tablet): String = when {
+internal fun statoTablet(t: Tablet): String = when {
     t.conforme == false -> stringResource(R.string.tablet_non_conforme, t.nome)
     t.senzaContatto -> stringResource(R.string.tablet_senza_contatto, t.nome)
     else -> stringResource(R.string.tablet_ok, t.nome)
 }
 
 @Composable
-private fun DettaglioFiglio(sessione: Sessione, id: Int, onRichiesta: (Int) -> Unit, onIndietro: () -> Unit) {
+private fun DettaglioFiglio(
+    sessione: Sessione,
+    id: Int,
+    onPersonali: (() -> Unit)?,
+    onRichiesta: (Int) -> Unit,
+    onIndietro: () -> Unit,
+) {
     Carica("figlio$id", { sessione.api().figlio(id) }) { f: Figlio, _ ->
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             item {
                 TextButton(onClick = onIndietro) { Text(stringResource(R.string.indietro)) }
                 Text(f.nome, style = MaterialTheme.typography.headlineSmall, color = Blu)
                 Text(f.classe.ifBlank { stringResource(R.string.nessuna_classe) }, style = MaterialTheme.typography.bodySmall)
+                if (onPersonali != null) {
+                    Button(onClick = onPersonali, modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
+                        Text(stringResource(R.string.tutti_i_dispositivi))
+                    }
+                }
                 Spacer(Modifier.height(12.dp))
                 Text(stringResource(R.string.tablet_della_scuola), fontWeight = FontWeight.SemiBold)
                 if (f.tablet.isEmpty()) Text(stringResource(R.string.nessun_tablet))
