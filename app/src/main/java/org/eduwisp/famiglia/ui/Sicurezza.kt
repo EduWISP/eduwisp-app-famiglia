@@ -43,7 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import org.eduwisp.famiglia.R
-import org.eduwisp.famiglia.Sessione
+import org.eduwisp.famiglia.api.EduApi
 import org.eduwisp.famiglia.api.Esito
 import org.eduwisp.famiglia.api.StatoSicurezza
 
@@ -68,7 +68,7 @@ private fun CampoCodice(valore: String, cambia: (String) -> Unit) = OutlinedText
 
 /** Verifica in due passaggi (ADR-0025): stato, attivazione guidata, codici di recupero. */
 @Composable
-fun SicurezzaAccount(sessione: Sessione, solaLettura: Boolean, onIndietro: () -> Unit) {
+fun SicurezzaAccount(api: () -> EduApi, solaLettura: Boolean, onIndietro: () -> Unit) {
     SchermataRiservata() // segreto e codici di recupero non finiscono negli screenshot
     val scope = rememberCoroutineScope()
     val ctx = LocalContext.current
@@ -79,7 +79,7 @@ fun SicurezzaAccount(sessione: Sessione, solaLettura: Boolean, onIndietro: () ->
     var codice by remember { mutableStateOf("") }
     var errore by remember { mutableStateOf<String?>(null) }
     var azione by remember { mutableStateOf<String?>(null) } // "disattiva" o "nuovi"
-    LaunchedEffect(giro) { stato = suspendIo { sessione.api().sicurezza() } }
+    LaunchedEffect(giro) { stato = suspendIo { api().sicurezza() } }
 
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
@@ -121,11 +121,11 @@ fun SicurezzaAccount(sessione: Sessione, solaLettura: Boolean, onIndietro: () ->
                         Button(enabled = codice.length >= 6, onClick = {
                             scope.launch {
                                 if (a == "disattiva") {
-                                    val e = suspendIo { sessione.api().totpDisattiva(codice) }
+                                    val e = suspendIo { api().totpDisattiva(codice) }
                                     errore = messaggio(e)
                                     if (e is Esito.Ok) giro++
                                 } else {
-                                    val e = suspendIo { sessione.api().totpNuoviCodici(codice) }
+                                    val e = suspendIo { api().totpNuoviCodici(codice) }
                                     errore = messaggio(e)
                                     if (e is Esito.Ok) codici = e.valore
                                 }
@@ -141,7 +141,7 @@ fun SicurezzaAccount(sessione: Sessione, solaLettura: Boolean, onIndietro: () ->
             segreto == null -> item {
                 Button(onClick = {
                     scope.launch {
-                        val e = suspendIo { sessione.api().totpInizia() }
+                        val e = suspendIo { api().totpInizia() }
                         errore = messaggio(e)
                         if (e is Esito.Ok) segreto = e.valore
                     }
@@ -164,7 +164,7 @@ fun SicurezzaAccount(sessione: Sessione, solaLettura: Boolean, onIndietro: () ->
                 CampoCodice(codice) { codice = it }
                 Button(enabled = codice.length == 6, onClick = {
                     scope.launch {
-                        val e = suspendIo { sessione.api().totpConferma(codice) }
+                        val e = suspendIo { api().totpConferma(codice) }
                         errore = messaggio(e)
                         codice = ""
                         if (e is Esito.Ok) {

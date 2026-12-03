@@ -477,7 +477,7 @@ fun SchedaFiglioControllo(
                             Text("📍 " + it.nome, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = Verde)
                         }
                         Text(stringResource(R.string.cf_aggiornata, fa(p.il)) + (p.precisioneM?.let { " · ±$it m" } ?: ""))
-                        Mappa(sessione.server, p.lat, p.lon, p.precisioneM)
+                        Mappa(sessione.serverControllo, p.lat, p.lon, p.precisioneM)
                         OutlinedButton(onClick = {
                             val geo = Uri.parse("geo:${p.lat},${p.lon}?q=${p.lat},${p.lon}(${Uri.encode(f.nome)})")
                             try {
@@ -798,7 +798,7 @@ private fun CodiceCollegamento(sessione: Sessione, f: FiglioControllo, chiudi: (
                     null -> Text(stringResource(R.string.cf_caricamento))
                     is Esito.Ok -> {
                         Text(stringResource(R.string.qr_passi, f.nome))
-                        Qr(testoQr(sessione.server, c.valore.first))
+                        Qr(testoQr(sessione.serverControllo, c.valore.first))
                         Text(stringResource(R.string.cf_codice_passi, f.nome), style = MaterialTheme.typography.bodySmall)
                         Text(
                             c.valore.first.chunked(5).joinToString(" "),
