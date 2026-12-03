@@ -98,6 +98,12 @@ class ControlloApi(
 
     fun togliLuogo(luogo: Int): Esito<Unit> = chiama("DELETE", "luoghi/$luogo", null) { }
 
+    /** Rubrica di chi il figlio può sempre chiamare. */
+    fun aggiungiNumero(id: Int, nome: String, numero: String): Esito<Unit> =
+        chiama("POST", "figli/$id/numeri", JSONObject().put("nome", nome).put("numero", numero)) { }
+
+    fun togliNumero(numero: Int): Esito<Unit> = chiama("DELETE", "numeri/$numero", null) { }
+
     /** Nuova app: [minuti] null libera, 0 bloccata, altrimenti minuti al giorno. */
     fun decidiApp(id: Int, pacchetto: String, minuti: Int?): Esito<Unit> = chiama(
         "POST",
@@ -134,6 +140,8 @@ data class Luogo(val id: Int, val nome: String, val lat: Double, val lon: Double
 fun luogoDi(luoghi: List<Luogo>, p: Posizione): Luogo? =
     if ((p.precisioneM ?: 0) > 500) null else luoghi.filter { it.distanza(p) <= it.raggio }.minByOrNull { it.distanza(p) }
 
+data class NumeroConsentito(val id: Int, val nome: String, val numero: String)
+
 data class TelefonoFiglio(
     val id: String,
     val modello: String,
@@ -149,6 +157,8 @@ data class TelefonoFiglio(
     /** Secondi di posizione in tempo reale che restano; null = server che non la gestisce. */
     val dalVivo: Int? = null,
     val limiteGiornaliero: Int? = null,
+    /** Blocco delle chiamate: "ready", "missing", "unsupported" o "" se non lo ha ancora detto. */
+    val chiamate: String = "",
 ) {
     /** Collegato, ma sul dispositivo del figlio mancano ancora PIN e permessi. */
     val daConfigurare: Boolean get() = protezioni.isEmpty() && !rimozioneConsentita
@@ -166,6 +176,7 @@ data class RegoleFiglio(
     val appScelte: List<String> = emptyList(),
     /** null = server che non lo gestisce. */
     val approvaNuove: Boolean? = null,
+    val bloccaChiamate: Boolean = false,
 )
 
 /** App installata sui dispositivi personali del figlio. */
@@ -199,6 +210,8 @@ data class FiglioControllo(
     val appDaApprovare: List<AppInstallata> = emptyList(),
     /** null = server che non li gestisce. */
     val luoghi: List<Luogo>? = null,
+    /** null = server che non gestisce le chiamate. */
+    val numeriConsentiti: List<NumeroConsentito>? = null,
     val richieste: List<RichiestaTempo> = emptyList(),
     val avvisi: List<Avviso> = emptyList(),
     val familiari: List<String> = emptyList(),
@@ -233,6 +246,7 @@ data class FiglioControllo(
                     soloScelte = if (r.has("solo_scelte")) r.optBoolean("solo_scelte") else null,
                     appScelte = r.optJSONArray("app_scelte").stringhe(),
                     approvaNuove = if (r.has("approva_nuove")) r.optBoolean("approva_nuove") else null,
+                    bloccaChiamate = r.optBoolean("blocca_chiamate"),
                 )
             },
             tempoExtraOggi = j.optInt("tempo_extra_oggi"),
@@ -255,6 +269,7 @@ data class FiglioControllo(
             luoghi = j.optJSONArray("luoghi")?.oggetti()?.map {
                 Luogo(it.getInt("id"), it.getString("nome"), it.getDouble("lat"), it.getDouble("lon"), it.getInt("raggio"))
             },
+            numeriConsentiti = j.optJSONArray("numeri_consentiti")?.oggetti()?.map { NumeroConsentito(it.getInt("id"), it.getString("nome"), it.getString("numero")) },
             richieste = j.optJSONArray("richieste")?.oggetti().orEmpty().map {
                 RichiestaTempo(it.getInt("id"), it.getInt("minuti"), it.optString("nota"), it.getString("stato"), it.getString("il"), it.optString("nome").ifBlank { it.optString("pacchetto") })
             },
@@ -280,6 +295,7 @@ data class FiglioControllo(
             posizioneAttiva = if (t.has("posizione_attiva")) t.optBoolean("posizione_attiva") else null,
             dalVivo = if (t.has("dal_vivo")) t.optInt("dal_vivo") else null,
             limiteGiornaliero = if (t.isNull("limite_giornaliero")) null else t.optInt("limite_giornaliero"),
+            chiamate = t.optString("chiamate"),
         )
 
         private fun JSONArray?.stringhe(): List<String> = if (this == null) emptyList() else (0 until length()).map { getString(it) }
