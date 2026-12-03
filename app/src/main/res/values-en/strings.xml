@@ -264,4 +264,11 @@
         <item>Relatives</item>
         <item>Gym</item>
     </string-array>
+    <!-- Server separato per il controllo familiare (ADR-0024) -->
+    <string name="server_famiglia">Family server</string>
+    <string name="server_famiglia_spiegazione">Family control can live on a different server from the school. Sign in with that server’s account: the school cannot see it.</string>
+    <string name="server_famiglia_collegato">Family control uses %1$s. School apps and tablets stay on the other server.</string>
+    <string name="server_famiglia_accedi_di_nuovo">Sign in again or change server</string>
+    <string name="server_famiglia_scollega">Disconnect this server</string>
+    <string name="server_famiglia_scollega_avviso">After disconnecting, family control will use the server you signed in to. Children’s devices stay on the family server.</string>
 </resources>

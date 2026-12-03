@@ -264,4 +264,11 @@
         <item>Zii</item>
         <item>Palestra</item>
     </string-array>
+    <!-- Server separato per il controllo familiare (ADR-0024) -->
+    <string name="server_famiglia">Server della famiglia</string>
+    <string name="server_famiglia_spiegazione">Il controllo familiare può stare su un server diverso da quello della scuola. Accedi con l’account di quel server: la scuola non lo vede.</string>
+    <string name="server_famiglia_collegato">Il controllo familiare usa %1$s. Compiti, app e tablet della scuola restano sull’altro server.</string>
+    <string name="server_famiglia_accedi_di_nuovo">Accedi di nuovo o cambia server</string>
+    <string name="server_famiglia_scollega">Scollega questo server</string>
+    <string name="server_famiglia_scollega_avviso">Dopo lo scollegamento il controllo familiare userà di nuovo il server con cui hai fatto l’accesso. I dispositivi dei figli restano sul server della famiglia.</string>
 </resources>
