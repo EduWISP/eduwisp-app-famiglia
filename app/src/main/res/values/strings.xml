@@ -202,4 +202,66 @@
     <string name="cf_serve_verifica_spiegazione">La posizione e l\'uso del telefono di un minore non si vedono con la sola password. Attiva la verifica: bastano due minuti.</string>
     <string name="cf_accessi_titolo">Chi ha visto la posizione</string>
     <string name="cf_conferma">Conferma</string>
+    <string name="cf_chiede_tempo_app">%1$s chiede %2$d minuti in più per %3$s</string>
+    <string name="cf_totale_dispositivi">Totale di tutti i suoi dispositivi personali.</string>
+    <string name="cf_extra_app">+%1$d min solo per questa app</string>
+    <string name="cf_piu_tempo">+ tempo</string>
+    <string name="cf_tutte_app">Mostra tutte le app</string>
+    <string name="cf_meno_app">Mostra meno app</string>
+    <string name="cf_tempo_per">Tempo extra per %1$s</string>
+    <string name="cf_tempo_per_spiegazione">Vale solo per oggi e solo per %1$s, anche se il tempo è finito. La notte e la pausa restano attive.</string>
+    <string name="cf_concedi">Concedi</string>
+    <string name="cf_tablet">Tablet</string>
+    <string name="cf_posizione_dispositivo">Mostra la posizione di questo dispositivo</string>
+    <string name="cf_limite_dispositivo">Limite solo per questo dispositivo</string>
+    <string name="cf_solo_totale">Solo il totale</string>
+    <string name="tutti_i_dispositivi">Tutti i suoi dispositivi</string>
+    <string name="scuola_apri">Apri app e richieste</string>
+    <string name="scuola_richieste">Richieste di app in attesa: %1$d</string>
+    <string name="scuola_mai_posizione">La posizione del tablet della scuola non si vede mai.</string>
+    <string name="scuola_togli">Togli l\'abbinamento</string>
+    <string name="scuola_abbina">Quale studente è? L\'abbinamento resta solo su questo telefono.</string>
+    <string name="cf_da_configurare">Configurazione da finire sul dispositivo del figlio</string>
+    <string name="app_titolo">App</string>
+    <string name="app_quante">App installate sui suoi dispositivi: %1$d</string>
+    <string name="app_gestisci">Scegli app per app</string>
+    <string name="app_di">App di %1$s</string>
+    <string name="app_spiegazione">Tocca un\'app per bloccarla o darle un tempo. Il telefono e i numeri di emergenza non si bloccano mai. Le modifiche arrivano entro 2 minuti.</string>
+    <string name="app_cerca">Cerca un\'app</string>
+    <string name="app_nessuna">Nessuna app ancora: l\'elenco arriva quando il dispositivo si collega.</string>
+    <string name="app_libera">Libera</string>
+    <string name="app_bloccata">Bloccata</string>
+    <string name="app_tempo_al_giorno">Oppure un tempo al giorno:</string>
+    <string name="app_solo_oggi">Solo per oggi: concedi del tempo</string>
+    <string name="nome_corto">Genitore</string>
+    <string name="vivo_segui">Aggiorna la posizione adesso</string>
+    <string name="vivo_attivo">In tempo reale per qualche minuto</string>
+    <string name="vivo_spiegazione">Si aggiorna in tempo reale per 5 minuti, di solito entro un minuto. Il figlio lo legge nella notifica.</string>
+    <string name="qr_passi">Sul dispositivo di %1$s apri «Figlio» e tocca «Inquadra il QR del genitore»:</string>
+    <string name="pin_titolo">PIN del genitore</string>
+    <string name="pin_spiegazione">Serve per togliere l\'app o cambiarne le impostazioni sui dispositivi di %1$s. Da 6 a 12 cifre, da non dire al figlio.</string>
+    <string name="pin_ripeti">Ripeti il PIN</string>
+    <string name="pin_banale">Troppo facile: evita cifre uguali o in fila.</string>
+    <string name="pin_cambia">Cambia il PIN del genitore</string>
+    <string name="pin_scegli">Scegli il PIN del genitore</string>
+    <string name="app_blocca_tutte">Blocca tutte, tranne quelle che scelgo</string>
+    <string name="app_blocca_tutte_spiegazione">Vale anche per le app nuove. Poi tocca quelle da lasciare libere o a tempo.</string>
+    <string name="app_approva_nuove">Approva le app nuove</string>
+    <string name="app_approva_nuove_spiegazione">Quelle che ha già sono libere. Un\'app installata dopo resta chiusa finché non decidi.</string>
+    <string name="app_da_approvare">Da approvare</string>
+    <string name="app_nuova">%1$s ha installato %2$s</string>
+    <string name="app_nuova_spiegazione">Resta chiusa finché non decidi.</string>
+    <string name="app_blocca">Blocca</string>
+    <string name="mostra">Mostra</string>
+    <string name="nascondi">Nascondi</string>
+    <string name="luogo_salva">Salva questo luogo</string>
+    <string name="luogo_spiegazione">Dai un nome al punto in cui si trova adesso. Non si registra quando ci va.</string>
+    <string name="luogo_raggio">Quanto è grande:</string>
+    <string-array name="luoghi_comuni">
+        <item>Casa</item>
+        <item>Scuola</item>
+        <item>Nonni</item>
+        <item>Zii</item>
+        <item>Palestra</item>
+    </string-array>
 </resources>

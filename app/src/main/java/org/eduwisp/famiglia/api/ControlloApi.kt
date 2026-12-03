@@ -6,6 +6,11 @@ import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 import java.io.IOException
+import kotlin.math.asin
+import kotlin.math.cos
+import kotlin.math.pow
+import kotlin.math.sin
+import kotlin.math.sqrt
 
 /**
  * Client del controllo familiare completo, `/api/family/v1/` (eduwisp-family, ADR-0024).
@@ -75,6 +80,37 @@ class ControlloApi(
     fun decidiTempoExtra(richiesta: Int, approva: Boolean): Esito<Unit> =
         chiama("POST", "tempo-extra/$richiesta", JSONObject().put("approva", approva)) { }
 
+    /** Concede tempo extra per oggi solo a quell'app, anche senza una richiesta del figlio. */
+    fun concediTempo(id: Int, minuti: Int, pacchetto: String, nome: String): Esito<Unit> = chiama(
+        "POST",
+        "figli/$id/tempo-extra",
+        JSONObject().put("minuti", minuti).put("pacchetto", pacchetto).put("nome", nome),
+    ) { }
+
+    /** Posizione in tempo reale per 5 minuti; il figlio lo legge nella notifica. */
+    fun seguiOra(telefono: String): Esito<Unit> = chiama("POST", "telefoni/$telefono/segui", JSONObject()) { }
+
+    fun salvaLuogo(id: Int, nome: String, lat: Double, lon: Double, raggio: Int): Esito<Unit> = chiama(
+        "POST",
+        "figli/$id/luoghi",
+        JSONObject().put("nome", nome).put("lat", lat).put("lon", lon).put("raggio", raggio),
+    ) { }
+
+    fun togliLuogo(luogo: Int): Esito<Unit> = chiama("DELETE", "luoghi/$luogo", null) { }
+
+    /** Nuova app: [minuti] null libera, 0 bloccata, altrimenti minuti al giorno. */
+    fun decidiApp(id: Int, pacchetto: String, minuti: Int?): Esito<Unit> = chiama(
+        "POST",
+        "figli/$id/app-nuova",
+        JSONObject().put("pacchetto", pacchetto).put("minuti", minuti ?: JSONObject.NULL),
+    ) { }
+
+    /** Solo l'impronta: il PIN non lascia questo telefono. */
+    fun pin(id: Int, impronta: String): Esito<Unit> = chiama("PUT", "figli/$id/pin", JSONObject().put("impronta", impronta)) { }
+
+    /** Posizione e limite di un solo dispositivo (chiavi come nell'API). */
+    fun dispositivo(telefono: String, campi: JSONObject): Esito<Unit> = chiama("PUT", "telefoni/$telefono", campi) { }
+
     /** Toglie il telefono dall'elenco: il server cancella credenziale, posizione e uso. */
     fun togliTelefono(telefono: String): Esito<Unit> = chiama("DELETE", "telefoni/$telefono", null) { }
 
@@ -82,6 +118,21 @@ class ControlloApi(
 }
 
 data class Posizione(val lat: Double, val lon: Double, val precisioneM: Int?, val il: String)
+
+/** Luogo salvato dai familiari: «casa», «nonni», «scuola». */
+data class Luogo(val id: Int, val nome: String, val lat: Double, val lon: Double, val raggio: Int) {
+    /** Metri in linea d'aria (formula dell'emisenoverso). */
+    fun distanza(p: Posizione): Double {
+        val dLat = Math.toRadians(p.lat - lat)
+        val dLon = Math.toRadians(p.lon - lon)
+        val a = sin(dLat / 2).pow(2) + cos(Math.toRadians(lat)) * cos(Math.toRadians(p.lat)) * sin(dLon / 2).pow(2)
+        return 2 * 6_371_000 * asin(sqrt(a.coerceIn(0.0, 1.0)))
+    }
+}
+
+/** Il luogo salvato più vicino, se la posizione è al suo interno e abbastanza precisa per dirlo. */
+fun luogoDi(luoghi: List<Luogo>, p: Posizione): Luogo? =
+    if ((p.precisioneM ?: 0) > 500) null else luoghi.filter { it.distanza(p) <= it.raggio }.minByOrNull { it.distanza(p) }
 
 data class TelefonoFiglio(
     val id: String,
@@ -92,7 +143,16 @@ data class TelefonoFiglio(
     val posizione: Posizione?,
     val rimozioneChiesta: Boolean,
     val rimozioneConsentita: Boolean,
-)
+    val tablet: Boolean = false,
+    /** null = server senza la scelta per dispositivo. */
+    val posizioneAttiva: Boolean? = null,
+    /** Secondi di posizione in tempo reale che restano; null = server che non la gestisce. */
+    val dalVivo: Int? = null,
+    val limiteGiornaliero: Int? = null,
+) {
+    /** Collegato, ma sul dispositivo del figlio mancano ancora PIN e permessi. */
+    val daConfigurare: Boolean get() = protezioni.isEmpty() && !rimozioneConsentita
+}
 
 data class RegoleFiglio(
     val limiteGiornaliero: Int?,
@@ -101,13 +161,21 @@ data class RegoleFiglio(
     val appBloccate: List<String>,
     val limitiApp: Map<String, Int>,
     val pausaFino: String?,
+    /** Tutto bloccato tranne [appScelte] e le app a tempo; null = server che non lo gestisce. */
+    val soloScelte: Boolean? = null,
+    val appScelte: List<String> = emptyList(),
+    /** null = server che non lo gestisce. */
+    val approvaNuove: Boolean? = null,
 )
+
+/** App installata sui dispositivi personali del figlio. */
+data class AppInstallata(val pacchetto: String, val nome: String)
 
 data class UsoApp(val pacchetto: String, val nome: String, val secondi: Long)
 
 data class UsoGiorno(val giorno: String, val totale: Long, val app: List<UsoApp>)
 
-data class RichiestaTempo(val id: Int, val minuti: Int, val nota: String, val stato: String, val il: String)
+data class RichiestaTempo(val id: Int, val minuti: Int, val nota: String, val stato: String, val il: String, val app: String = "")
 
 data class Avviso(val id: Int, val tipo: String, val testo: String, val dettaglio: String, val il: String, val letto: Boolean)
 
@@ -121,7 +189,16 @@ data class FiglioControllo(
     val richiesteInAttesa: Int,
     val regole: RegoleFiglio? = null,
     val tempoExtraOggi: Int = 0,
+    /** null = server che non gestisce il PIN dall'app del genitore. */
+    val pinImpostato: Boolean? = null,
+    /** Minuti extra di oggi per singola app; null = server che non li gestisce. */
+    val tempoExtraApp: Map<String, Int>? = null,
     val uso: List<UsoGiorno> = emptyList(),
+    /** null = server che non le conosce. */
+    val appInstallate: List<AppInstallata>? = null,
+    val appDaApprovare: List<AppInstallata> = emptyList(),
+    /** null = server che non li gestisce. */
+    val luoghi: List<Luogo>? = null,
     val richieste: List<RichiestaTempo> = emptyList(),
     val avvisi: List<Avviso> = emptyList(),
     val familiari: List<String> = emptyList(),
@@ -153,9 +230,14 @@ data class FiglioControllo(
                     appBloccate = r.optJSONArray("app_bloccate").stringhe(),
                     limitiApp = r.optJSONObject("limiti_app")?.let { o -> o.keys().asSequence().associateWith { o.getInt(it) } }.orEmpty(),
                     pausaFino = r.testo("pausa_fino"),
+                    soloScelte = if (r.has("solo_scelte")) r.optBoolean("solo_scelte") else null,
+                    appScelte = r.optJSONArray("app_scelte").stringhe(),
+                    approvaNuove = if (r.has("approva_nuove")) r.optBoolean("approva_nuove") else null,
                 )
             },
             tempoExtraOggi = j.optInt("tempo_extra_oggi"),
+            pinImpostato = if (j.has("pin_impostato")) j.optBoolean("pin_impostato") else null,
+            tempoExtraApp = j.optJSONObject("tempo_extra_app")?.let { o -> o.keys().asSequence().associateWith { o.getInt(it) } },
             uso = j.optJSONObject("uso")?.let { u ->
                 u.keys().asSequence().map { g ->
                     val d = u.getJSONObject(g)
@@ -168,8 +250,13 @@ data class FiglioControllo(
                     )
                 }.sortedBy { it.giorno }.toList()
             }.orEmpty(),
+            appInstallate = j.optJSONArray("app_installate")?.oggetti()?.map { AppInstallata(it.getString("pacchetto"), it.getString("nome")) },
+            appDaApprovare = j.optJSONArray("app_da_approvare")?.oggetti().orEmpty().map { AppInstallata(it.getString("pacchetto"), it.getString("nome")) },
+            luoghi = j.optJSONArray("luoghi")?.oggetti()?.map {
+                Luogo(it.getInt("id"), it.getString("nome"), it.getDouble("lat"), it.getDouble("lon"), it.getInt("raggio"))
+            },
             richieste = j.optJSONArray("richieste")?.oggetti().orEmpty().map {
-                RichiestaTempo(it.getInt("id"), it.getInt("minuti"), it.optString("nota"), it.getString("stato"), it.getString("il"))
+                RichiestaTempo(it.getInt("id"), it.getInt("minuti"), it.optString("nota"), it.getString("stato"), it.getString("il"), it.optString("nome").ifBlank { it.optString("pacchetto") })
             },
             avvisi = j.optJSONArray("avvisi")?.oggetti().orEmpty().map {
                 Avviso(it.getInt("id"), it.getString("tipo"), it.optString("testo"), it.optString("dettaglio"), it.getString("il"), it.optBoolean("letto"))
@@ -189,6 +276,10 @@ data class FiglioControllo(
             },
             rimozioneChiesta = t.optBoolean("rimozione_chiesta"),
             rimozioneConsentita = t.optBoolean("rimozione_consentita"),
+            tablet = t.optString("tipo") == "tablet",
+            posizioneAttiva = if (t.has("posizione_attiva")) t.optBoolean("posizione_attiva") else null,
+            dalVivo = if (t.has("dal_vivo")) t.optInt("dal_vivo") else null,
+            limiteGiornaliero = if (t.isNull("limite_giornaliero")) null else t.optInt("limite_giornaliero"),
         )
 
         private fun JSONArray?.stringhe(): List<String> = if (this == null) emptyList() else (0 until length()).map { getString(it) }

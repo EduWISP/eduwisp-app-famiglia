@@ -75,6 +75,72 @@ class ControlloApiTest {
     }
 
     @Test
+    fun tempoPerAppEDispositivo() {
+        val chiamate = mutableListOf<Pair<String, String?>>()
+        val api = ControlloApi("https://demo.example", { "tok" }) { metodo, url, _, corpo ->
+            chiamate += "$metodo $url" to corpo
+            200 to "{}"
+        }
+        api.concediTempo(1, 15, "com.example.video", "Video")
+        api.dispositivo("b", JSONObject().put("posizione", false))
+        assertEquals("POST https://demo.example/api/family/v1/figli/1/tempo-extra", chiamate[0].first)
+        assertEquals("com.example.video", JSONObject(chiamate[0].second!!).getString("pacchetto"))
+        assertEquals("PUT https://demo.example/api/family/v1/telefoni/b", chiamate[1].first)
+        // Server precedente: le nuove funzioni non compaiono.
+        val vecchio = org.eduwisp.famiglia.api.FiglioControllo.da(JSONObject(figlio))
+        assertEquals(null, vecchio.tempoExtraApp)
+        assertEquals(null, vecchio.telefoni.first().posizioneAttiva)
+        val nuovo = JSONObject(figlio).put("tempo_extra_app", JSONObject().put("com.example.video", 25))
+        nuovo.getJSONArray("telefoni").getJSONObject(0).put("tipo", "tablet").put("posizione_attiva", false).put("limite_giornaliero", 45)
+        val f = org.eduwisp.famiglia.api.FiglioControllo.da(nuovo)
+        val tel = f.telefoni.last()
+        assertEquals(false, tel.daConfigurare)
+        assertEquals(true, tel.copy(protezioni = emptyMap(), protetto = false).daConfigurare)
+        assertEquals(25, f.tempoExtraApp!!["com.example.video"])
+        assertEquals(Triple(true, false, 45), f.telefoni.first().let { Triple(it.tablet, it.posizioneAttiva, it.limiteGiornaliero) })
+    }
+
+    @Test
+    fun appPerApp() {
+        val j = JSONObject(figlio).put("app_installate", org.json.JSONArray("""[{"pacchetto":"com.v","nome":"Video","dispositivi":["b"]}]"""))
+        assertEquals("Video", org.eduwisp.famiglia.api.FiglioControllo.da(j).appInstallate!!.single().nome)
+        assertEquals(null, org.eduwisp.famiglia.api.FiglioControllo.da(JSONObject(figlio)).appInstallate)
+        val r = org.eduwisp.famiglia.api.RegoleFiglio(null, null, null, listOf("com.gioco"), mapOf("com.v" to 30), null)
+        assertEquals(listOf(0, 30, null), listOf("com.gioco", "com.v", "com.x").map { org.eduwisp.famiglia.ui.sceltaPer(r, it) })
+        // Da «30 minuti» a «bloccata»: il limite sparisce e le altre app non cambiano.
+        val bloccata = org.eduwisp.famiglia.ui.campiPer(r, "com.v", 0)
+        assertEquals("[\"com.gioco\",\"com.v\"]", bloccata.getJSONArray("app_bloccate").toString())
+        assertEquals(0, bloccata.getJSONObject("limiti_app").length())
+        val aTempo = org.eduwisp.famiglia.ui.campiPer(r, "com.gioco", 60)
+        assertEquals(0, aTempo.getJSONArray("app_bloccate").length())
+        assertEquals(60, aTempo.getJSONObject("limiti_app").getInt("com.gioco"))
+        assertEquals(30, aTempo.getJSONObject("limiti_app").getInt("com.v"))
+        assertEquals(0, org.eduwisp.famiglia.ui.campiPer(r, "com.gioco", null).getJSONArray("app_bloccate").length())
+    }
+
+    @Test
+    fun tutteBloccateTranneLeScelte() {
+        val r = org.eduwisp.famiglia.api.RegoleFiglio(null, null, null, emptyList(), mapOf("com.v" to 30), null, true, listOf("com.libro"))
+        assertEquals(listOf(null, 30, 0), listOf("com.libro", "com.v", "com.nuova").map { org.eduwisp.famiglia.ui.sceltaPer(r, it) })
+        val libera = org.eduwisp.famiglia.ui.campiPer(r, "com.nuova", null)
+        assertEquals("[\"com.libro\",\"com.nuova\"]", libera.getJSONArray("app_scelte").toString())
+        assertEquals("[]", org.eduwisp.famiglia.ui.campiPer(r, "com.libro", 0).getJSONArray("app_scelte").toString())
+    }
+
+    @Test
+    fun luoghiSalvati() {
+        val casa = org.eduwisp.famiglia.api.Luogo(1, "Casa", 40.6660, 16.6000, 150)
+        val scuola = org.eduwisp.famiglia.api.Luogo(2, "Scuola", 40.6700, 16.6000, 150)
+        fun qui(lat: Double, m: Int?) = org.eduwisp.famiglia.api.Posizione(lat, 16.6000, m, "")
+        assertEquals(444.8, casa.distanza(qui(40.6700, 5)), 1.0)
+        val luoghi = listOf(casa, scuola)
+        assertEquals("Casa", org.eduwisp.famiglia.api.luogoDi(luoghi, qui(40.6661, 10))?.nome)
+        assertEquals("Scuola", org.eduwisp.famiglia.api.luogoDi(luoghi, qui(40.6695, null))?.nome)
+        assertEquals(null, org.eduwisp.famiglia.api.luogoDi(luoghi, qui(40.6680, 10)))
+        assertEquals(null, org.eduwisp.famiglia.api.luogoDi(luoghi, qui(40.6660, 2000))) // troppo imprecisa
+    }
+
+    @Test
     fun serverSenzaControlloFamiliare() {
         val api = ControlloApi("https://demo.example", { "tok" }) { _, _, _, _ -> 404 to "<html>Not found</html>" }
         assertEquals(404, (api.figli() as Esito.Errore).codice)

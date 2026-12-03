@@ -53,6 +53,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -64,6 +65,7 @@ import java.time.format.DateTimeParseException
 import org.eduwisp.famiglia.BuildConfig
 import org.eduwisp.famiglia.R
 import org.eduwisp.famiglia.Sessione
+import org.eduwisp.famiglia.StudenteScuola
 import org.eduwisp.famiglia.api.Accesso
 import org.eduwisp.famiglia.api.Esito
 import org.eduwisp.famiglia.api.Figlio
@@ -114,13 +116,14 @@ private fun Accesso(sessione: Sessione, onFatto: () -> Unit) {
     var server by remember { mutableStateOf(sessione.server) }
     var utente by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var mostraPassword by remember { mutableStateOf(false) }
     var errore by remember { mutableStateOf<String?>(null) }
     var attesa by remember { mutableStateOf(false) }
     // Secondo passaggio (ADR-0025): la sfida del server dopo la password giusta.
     var sfida by remember { mutableStateOf<String?>(null) }
     var codice by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
-    val sicuro = server.startsWith("https://") || (BuildConfig.DEBUG && server.startsWith("http://10.0.2.2"))
+    val sicuro = server.startsWith("https://") || (BuildConfig.DEBUG && (server.startsWith("http://10.0.2.2") || server.startsWith("http://127.0.0.1")))
     Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium, color = Blu)
         val s = sfida
@@ -130,7 +133,12 @@ private fun Accesso(sessione: Sessione, onFatto: () -> Unit) {
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), modifier = Modifier.fillMaxWidth())
             OutlinedTextField(utente, { utente = it }, label = { Text(stringResource(R.string.utente)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(password, { password = it }, label = { Text(stringResource(R.string.password)) }, singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
+                visualTransformation = if (mostraPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                trailingIcon = {
+                    TextButton(onClick = { mostraPassword = !mostraPassword }) {
+                        Text(stringResource(if (mostraPassword) R.string.nascondi else R.string.mostra))
+                    }
+                },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), modifier = Modifier.fillMaxWidth())
             if (server.trimEnd('/') == Sessione.SERVER_PREDEFINITO) Text(stringResource(R.string.accesso_demo))
             errore?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -334,15 +342,29 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
                     else -> Text(p.id, Modifier.padding(16.dp))
                 }
                 is Pagina.DettaglioFiglio -> DettaglioFiglio(sessione, p.id,
+                    // Tutti i dispositivi: la pagina del figlio abbinato, o l'elenco per abbinarlo.
+                    onPersonali = if (controllo == true && dati?.vediCome == null) {
+                        {
+                            val figlio = sessione.ruolo?.let { sessione.abbinamenti.figlio(StudenteScuola(it, p.id)) }
+                            pagina = figlio?.let { Pagina.DettaglioControllo(it) } ?: Pagina.Sezione(CONTROLLO)
+                        }
+                    } else {
+                        null
+                    },
                     onRichiesta = { pagina = Pagina.DettaglioRichiesta(it, p.id) },
                     onIndietro = { pagina = Pagina.Sezione("figli") })
                 is Pagina.DettaglioRichiesta -> DettaglioRichiesta(sessione, p.id, solaLettura) {
                     pagina = p.daFiglio?.let { Pagina.DettaglioFiglio(it) } ?: Pagina.Sezione("richieste")
                 }
                 is Pagina.DettaglioControllo -> Protetto {
-                    SchedaFiglioControllo(sessione, p.id, solaLettura) {
-                    pagina = Pagina.Sezione(CONTROLLO)
-                }
+                    SchedaFiglioControllo(sessione, p.id, solaLettura, onScuola = { s ->
+                        // Lo studente può essere in un altro istituto: si passa a quel ruolo.
+                        if (sessione.ruolo != s.ruolo) {
+                            sessione.ruolo = s.ruolo
+                            aggiorna++
+                        }
+                        pagina = Pagina.DettaglioFiglio(s.id)
+                    }) { pagina = Pagina.Sezione(CONTROLLO) }
                 }
                 Pagina.Sicurezza -> SicurezzaAccount(sessione, dati?.solaLettura == true) { pagina = null; aggiorna++ }
                 Pagina.VediCome -> VediCome(sessione) {
@@ -408,20 +430,31 @@ private fun RigaFiglio(f: FiglioBreve, onClick: () -> Unit) {
 }
 
 @Composable
-private fun statoTablet(t: Tablet): String = when {
+internal fun statoTablet(t: Tablet): String = when {
     t.conforme == false -> stringResource(R.string.tablet_non_conforme, t.nome)
     t.senzaContatto -> stringResource(R.string.tablet_senza_contatto, t.nome)
     else -> stringResource(R.string.tablet_ok, t.nome)
 }
 
 @Composable
-private fun DettaglioFiglio(sessione: Sessione, id: Int, onRichiesta: (Int) -> Unit, onIndietro: () -> Unit) {
+private fun DettaglioFiglio(
+    sessione: Sessione,
+    id: Int,
+    onPersonali: (() -> Unit)?,
+    onRichiesta: (Int) -> Unit,
+    onIndietro: () -> Unit,
+) {
     Carica("figlio$id", { sessione.api().figlio(id) }) { f: Figlio, _ ->
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             item {
                 TextButton(onClick = onIndietro) { Text(stringResource(R.string.indietro)) }
                 Text(f.nome, style = MaterialTheme.typography.headlineSmall, color = Blu)
                 Text(f.classe.ifBlank { stringResource(R.string.nessuna_classe) }, style = MaterialTheme.typography.bodySmall)
+                if (onPersonali != null) {
+                    Button(onClick = onPersonali, modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
+                        Text(stringResource(R.string.tutti_i_dispositivi))
+                    }
+                }
                 Spacer(Modifier.height(12.dp))
                 Text(stringResource(R.string.tablet_della_scuola), fontWeight = FontWeight.SemiBold)
                 if (f.tablet.isEmpty()) Text(stringResource(R.string.nessun_tablet))

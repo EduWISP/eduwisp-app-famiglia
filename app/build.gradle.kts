@@ -13,8 +13,8 @@ android {
         applicationId = "org.eduwisp.famiglia"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.3.0"
+        versionCode = 5
+        versionName = "0.4.0"
     }
 
     buildTypes {
@@ -57,6 +57,7 @@ dependencies {
     implementation(libs.androidx.work.runtime)
     // Sblocco con impronta o PIN del telefono per il controllo familiare (ADR-0025).
     implementation(libs.androidx.biometric)
+    implementation(libs.zxing.core)
     implementation(libs.compose.material.icons)
     testImplementation(libs.junit)
     testImplementation(libs.json)

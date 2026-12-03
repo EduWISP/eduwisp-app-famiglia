@@ -40,14 +40,23 @@ class Sessione(context: Context) {
         get() = prefs.getInt("ultime_novita_controllo", 0)
         set(v) = prefs.edit().putInt("ultime_novita_controllo", v).apply()
 
+    /** Figlio del controllo familiare ↔ studente della scuola, solo su questo telefono (ADR-0026). */
+    var abbinamenti: Abbinamenti
+        get() = Abbinamenti.da(prefs.getString("abbinamenti", null))
+        set(v) = prefs.edit().putString("abbinamenti", v.testo()).apply()
+
     val connesso: Boolean get() = token != null
 
     fun api() = EduApi(server, { token }, { ruolo })
 
+    /** Come [api], ma nell'istituto di uno studente abbinato. */
+    fun api(ruoloScelto: Int) = EduApi(server, { token }, { ruoloScelto })
+
     /** Controllo familiare completo (ADR-0024): stesso accesso, dati separati dalla scuola. */
     fun controllo() = ControlloApi(server, { token })
 
-    fun esci() = prefs.edit().remove("token").remove("ruolo").remove("ultime_in_attesa").remove("ultime_novita_controllo").apply()
+    fun esci() = prefs.edit().remove("token").remove("ruolo").remove("ultime_in_attesa").remove("ultime_novita_controllo")
+        .remove("abbinamenti").apply()
 
     companion object {
         const val SERVER_PREDEFINITO = "https://demo.eduwisp.org"
