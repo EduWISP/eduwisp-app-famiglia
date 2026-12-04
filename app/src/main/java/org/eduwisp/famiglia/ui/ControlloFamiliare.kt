@@ -594,7 +594,7 @@ fun SchedaFiglioControllo(
             item {
                 Scheda(stringResource(R.string.cf_telefoni)) {
                     for (t in f.telefoni) {
-                        Text(t.modello.ifBlank { stringResource(if (t.tablet) R.string.cf_tablet else R.string.cf_telefono) }, fontWeight = FontWeight.SemiBold)
+                        Text(t.modello.ifBlank { stringResource(if (t.computer) R.string.cf_computer else if (t.tablet) R.string.cf_tablet else R.string.cf_telefono) }, fontWeight = FontWeight.SemiBold)
                         Text(stringResource(R.string.cf_ultimo_contatto, fa(t.ultimoContatto)), style = MaterialTheme.typography.bodySmall)
                         val spente = t.protezioni.filterValues { !it }.keys
                         when {
@@ -782,6 +782,8 @@ private fun nomeProtezione(ctx: Context, chiave: String): String = when (chiave)
     "location" -> ctx.getString(R.string.cf_prot_posizione)
     "usage_access" -> ctx.getString(R.string.cf_prot_uso)
     "notification" -> ctx.getString(R.string.cf_prot_notifiche)
+    "service" -> ctx.getString(R.string.cf_prot_servizio)
+    "agent" -> ctx.getString(R.string.cf_prot_agente)
     else -> chiave
 }
 
@@ -809,6 +811,7 @@ private fun CodiceCollegamento(sessione: Sessione, f: FiglioControllo, chiudi: (
                             modifier = Modifier.fillMaxWidth(),
                         )
                         Text(stringResource(R.string.cf_codice_valido, c.valore.second), style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.cf_codice_windows, sessione.serverControllo), style = MaterialTheme.typography.bodySmall)
                     }
                     else -> Text(messaggio(c).orEmpty(), color = MaterialTheme.colorScheme.error)
                 }

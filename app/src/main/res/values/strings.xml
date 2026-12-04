@@ -212,6 +212,10 @@
     <string name="cf_tempo_per_spiegazione">Vale solo per oggi e solo per %1$s, anche se il tempo è finito. La notte e la pausa restano attive.</string>
     <string name="cf_concedi">Concedi</string>
     <string name="cf_tablet">Tablet</string>
+    <string name="cf_computer">Computer</string>
+    <string name="cf_prot_servizio">servizio di Windows</string>
+    <string name="cf_prot_agente">controllo nella sessione di Windows</string>
+    <string name="cf_codice_windows">Su un computer Windows: scarica EduWISP Controllo familiare per Windows, aprilo come amministratore e scrivi il server %1$s e questo codice.</string>
     <string name="cf_posizione_dispositivo">Mostra la posizione di questo dispositivo</string>
     <string name="cf_limite_dispositivo">Limite solo per questo dispositivo</string>
     <string name="cf_solo_totale">Solo il totale</string>

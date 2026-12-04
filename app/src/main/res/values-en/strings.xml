@@ -212,6 +212,10 @@
     <string name="cf_tempo_per_spiegazione">For today and for %1$s only, even if time is up. Bedtime and pause still apply.</string>
     <string name="cf_concedi">Grant</string>
     <string name="cf_tablet">Tablet</string>
+    <string name="cf_computer">Computer</string>
+    <string name="cf_prot_servizio">Windows service</string>
+    <string name="cf_prot_agente">monitor in the Windows session</string>
+    <string name="cf_codice_windows">On a Windows computer: download EduWISP Family Control for Windows, run it as administrator and enter the server %1$s and this code.</string>
     <string name="cf_posizione_dispositivo">Show the location of this device</string>
     <string name="cf_limite_dispositivo">Limit for this device only</string>
     <string name="cf_solo_totale">Total only</string>

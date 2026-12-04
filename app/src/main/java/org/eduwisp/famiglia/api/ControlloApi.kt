@@ -144,6 +144,8 @@ data class TelefonoFiglio(
     val rimozioneChiesta: Boolean,
     val rimozioneConsentita: Boolean,
     val tablet: Boolean = false,
+    /** Computer Windows (eduwisp-family-windows). */
+    val computer: Boolean = false,
     /** null = server senza la scelta per dispositivo. */
     val posizioneAttiva: Boolean? = null,
     /** Secondi di posizione in tempo reale che restano; null = server che non la gestisce. */
@@ -277,6 +279,7 @@ data class FiglioControllo(
             rimozioneChiesta = t.optBoolean("rimozione_chiesta"),
             rimozioneConsentita = t.optBoolean("rimozione_consentita"),
             tablet = t.optString("tipo") == "tablet",
+            computer = t.optString("tipo") == "computer",
             posizioneAttiva = if (t.has("posizione_attiva")) t.optBoolean("posizione_attiva") else null,
             dalVivo = if (t.has("dal_vivo")) t.optInt("dal_vivo") else null,
             limiteGiornaliero = if (t.isNull("limite_giornaliero")) null else t.optInt("limite_giornaliero"),
