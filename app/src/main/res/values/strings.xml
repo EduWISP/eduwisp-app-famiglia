@@ -213,6 +213,9 @@
     <string name="cf_concedi">Concedi</string>
     <string name="cf_tablet">Tablet</string>
     <string name="cf_computer">Computer</string>
+    <string name="cf_aggiornamento_pronto">Aggiornamento %1$s pronto e verificato</string>
+    <string name="cf_aggiornamento_autorizzato">Aggiornamento %1$s autorizzato</string>
+    <string name="cf_autorizza_aggiornamento">Autorizza l’aggiornamento</string>
     <string name="cf_prot_servizio">servizio di Windows</string>
     <string name="cf_prot_agente">controllo nella sessione di Windows</string>
     <string name="cf_codice_windows">Su un computer Windows: scarica EduWISP Controllo familiare per Windows, aprilo come amministratore e scrivi il server %1$s e questo codice.</string>

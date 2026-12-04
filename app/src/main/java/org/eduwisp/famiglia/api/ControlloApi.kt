@@ -115,6 +115,10 @@ class ControlloApi(
     fun togliTelefono(telefono: String): Esito<Unit> = chiama("DELETE", "telefoni/$telefono", null) { }
 
     fun consentiRimozione(telefono: String): Esito<Unit> = chiama("POST", "telefoni/$telefono/rimozione", JSONObject()) { }
+
+    /** Autorizza l'aggiornamento che il dispositivo ha gia scaricato e verificato (ADR-0034). */
+    fun autorizzaAggiornamento(telefono: String): Esito<Unit> =
+        chiama("PUT", "telefoni/$telefono", JSONObject().put("autorizza_aggiornamento", true)) { }
 }
 
 data class Posizione(val lat: Double, val lon: Double, val precisioneM: Int?, val il: String)
@@ -151,7 +155,12 @@ data class TelefonoFiglio(
     /** Secondi di posizione in tempo reale che restano; null = server che non la gestisce. */
     val dalVivo: Int? = null,
     val limiteGiornaliero: Int? = null,
+    /** Aggiornamento scaricato e verificato sul dispositivo, in attesa dell'ok del genitore (ADR-0034). */
+    val aggiornamentoDisponibile: String = "",
+    val aggiornamentoAutorizzato: String = "",
 ) {
+    /** C'è un aggiornamento firmato pronto che il genitore non ha ancora autorizzato. */
+    val aggiornamentoDaAutorizzare: Boolean get() = aggiornamentoDisponibile.isNotEmpty() && aggiornamentoDisponibile != aggiornamentoAutorizzato
     /** Collegato, ma sul dispositivo del figlio mancano ancora PIN e permessi. */
     val daConfigurare: Boolean get() = protezioni.isEmpty() && !rimozioneConsentita
 }
@@ -283,6 +292,8 @@ data class FiglioControllo(
             posizioneAttiva = if (t.has("posizione_attiva")) t.optBoolean("posizione_attiva") else null,
             dalVivo = if (t.has("dal_vivo")) t.optInt("dal_vivo") else null,
             limiteGiornaliero = if (t.isNull("limite_giornaliero")) null else t.optInt("limite_giornaliero"),
+            aggiornamentoDisponibile = t.optString("aggiornamento_disponibile"),
+            aggiornamentoAutorizzato = t.optString("aggiornamento_autorizzato"),
         )
 
         private fun JSONArray?.stringhe(): List<String> = if (this == null) emptyList() else (0 until length()).map { getString(it) }

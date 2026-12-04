@@ -213,6 +213,9 @@
     <string name="cf_concedi">Grant</string>
     <string name="cf_tablet">Tablet</string>
     <string name="cf_computer">Computer</string>
+    <string name="cf_aggiornamento_pronto">Update %1$s ready and verified</string>
+    <string name="cf_aggiornamento_autorizzato">Update %1$s authorised</string>
+    <string name="cf_autorizza_aggiornamento">Authorise the update</string>
     <string name="cf_prot_servizio">Windows service</string>
     <string name="cf_prot_agente">monitor in the Windows session</string>
     <string name="cf_codice_windows">On a Windows computer: download EduWISP Family Control for Windows, run it as administrator and enter the server %1$s and this code.</string>

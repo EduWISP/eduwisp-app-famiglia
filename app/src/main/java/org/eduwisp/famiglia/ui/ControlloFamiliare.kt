@@ -606,6 +606,16 @@ fun SchedaFiglioControllo(
                         if (t.posizioneAttiva != null && !t.rimozioneConsentita) {
                             ImpostazioniDispositivo(t, solaLettura) { campi -> esegui { sessione.controllo().dispositivo(t.id, campi) } }
                         }
+                        if (t.aggiornamentoDaAutorizzare) {
+                            Text("↑ " + stringResource(R.string.cf_aggiornamento_pronto, t.aggiornamentoDisponibile), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
+                            if (!solaLettura) {
+                                Button(onClick = { esegui { sessione.controllo().autorizzaAggiornamento(t.id) } }, modifier = Modifier.fillMaxWidth()) {
+                                    Text(stringResource(R.string.cf_autorizza_aggiornamento))
+                                }
+                            }
+                        } else if (t.aggiornamentoAutorizzato.isNotEmpty()) {
+                            Text("✓ " + stringResource(R.string.cf_aggiornamento_autorizzato, t.aggiornamentoAutorizzato), color = Verde, style = MaterialTheme.typography.bodySmall)
+                        }
                         if (!solaLettura) {
                             TextButton(onClick = { togli = t.id }) { Text(stringResource(R.string.cf_togli_telefono)) }
                         }
