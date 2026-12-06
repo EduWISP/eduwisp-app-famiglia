@@ -37,6 +37,7 @@ import org.eduwisp.famiglia.R
 import org.eduwisp.famiglia.api.AppInstallata
 import org.eduwisp.famiglia.api.FiglioControllo
 import org.eduwisp.famiglia.api.RegoleFiglio
+import org.eduwisp.famiglia.api.TelefonoFiglio
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
@@ -69,27 +70,46 @@ private fun testoScelta(scelta: Int?): String = when (scelta) {
     else -> stringResource(R.string.cf_al_giorno, durata(scelta * 60L))
 }
 
-/** Tutte le app installate sui dispositivi personali: per ognuna libera, bloccata o a tempo. */
+/**
+ * App installate, dispositivo per dispositivo: per ognuna libera, bloccata o a tempo.
+ * Ogni dispositivo ha le sue app e le sue regole ([TelefonoFiglio.regoleApp]); con un server
+ * più vecchio le regole sono quelle del figlio, uguali per tutti, e [onSalva] riceve null.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AppDelFiglio(
     f: FiglioControllo,
-    regole: RegoleFiglio,
+    regoleFiglio: RegoleFiglio,
     solaLettura: Boolean,
-    onSalva: (JSONObject) -> Unit,
+    onSalva: (TelefonoFiglio?, JSONObject) -> Unit,
     onDecidi: (AppInstallata, Int?) -> Unit,
     onTempo: (AppInstallata) -> Unit,
     onIndietro: () -> Unit,
 ) {
     var cerca by remember { mutableStateOf("") }
     var scelta by remember { mutableStateOf<AppInstallata?>(null) }
+    val dispositivi = f.telefoniAttivi.filter { it.regoleApp != null }
+    var scelto by remember { mutableStateOf(dispositivi.firstOrNull()?.id) }
+    val d = dispositivi.firstOrNull { it.id == scelto } ?: dispositivi.firstOrNull()
+    val regole = d?.regoleApp ?: regoleFiglio
     val uso = f.usoOggi?.takeIf { it.giorno == LocalDate.now().toString() }?.app.orEmpty().associate { it.pacchetto to it.secondi }
-    val app = f.appInstallate.orEmpty().filter { cerca.isBlank() || it.nome.contains(cerca.trim(), ignoreCase = true) }
-    val nuove = f.appDaApprovare.map { it.pacchetto }.toSet()
+    val app = (if (d != null) d.appInstallate else f.appInstallate).orEmpty()
+        .filter { cerca.isBlank() || it.nome.contains(cerca.trim(), ignoreCase = true) }
+    val nuove = (d?.appDaApprovare ?: f.appDaApprovare).map { it.pacchetto }.toSet()
     BackHandler(onBack = onIndietro)
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         item {
             TextButton(onClick = onIndietro) { Text(stringResource(R.string.indietro)) }
             Text(stringResource(R.string.app_di, f.nome), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+            if (dispositivi.size > 1) {
+                Text(stringResource(R.string.app_dispositivo), fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for (t in dispositivi) {
+                        FilterChip(t.id == d?.id, { scelto = t.id; cerca = "" }, { Text(t.modello.ifBlank { "?" }) })
+                    }
+                }
+            }
+            if (d != null) Text(stringResource(R.string.app_regole_del_dispositivo, d.modello), style = MaterialTheme.typography.bodySmall)
             Text(stringResource(R.string.app_spiegazione), style = MaterialTheme.typography.bodySmall)
             if (regole.approvaNuove != null) {
                 Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -97,7 +117,7 @@ fun AppDelFiglio(
                         Text(stringResource(R.string.app_approva_nuove), fontWeight = FontWeight.SemiBold)
                         Text(stringResource(R.string.app_approva_nuove_spiegazione), style = MaterialTheme.typography.bodySmall)
                     }
-                    Switch(regole.approvaNuove, { onSalva(JSONObject().put("approva_nuove", it)) }, enabled = !solaLettura)
+                    Switch(regole.approvaNuove, { onSalva(d, JSONObject().put("approva_nuove", it)) }, enabled = !solaLettura)
                 }
             }
             if (regole.soloScelte != null) {
@@ -106,7 +126,7 @@ fun AppDelFiglio(
                         Text(stringResource(R.string.app_blocca_tutte), fontWeight = FontWeight.SemiBold)
                         Text(stringResource(R.string.app_blocca_tutte_spiegazione), style = MaterialTheme.typography.bodySmall)
                     }
-                    Switch(regole.soloScelte, { onSalva(JSONObject().put("solo_scelte", it)) }, enabled = !solaLettura)
+                    Switch(regole.soloScelte, { onSalva(d, JSONObject().put("solo_scelte", it)) }, enabled = !solaLettura)
                 }
             }
             OutlinedTextField(cerca, { cerca = it }, label = { Text(stringResource(R.string.app_cerca)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
@@ -131,7 +151,7 @@ fun AppDelFiglio(
     scelta?.let { a ->
         ScegliPerApp(a, sceltaPer(regole, a.pacchetto), { scelta = null }, onTempo = { scelta = null; onTempo(a) }) {
             scelta = null
-            if (a.pacchetto in nuove) onDecidi(a, it) else onSalva(campiPer(regole, a.pacchetto, it))
+            if (a.pacchetto in nuove) onDecidi(a.copy(dispositivo = d?.id.orEmpty()), it) else onSalva(d, campiPer(regole, a.pacchetto, it))
         }
     }
 }

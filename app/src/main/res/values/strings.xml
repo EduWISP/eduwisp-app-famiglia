@@ -233,6 +233,9 @@
     <string name="app_quante">App installate sui suoi dispositivi: %1$d</string>
     <string name="app_gestisci">Scegli app per app</string>
     <string name="app_di">App di %1$s</string>
+    <string name="app_dispositivo">Dispositivo</string>
+    <string name="app_regole_del_dispositivo">Le regole valgono solo per %1$s. Gli altri dispositivi hanno le loro.</string>
+    <string name="app_nuova_su">Su %1$s</string>
     <string name="app_spiegazione">Tocca un\'app per bloccarla o darle un tempo. Il telefono e i numeri di emergenza non si bloccano mai. Le modifiche arrivano entro 2 minuti.</string>
     <string name="app_cerca">Cerca un\'app</string>
     <string name="app_nessuna">Nessuna app ancora: l\'elenco arriva quando il dispositivo si collega.</string>

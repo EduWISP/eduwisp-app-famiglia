@@ -119,6 +119,24 @@ class ControlloApiTest {
     }
 
     @Test
+    fun regoleAppPerDispositivo() {
+        val j = JSONObject(figlio)
+        j.getJSONArray("telefoni").getJSONObject(1)
+            .put("regole_app", JSONObject("""{"app_bloccate":["gioco.exe"],"solo_scelte":false,"app_scelte":[],"approva_nuove":true,"limiti_app":{"chat.exe":20},"sempre_consentite":[]}"""))
+            .put("app_installate", org.json.JSONArray("""[{"pacchetto":"gioco.exe","nome":"Gioco"}]"""))
+            .put("app_da_approvare", org.json.JSONArray("""[{"pacchetto":"chat.exe","nome":"Chat","dispositivo":"b","modello":"PC"}]"""))
+        val f = org.eduwisp.famiglia.api.FiglioControllo.da(j)
+        val pc = f.telefoni[1]
+        assertEquals(listOf("gioco.exe"), pc.regoleApp!!.appBloccate)
+        assertEquals(mapOf("chat.exe" to 20), pc.regoleApp!!.limitiApp)
+        assertEquals(null, pc.regoleApp!!.limiteGiornaliero)
+        assertEquals("Gioco", pc.appInstallate!!.single().nome)
+        assertEquals("b" to "PC", pc.appDaApprovare.single().let { it.dispositivo to it.modello })
+        // Server più vecchio: niente regole per dispositivo.
+        assertEquals(null, f.telefoni[0].regoleApp)
+    }
+
+    @Test
     fun tutteBloccateTranneLeScelte() {
         val r = org.eduwisp.famiglia.api.RegoleFiglio(null, null, null, emptyList(), mapOf("com.v" to 30), null, true, listOf("com.libro"))
         assertEquals(listOf(null, 30, 0), listOf("com.libro", "com.v", "com.nuova").map { org.eduwisp.famiglia.ui.sceltaPer(r, it) })

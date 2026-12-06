@@ -98,17 +98,18 @@ class ControlloApi(
 
     fun togliLuogo(luogo: Int): Esito<Unit> = chiama("DELETE", "luoghi/$luogo", null) { }
 
-    /** Nuova app: [minuti] null libera, 0 bloccata, altrimenti minuti al giorno. */
-    fun decidiApp(id: Int, pacchetto: String, minuti: Int?): Esito<Unit> = chiama(
+    /** Nuova app: [minuti] null libera, 0 bloccata, altrimenti minuti al giorno; solo su [dispositivo], se dato. */
+    fun decidiApp(id: Int, pacchetto: String, minuti: Int?, dispositivo: String = ""): Esito<Unit> = chiama(
         "POST",
         "figli/$id/app-nuova",
-        JSONObject().put("pacchetto", pacchetto).put("minuti", minuti ?: JSONObject.NULL),
+        JSONObject().put("pacchetto", pacchetto).put("minuti", minuti ?: JSONObject.NULL)
+            .apply { if (dispositivo.isNotEmpty()) put("dispositivo", dispositivo) },
     ) { }
 
     /** Solo l'impronta: il PIN non lascia questo telefono. */
     fun pin(id: Int, impronta: String): Esito<Unit> = chiama("PUT", "figli/$id/pin", JSONObject().put("impronta", impronta)) { }
 
-    /** Posizione e limite di un solo dispositivo (chiavi come nell'API). */
+    /** Posizione, limite e regole delle app di un solo dispositivo (chiavi come nell'API). */
     fun dispositivo(telefono: String, campi: JSONObject): Esito<Unit> = chiama("PUT", "telefoni/$telefono", campi) { }
 
     /** Toglie il telefono dall'elenco: il server cancella credenziale, posizione e uso. */
@@ -158,6 +159,10 @@ data class TelefonoFiglio(
     /** Aggiornamento scaricato e verificato sul dispositivo, in attesa dell'ok del genitore (ADR-0034). */
     val aggiornamentoDisponibile: String = "",
     val aggiornamentoAutorizzato: String = "",
+    /** Regole delle app di questo dispositivo; null = server con regole uguali per tutti. */
+    val regoleApp: RegoleFiglio? = null,
+    val appInstallate: List<AppInstallata>? = null,
+    val appDaApprovare: List<AppInstallata> = emptyList(),
 ) {
     /** C'è un aggiornamento firmato pronto che il genitore non ha ancora autorizzato. */
     val aggiornamentoDaAutorizzare: Boolean get() = aggiornamentoDisponibile.isNotEmpty() && aggiornamentoDisponibile != aggiornamentoAutorizzato
@@ -179,8 +184,8 @@ data class RegoleFiglio(
     val approvaNuove: Boolean? = null,
 )
 
-/** App installata sui dispositivi personali del figlio. */
-data class AppInstallata(val pacchetto: String, val nome: String)
+/** App installata sui dispositivi personali del figlio; [dispositivo] e [modello] per quelle da approvare. */
+data class AppInstallata(val pacchetto: String, val nome: String, val dispositivo: String = "", val modello: String = "")
 
 data class UsoApp(val pacchetto: String, val nome: String, val secondi: Long)
 
@@ -233,19 +238,7 @@ data class FiglioControllo(
             telefoni = j.optJSONArray("telefoni")?.oggetti().orEmpty().map(::telefono),
             avvisiDaLeggere = j.optInt("avvisi_da_leggere"),
             richiesteInAttesa = j.optInt("richieste_in_attesa"),
-            regole = j.optJSONObject("regole")?.let { r ->
-                RegoleFiglio(
-                    limiteGiornaliero = if (r.isNull("limite_giornaliero")) null else r.optInt("limite_giornaliero"),
-                    notteDalle = r.testo("notte_dalle"),
-                    notteFino = r.testo("notte_fino"),
-                    appBloccate = r.optJSONArray("app_bloccate").stringhe(),
-                    limitiApp = r.optJSONObject("limiti_app")?.let { o -> o.keys().asSequence().associateWith { o.getInt(it) } }.orEmpty(),
-                    pausaFino = r.testo("pausa_fino"),
-                    soloScelte = if (r.has("solo_scelte")) r.optBoolean("solo_scelte") else null,
-                    appScelte = r.optJSONArray("app_scelte").stringhe(),
-                    approvaNuove = if (r.has("approva_nuove")) r.optBoolean("approva_nuove") else null,
-                )
-            },
+            regole = j.optJSONObject("regole")?.let(::regole),
             tempoExtraOggi = j.optInt("tempo_extra_oggi"),
             pinImpostato = if (j.has("pin_impostato")) j.optBoolean("pin_impostato") else null,
             tempoExtraApp = j.optJSONObject("tempo_extra_app")?.let { o -> o.keys().asSequence().associateWith { o.getInt(it) } },
@@ -262,7 +255,7 @@ data class FiglioControllo(
                 }.sortedBy { it.giorno }.toList()
             }.orEmpty(),
             appInstallate = j.optJSONArray("app_installate")?.oggetti()?.map { AppInstallata(it.getString("pacchetto"), it.getString("nome")) },
-            appDaApprovare = j.optJSONArray("app_da_approvare")?.oggetti().orEmpty().map { AppInstallata(it.getString("pacchetto"), it.getString("nome")) },
+            appDaApprovare = j.optJSONArray("app_da_approvare")?.oggetti().orEmpty().map(::app),
             luoghi = j.optJSONArray("luoghi")?.oggetti()?.map {
                 Luogo(it.getInt("id"), it.getString("nome"), it.getDouble("lat"), it.getDouble("lon"), it.getInt("raggio"))
             },
@@ -294,6 +287,25 @@ data class FiglioControllo(
             limiteGiornaliero = if (t.isNull("limite_giornaliero")) null else t.optInt("limite_giornaliero"),
             aggiornamentoDisponibile = t.optString("aggiornamento_disponibile"),
             aggiornamentoAutorizzato = t.optString("aggiornamento_autorizzato"),
+            regoleApp = t.optJSONObject("regole_app")?.let(::regole),
+            appInstallate = t.optJSONArray("app_installate")?.oggetti()?.map(::app),
+            appDaApprovare = t.optJSONArray("app_da_approvare")?.oggetti().orEmpty().map(::app),
+        )
+
+        private fun app(a: JSONObject) =
+            AppInstallata(a.getString("pacchetto"), a.optString("nome").ifBlank { a.getString("pacchetto") }, a.optString("dispositivo"), a.optString("modello"))
+
+        /** Regole del figlio, o solo quelle delle app di un dispositivo (i campi del tempo restano vuoti). */
+        private fun regole(r: JSONObject) = RegoleFiglio(
+            limiteGiornaliero = if (r.isNull("limite_giornaliero")) null else r.optInt("limite_giornaliero"),
+            notteDalle = r.testo("notte_dalle"),
+            notteFino = r.testo("notte_fino"),
+            appBloccate = r.optJSONArray("app_bloccate").stringhe(),
+            limitiApp = r.optJSONObject("limiti_app")?.let { o -> o.keys().asSequence().associateWith { o.getInt(it) } }.orEmpty(),
+            pausaFino = r.testo("pausa_fino"),
+            soloScelte = if (r.has("solo_scelte")) r.optBoolean("solo_scelte") else null,
+            appScelte = r.optJSONArray("app_scelte").stringhe(),
+            approvaNuove = if (r.has("approva_nuove")) r.optBoolean("approva_nuove") else null,
         )
 
         private fun JSONArray?.stringhe(): List<String> = if (this == null) emptyList() else (0 until length()).map { getString(it) }

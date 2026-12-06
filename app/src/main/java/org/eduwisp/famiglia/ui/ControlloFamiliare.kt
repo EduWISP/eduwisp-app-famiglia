@@ -356,8 +356,10 @@ fun SchedaFiglioControllo(
                 f,
                 f.regole,
                 solaLettura,
-                onSalva = { campi -> esegui { sessione.controllo().regole(f.id, campi) } },
-                onDecidi = { a, minuti -> esegui { sessione.controllo().decidiApp(f.id, a.pacchetto, minuti) } },
+                onSalva = { d, campi ->
+                    esegui { if (d != null) sessione.controllo().dispositivo(d.id, campi) else sessione.controllo().regole(f.id, campi) }
+                },
+                onDecidi = { a, minuti -> esegui { sessione.controllo().decidiApp(f.id, a.pacchetto, minuti, a.dispositivo) } },
                 onTempo = { tempoApp = it.pacchetto to it.nome },
                 onIndietro = { gestisciApp = false },
             )
@@ -394,19 +396,20 @@ fun SchedaFiglioControllo(
             }
         }
         for (a in f.appDaApprovare) {
-            item(key = "nuova${a.pacchetto}") {
+            item(key = "nuova${a.dispositivo}${a.pacchetto}") {
                 Scheda(colore = MaterialTheme.colorScheme.primaryContainer) {
                     Text(stringResource(R.string.app_nuova, f.nome, a.nome), style = MaterialTheme.typography.titleMedium)
+                    if (a.modello.isNotBlank()) Text(stringResource(R.string.app_nuova_su, a.modello), fontWeight = FontWeight.SemiBold)
                     Text(stringResource(R.string.app_nuova_spiegazione), style = MaterialTheme.typography.bodySmall)
                     if (!solaLettura) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onClick = { esegui { sessione.controllo().decidiApp(f.id, a.pacchetto, null) } }, modifier = Modifier.weight(1f)) {
+                            Button(onClick = { esegui { sessione.controllo().decidiApp(f.id, a.pacchetto, null, a.dispositivo) } }, modifier = Modifier.weight(1f)) {
                                 Text(stringResource(R.string.cf_consenti))
                             }
-                            OutlinedButton(onClick = { esegui { sessione.controllo().decidiApp(f.id, a.pacchetto, 30) } }, modifier = Modifier.weight(1f)) {
+                            OutlinedButton(onClick = { esegui { sessione.controllo().decidiApp(f.id, a.pacchetto, 30, a.dispositivo) } }, modifier = Modifier.weight(1f)) {
                                 Text(durata(30 * 60L))
                             }
-                            OutlinedButton(onClick = { esegui { sessione.controllo().decidiApp(f.id, a.pacchetto, 0) } }, modifier = Modifier.weight(1f)) {
+                            OutlinedButton(onClick = { esegui { sessione.controllo().decidiApp(f.id, a.pacchetto, 0, a.dispositivo) } }, modifier = Modifier.weight(1f)) {
                                 Text(stringResource(R.string.app_blocca))
                             }
                         }
