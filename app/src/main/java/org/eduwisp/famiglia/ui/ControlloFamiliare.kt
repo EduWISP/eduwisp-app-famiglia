@@ -482,6 +482,10 @@ fun SchedaFiglioControllo(
                         luogoDi(f.luoghi.orEmpty(), p)?.let {
                             Text("📍 " + it.nome, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = Verde)
                         }
+                        if (p.indirizzo.isNotBlank()) {
+                            // Via e numero civico, per capire a colpo d'occhio dove si trova.
+                            Text("🏠 " + p.indirizzo, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        }
                         Text(stringResource(R.string.cf_aggiornata, fa(p.il)) + (p.precisioneM?.let { " · ±$it m" } ?: ""))
                         Mappa(sessione.serverControllo, p.lat, p.lon, p.precisioneM)
                         OutlinedButton(onClick = {
@@ -493,6 +497,7 @@ fun SchedaFiglioControllo(
                             }
                         }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.cf_apri_mappe)) }
                         Text(stringResource(R.string.cf_solo_ultima), style = MaterialTheme.typography.bodySmall)
+                        if (p.indirizzo.isNotBlank()) Text(stringResource(R.string.cf_indirizzo_fonte), style = MaterialTheme.typography.bodySmall)
                         if (f.luoghi != null && !solaLettura) {
                             OutlinedButton(onClick = { nuovoLuogo = p }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.luogo_salva)) }
                         }

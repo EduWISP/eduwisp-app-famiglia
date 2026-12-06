@@ -292,4 +292,5 @@
     <string name="cf_spegni_spiega">The computer shows a warning with the time left to save open work, and another one a minute before. Then it shuts down.</string>
     <string name="cf_spegni_tra">Shut down in</string>
     <string name="cf_si_spegne_alle">Shuts down at %1$s</string>
+    <string name="cf_indirizzo_fonte">Address worked out on the EduWISP server, without sending the location to anyone else. Data © OpenStreetMap contributors.</string>
 </resources>

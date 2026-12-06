@@ -292,4 +292,5 @@
     <string name="cf_spegni_spiega">Sul computer compare un avviso con il tempo che resta, per salvare quello che è aperto; un minuto prima arriva un secondo avviso. Poi il computer si spegne.</string>
     <string name="cf_spegni_tra">Spegni tra</string>
     <string name="cf_si_spegne_alle">Si spegne alle %1$s</string>
+    <string name="cf_indirizzo_fonte">Indirizzo calcolato sul server EduWISP, senza mandare la posizione ad altri. Dati © OpenStreetMap contributors.</string>
 </resources>

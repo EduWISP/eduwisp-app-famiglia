@@ -132,6 +132,10 @@ class ControlloApiTest {
         assertEquals(null, pc.regoleApp!!.limiteGiornaliero)
         assertEquals("Gioco", pc.appInstallate!!.single().nome)
         assertEquals("b" to "PC", pc.appDaApprovare.single().let { it.dispositivo to it.modello })
+        // Indirizzo calcolato dal server, se c'è.
+        j.getJSONArray("telefoni").getJSONObject(1).getJSONObject("posizione").put("indirizzo", "Via Roma 12, Città di Esempio")
+        assertEquals("Via Roma 12, Città di Esempio", org.eduwisp.famiglia.api.FiglioControllo.da(j).posizione!!.indirizzo)
+        assertEquals("", f.telefoni[0].posizione?.indirizzo.orEmpty())
         // Server più vecchio: niente regole per dispositivo.
         assertEquals(null, f.telefoni[0].regoleApp)
     }

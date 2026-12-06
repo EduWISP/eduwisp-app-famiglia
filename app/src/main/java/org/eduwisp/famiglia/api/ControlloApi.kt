@@ -122,7 +122,8 @@ class ControlloApi(
         chiama("PUT", "telefoni/$telefono", JSONObject().put("autorizza_aggiornamento", true)) { }
 }
 
-data class Posizione(val lat: Double, val lon: Double, val precisioneM: Int?, val il: String)
+/** [indirizzo]: via, numero civico e comune ricavati sul server (vuoto se non c'è). */
+data class Posizione(val lat: Double, val lon: Double, val precisioneM: Int?, val il: String, val indirizzo: String = "")
 
 /** Luogo salvato dai familiari: «casa», «nonni», «scuola». */
 data class Luogo(val id: Int, val nome: String, val lat: Double, val lon: Double, val raggio: Int) {
@@ -278,7 +279,10 @@ data class FiglioControllo(
             protezioni = t.optJSONObject("protezioni")?.let { p -> p.keys().asSequence().associateWith { p.optBoolean(it) } }.orEmpty(),
             protetto = t.optBoolean("protetto"),
             posizione = t.optJSONObject("posizione")?.let {
-                Posizione(it.getDouble("lat"), it.getDouble("lon"), if (it.isNull("precisione")) null else it.optInt("precisione"), it.getString("il"))
+                Posizione(
+                    it.getDouble("lat"), it.getDouble("lon"), if (it.isNull("precisione")) null else it.optInt("precisione"), it.getString("il"),
+                    it.testo("indirizzo").orEmpty(),
+                )
             },
             rimozioneChiesta = t.optBoolean("rimozione_chiesta"),
             rimozioneConsentita = t.optBoolean("rimozione_consentita"),
