@@ -98,6 +98,12 @@ class ControlloApi(
 
     fun togliLuogo(luogo: Int): Esito<Unit> = chiama("DELETE", "luoghi/$luogo", null) { }
 
+    /** Rubrica di chi il figlio può sempre chiamare. */
+    fun aggiungiNumero(id: Int, nome: String, numero: String): Esito<Unit> =
+        chiama("POST", "figli/$id/numeri", JSONObject().put("nome", nome).put("numero", numero)) { }
+
+    fun togliNumero(numero: Int): Esito<Unit> = chiama("DELETE", "numeri/$numero", null) { }
+
     /** Nuova app: [minuti] null libera, 0 bloccata, altrimenti minuti al giorno; solo su [dispositivo], se dato. */
     fun decidiApp(id: Int, pacchetto: String, minuti: Int?, dispositivo: String = ""): Esito<Unit> = chiama(
         "POST",
@@ -140,6 +146,8 @@ data class Luogo(val id: Int, val nome: String, val lat: Double, val lon: Double
 fun luogoDi(luoghi: List<Luogo>, p: Posizione): Luogo? =
     if ((p.precisioneM ?: 0) > 500) null else luoghi.filter { it.distanza(p) <= it.raggio }.minByOrNull { it.distanza(p) }
 
+data class NumeroConsentito(val id: Int, val nome: String, val numero: String)
+
 data class TelefonoFiglio(
     val id: String,
     val modello: String,
@@ -166,6 +174,8 @@ data class TelefonoFiglio(
     val appDaApprovare: List<AppInstallata> = emptyList(),
     /** Solo computer: ora (ISO) in cui si spegne su richiesta del genitore. */
     val spegniAlle: String? = null,
+    /** Blocco delle chiamate: "ready", "missing", "unsupported" o "" se non lo ha ancora detto. */
+    val chiamate: String = "",
 ) {
     /** C'è un aggiornamento firmato pronto che il genitore non ha ancora autorizzato. */
     val aggiornamentoDaAutorizzare: Boolean get() = aggiornamentoDisponibile.isNotEmpty() && aggiornamentoDisponibile != aggiornamentoAutorizzato
@@ -185,6 +195,7 @@ data class RegoleFiglio(
     val appScelte: List<String> = emptyList(),
     /** null = server che non lo gestisce. */
     val approvaNuove: Boolean? = null,
+    val bloccaChiamate: Boolean = false,
 )
 
 /** App installata sui dispositivi personali del figlio; [dispositivo] e [modello] per quelle da approvare. */
@@ -218,6 +229,8 @@ data class FiglioControllo(
     val appDaApprovare: List<AppInstallata> = emptyList(),
     /** null = server che non li gestisce. */
     val luoghi: List<Luogo>? = null,
+    /** null = server che non gestisce le chiamate. */
+    val numeriConsentiti: List<NumeroConsentito>? = null,
     val richieste: List<RichiestaTempo> = emptyList(),
     val avvisi: List<Avviso> = emptyList(),
     val familiari: List<String> = emptyList(),
@@ -262,6 +275,7 @@ data class FiglioControllo(
             luoghi = j.optJSONArray("luoghi")?.oggetti()?.map {
                 Luogo(it.getInt("id"), it.getString("nome"), it.getDouble("lat"), it.getDouble("lon"), it.getInt("raggio"))
             },
+            numeriConsentiti = j.optJSONArray("numeri_consentiti")?.oggetti()?.map { NumeroConsentito(it.getInt("id"), it.getString("nome"), it.getString("numero")) },
             richieste = j.optJSONArray("richieste")?.oggetti().orEmpty().map {
                 RichiestaTempo(it.getInt("id"), it.getInt("minuti"), it.optString("nota"), it.getString("stato"), it.getString("il"), it.optString("nome").ifBlank { it.optString("pacchetto") })
             },
@@ -297,6 +311,7 @@ data class FiglioControllo(
             spegniAlle = t.testo("spegni_alle"),
             appInstallate = t.optJSONArray("app_installate")?.oggetti()?.map(::app),
             appDaApprovare = t.optJSONArray("app_da_approvare")?.oggetti().orEmpty().map(::app),
+            chiamate = t.optString("chiamate"),
         )
 
         private fun app(a: JSONObject) =
@@ -313,6 +328,7 @@ data class FiglioControllo(
             soloScelte = if (r.has("solo_scelte")) r.optBoolean("solo_scelte") else null,
             appScelte = r.optJSONArray("app_scelte").stringhe(),
             approvaNuove = if (r.has("approva_nuove")) r.optBoolean("approva_nuove") else null,
+            bloccaChiamate = r.optBoolean("blocca_chiamate"),
         )
 
         private fun JSONArray?.stringhe(): List<String> = if (this == null) emptyList() else (0 until length()).map { getString(it) }

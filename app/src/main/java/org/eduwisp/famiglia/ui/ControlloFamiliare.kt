@@ -77,8 +77,8 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 
-private val Verde = Color(0xFF0F766E)
-private val Rosso = Color(0xFFB91C1C)
+internal val Verde = Color(0xFF0F766E)
+internal val Rosso = Color(0xFFB91C1C)
 
 /** «2026-11-30T09:00:00+00:00» → millisecondi; null se non leggibile. */
 private fun ms(iso: String?): Long? = try {
@@ -554,10 +554,10 @@ fun SchedaFiglioControllo(
                 val extra = f.tempoExtraApp
                 val uso = oggi?.app.orEmpty().associate { it.pacchetto to it.secondi }
                 val nomi = nomiApp(f)
-                val principali = oggi?.app.orEmpty().filter { it.secondi >= 60 }.take(5).map { it.pacchetto }
-                // Tutte le app viste negli ultimi giorni, anche quelle non ancora usate oggi.
-                val elenco = principali + extra.orEmpty().keys.filter { it !in principali } +
-                    if (altreApp) nomi.keys.filter { it !in principali && it !in extra.orEmpty() }.sortedBy { nomi[it] } else emptyList()
+                // Solo le app usate oggi (o con tempo extra): le altre sono nella scheda «App».
+                val usate = oggi?.app.orEmpty().filter { it.secondi >= 60 }.sortedByDescending { it.secondi }.map { it.pacchetto }
+                val mostrate = if (altreApp) usate else usate.take(5)
+                val elenco = mostrate + extra.orEmpty().keys.filter { it !in mostrate }
                 for (p in elenco) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -570,7 +570,7 @@ fun SchedaFiglioControllo(
                         }
                     }
                 }
-                if (extra != null && !solaLettura && nomi.isNotEmpty()) {
+                if (usate.size > 5) {
                     TextButton(onClick = { altreApp = !altreApp }) { Text(stringResource(if (altreApp) R.string.cf_meno_app else R.string.cf_tutte_app)) }
                 }
             }
@@ -586,6 +586,18 @@ fun SchedaFiglioControllo(
             }
         }
 
+        f.numeriConsentiti?.let { numeri ->
+            item(key = "chiamate") {
+                Chiamate(
+                    f,
+                    numeri,
+                    solaLettura,
+                    onBlocca = { si -> esegui { sessione.controllo().regole(f.id, JSONObject().put("blocca_chiamate", si)) } },
+                    onAggiungi = { nome, numero -> esegui { sessione.controllo().aggiungiNumero(f.id, nome, numero) } },
+                    onTogli = { n -> esegui { sessione.controllo().togliNumero(n.id) } },
+                )
+            }
+        }
         // 6. Regole: per «Tutti» o per un solo dispositivo.
         f.regole?.let { rFiglio ->
             item {
@@ -835,6 +847,7 @@ private fun nomeProtezione(ctx: Context, chiave: String): String = when (chiave)
     "admin" -> ctx.getString(R.string.cf_prot_admin)
     "accessibility" -> ctx.getString(R.string.cf_prot_accessibilita)
     "location" -> ctx.getString(R.string.cf_prot_posizione)
+    "calls" -> ctx.getString(R.string.cf_prot_chiamate)
     "usage_access" -> ctx.getString(R.string.cf_prot_uso)
     "notification" -> ctx.getString(R.string.cf_prot_notifiche)
     "service" -> ctx.getString(R.string.cf_prot_servizio)

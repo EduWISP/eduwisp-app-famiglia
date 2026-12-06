@@ -206,7 +206,7 @@
     <string name="cf_totale_dispositivi">Totale di tutti i suoi dispositivi personali.</string>
     <string name="cf_extra_app">+%1$d min solo per questa app</string>
     <string name="cf_piu_tempo">+ tempo</string>
-    <string name="cf_tutte_app">Mostra tutte le app</string>
+    <string name="cf_tutte_app">Mostra tutte le app usate oggi</string>
     <string name="cf_meno_app">Mostra meno app</string>
     <string name="cf_tempo_per">Tempo extra per %1$s</string>
     <string name="cf_tempo_per_spiegazione">Vale solo per oggi e solo per %1$s, anche se il tempo è finito. La notte e la pausa restano attive.</string>
@@ -237,7 +237,7 @@
     <string name="app_dispositivo">Dispositivo</string>
     <string name="app_regole_del_dispositivo">Le regole valgono solo per %1$s. Gli altri dispositivi hanno le loro.</string>
     <string name="app_nuova_su">Su %1$s</string>
-    <string name="app_spiegazione">Tocca un\'app per bloccarla o darle un tempo. Il telefono e i numeri di emergenza non si bloccano mai. Le modifiche arrivano entro 2 minuti.</string>
+    <string name="app_spiegazione">Tocca un\'app per bloccarla o darle un tempo. Per le telefonate c\'è la scheda «Chiamate». Le modifiche arrivano entro 2 minuti.</string>
     <string name="app_cerca">Cerca un\'app</string>
     <string name="app_nessuna">Nessuna app ancora: l\'elenco arriva quando il dispositivo si collega.</string>
     <string name="app_libera">Libera</string>
@@ -293,4 +293,30 @@
     <string name="cf_spegni_tra">Spegni tra</string>
     <string name="cf_si_spegne_alle">Si spegne alle %1$s</string>
     <string name="cf_indirizzo_fonte">Indirizzo calcolato sul server EduWISP, senza mandare la posizione ad altri. Dati © OpenStreetMap contributors.</string>
+
+    <!-- Chiamate (ADR-0029) -->
+    <string name="chiamate">Chiamate</string>
+    <string name="chiamate_blocca">Può chiamare solo i numeri scelti da me</string>
+    <string name="chiamate_prima_un_numero">Prima aggiungi almeno un numero: mamma, papà, nonni…</string>
+    <string name="chiamate_emergenze">I numeri di emergenza (112, 113, 115, 118) si possono sempre chiamare.</string>
+    <string name="chiamate_attivo">%1$s: attivo</string>
+    <string name="chiamate_da_attivare">%1$s: da attivare. Apri l\'app Figlio e tocca «Chiamate».</string>
+    <string name="chiamate_non_possibile">%1$s: qui le chiamate non si possono bloccare (serve un telefono con Android 10 o più).</string>
+    <string name="chiamate_in_attesa">%1$s: in attesa del dispositivo</string>
+    <string name="chiamate_rubrica">Può sempre chiamare</string>
+    <string name="chiamate_togli">Togli</string>
+    <string name="chiamate_aggiungi">Aggiungi un numero</string>
+    <string name="chiamate_dai_contatti">Scegli dai miei contatti</string>
+    <string name="chiamate_numero">Numero di telefono</string>
+    <string name="cf_prot_chiamate">blocco delle chiamate</string>
+    <string-array name="chiamate_persone">
+        <item>Mamma</item>
+        <item>Papà</item>
+        <item>Nonna</item>
+        <item>Nonno</item>
+        <item>Sorella</item>
+        <item>Fratello</item>
+        <item>Zia</item>
+        <item>Zio</item>
+    </string-array>
 </resources>
