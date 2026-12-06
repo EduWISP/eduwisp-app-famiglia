@@ -192,6 +192,7 @@
     <string name="recupero_spiegazione">You need them if you lose your phone. Each works once. Keep them somewhere safe, for example printed or in a password manager: you will not see them again.</string>
     <string name="recupero_salvati">I saved them</string>
     <string name="recupero_nuovi">New recovery codes</string>
+    <string name="cf_autorizza_conferma">Version %1$s on %2$s</string>
     <string name="sblocco_titolo">Family control protected</string>
     <string name="sblocco_sottotitolo">Unlock to see your children</string>
     <string name="sblocco_spiegazione">To protect your children\'s location, your fingerprint, face or phone PIN is needed.</string>

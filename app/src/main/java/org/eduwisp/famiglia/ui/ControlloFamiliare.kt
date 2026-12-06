@@ -3,6 +3,8 @@
 package org.eduwisp.famiglia.ui
 
 import android.content.ActivityNotFoundException
+import androidx.activity.compose.LocalActivity
+import androidx.fragment.app.FragmentActivity
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -659,7 +661,15 @@ fun SchedaFiglioControllo(
                         if (t.aggiornamentoDaAutorizzare) {
                             Text("↑ " + stringResource(R.string.cf_aggiornamento_pronto, t.aggiornamentoDisponibile), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
                             if (!solaLettura) {
-                                Button(onClick = { esegui { sessione.controllo().autorizzaAggiornamento(t.id) } }, modifier = Modifier.fillMaxWidth()) {
+                                val activity = LocalActivity.current as? FragmentActivity
+                                val titoloPin = stringResource(R.string.cf_autorizza_aggiornamento)
+                                val sottoPin = stringResource(R.string.cf_autorizza_conferma, t.aggiornamentoDisponibile, nomeDispositivo(t))
+                                Button(onClick = {
+                                    // Ogni volta impronta o PIN: un aggiornamento cambia il programma sul dispositivo del figlio.
+                                    if (activity != null) {
+                                        confermaIdentita(activity, titoloPin, sottoPin) { esegui { sessione.controllo().autorizzaAggiornamento(t.id) } }
+                                    }
+                                }, modifier = Modifier.fillMaxWidth()) {
                                     Text(stringResource(R.string.cf_autorizza_aggiornamento))
                                 }
                             }

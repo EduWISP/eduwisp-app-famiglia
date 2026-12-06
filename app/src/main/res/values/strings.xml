@@ -192,6 +192,7 @@
     <string name="recupero_spiegazione">Servono se perdi il telefono. Ognuno vale una volta. Conservali in un posto sicuro, per esempio stampati o in un gestore di password: non li vedrai più.</string>
     <string name="recupero_salvati">Li ho salvati</string>
     <string name="recupero_nuovi">Nuovi codici di recupero</string>
+    <string name="cf_autorizza_conferma">Versione %1$s su %2$s</string>
     <string name="sblocco_titolo">Controllo familiare protetto</string>
     <string name="sblocco_sottotitolo">Sblocca per vedere i tuoi figli</string>
     <string name="sblocco_spiegazione">Per proteggere la posizione dei tuoi figli serve l\'impronta, il volto o il PIN del telefono.</string>
