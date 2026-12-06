@@ -797,6 +797,7 @@ private fun nomeProtezione(ctx: Context, chiave: String): String = when (chiave)
     "notification" -> ctx.getString(R.string.cf_prot_notifiche)
     "service" -> ctx.getString(R.string.cf_prot_servizio)
     "agent" -> ctx.getString(R.string.cf_prot_agente)
+    "standard_account" -> ctx.getString(R.string.cf_prot_account_standard)
     else -> chiave
 }
 

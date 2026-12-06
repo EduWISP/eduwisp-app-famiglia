@@ -218,6 +218,7 @@
     <string name="cf_autorizza_aggiornamento">Authorise the update</string>
     <string name="cf_prot_servizio">Windows service</string>
     <string name="cf_prot_agente">monitor in the Windows session</string>
+    <string name="cf_prot_account_standard">non-administrator account on the PC (an administrator can bypass control)</string>
     <string name="cf_codice_windows">On a Windows computer: download EduWISP Family Control for Windows, run it as administrator and enter the server %1$s and this code.</string>
     <string name="cf_posizione_dispositivo">Show the location of this device</string>
     <string name="cf_limite_dispositivo">Limit for this device only</string>

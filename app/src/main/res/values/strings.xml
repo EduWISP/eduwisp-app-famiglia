@@ -218,6 +218,7 @@
     <string name="cf_autorizza_aggiornamento">Autorizza l’aggiornamento</string>
     <string name="cf_prot_servizio">servizio di Windows</string>
     <string name="cf_prot_agente">controllo nella sessione di Windows</string>
+    <string name="cf_prot_account_standard">account non amministratore sul PC (un amministratore può aggirare il controllo)</string>
     <string name="cf_codice_windows">Su un computer Windows: scarica EduWISP Controllo familiare per Windows, aprilo come amministratore e scrivi il server %1$s e questo codice.</string>
     <string name="cf_posizione_dispositivo">Mostra la posizione di questo dispositivo</string>
     <string name="cf_limite_dispositivo">Limite solo per questo dispositivo</string>
