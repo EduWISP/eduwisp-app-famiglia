@@ -159,6 +159,20 @@ class ControlloApiTest {
     }
 
     @Test
+    fun rubricaEBloccoDelleChiamate() {
+        val j = org.json.JSONObject(
+            """{"id":1,"nome":"Luca","regole":{"blocca_chiamate":true},"numeri_consentiti":[{"id":7,"nome":"Mamma","numero":"+393330000001"}],
+               "telefoni":[{"id":"a","chiamate":"missing"}]}""",
+        )
+        val f = org.eduwisp.famiglia.api.FiglioControllo.da(j)
+        assertEquals("Mamma", f.numeriConsentiti?.single()?.nome)
+        assertEquals(true, f.regole?.bloccaChiamate)
+        assertEquals("missing", f.telefoni.single().chiamate)
+        j.remove("numeri_consentiti") // server precedente: la scheda non compare
+        assertEquals(null, org.eduwisp.famiglia.api.FiglioControllo.da(j).numeriConsentiti)
+    }
+
+    @Test
     fun serverSenzaControlloFamiliare() {
         val api = ControlloApi("https://demo.example", { "tok" }) { _, _, _, _ -> 404 to "<html>Not found</html>" }
         assertEquals(404, (api.figli() as Esito.Errore).codice)

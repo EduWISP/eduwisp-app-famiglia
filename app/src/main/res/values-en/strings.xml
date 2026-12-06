@@ -206,7 +206,7 @@
     <string name="cf_totale_dispositivi">Total across all their personal devices.</string>
     <string name="cf_extra_app">+%1$d min for this app only</string>
     <string name="cf_piu_tempo">+ time</string>
-    <string name="cf_tutte_app">Show all apps</string>
+    <string name="cf_tutte_app">Show all apps used today</string>
     <string name="cf_meno_app">Show fewer apps</string>
     <string name="cf_tempo_per">Extra time for %1$s</string>
     <string name="cf_tempo_per_spiegazione">For today and for %1$s only, even if time is up. Bedtime and pause still apply.</string>
@@ -237,7 +237,7 @@
     <string name="app_dispositivo">Device</string>
     <string name="app_regole_del_dispositivo">These rules apply only to %1$s. Other devices have their own.</string>
     <string name="app_nuova_su">On %1$s</string>
-    <string name="app_spiegazione">Tap an app to block it or set a time. The phone and emergency numbers are never blocked. Changes arrive within 2 minutes.</string>
+    <string name="app_spiegazione">Tap an app to block it or set a time. For phone calls, see “Calls”. Changes arrive within 2 minutes.</string>
     <string name="app_cerca">Search for an app</string>
     <string name="app_nessuna">No apps yet: the list arrives when the device connects.</string>
     <string name="app_libera">Allowed</string>
@@ -292,4 +292,30 @@
     <string name="cf_spegni_spiega">The computer shows a warning with the time left to save open work, and another one a minute before. Then it shuts down.</string>
     <string name="cf_spegni_tra">Shut down in</string>
     <string name="cf_si_spegne_alle">Shuts down at %1$s</string>
+
+    <!-- Chiamate (ADR-0029) -->
+    <string name="chiamate">Calls</string>
+    <string name="chiamate_blocca">Can only call the numbers I choose</string>
+    <string name="chiamate_prima_un_numero">First add at least one number: mum, dad, grandparents…</string>
+    <string name="chiamate_emergenze">Emergency numbers (112, 113, 115, 118) can always be called.</string>
+    <string name="chiamate_attivo">%1$s: on</string>
+    <string name="chiamate_da_attivare">%1$s: to be turned on. Open the child app and tap “Calls”.</string>
+    <string name="chiamate_non_possibile">%1$s: calls cannot be blocked here (it takes a phone with Android 10 or later).</string>
+    <string name="chiamate_in_attesa">%1$s: waiting for the device</string>
+    <string name="chiamate_rubrica">Can always call</string>
+    <string name="chiamate_togli">Remove</string>
+    <string name="chiamate_aggiungi">Add a number</string>
+    <string name="chiamate_dai_contatti">Choose from my contacts</string>
+    <string name="chiamate_numero">Phone number</string>
+    <string name="cf_prot_chiamate">call blocking</string>
+    <string-array name="chiamate_persone">
+        <item>Mum</item>
+        <item>Dad</item>
+        <item>Grandma</item>
+        <item>Grandpa</item>
+        <item>Sister</item>
+        <item>Brother</item>
+        <item>Aunt</item>
+        <item>Uncle</item>
+    </string-array>
 </resources>
