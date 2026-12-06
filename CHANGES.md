@@ -2,6 +2,7 @@
 
 ## Non rilasciato / Unreleased
 
+- «Autorizza» un aggiornamento chiede ogni volta impronta o PIN del telefono. / *Authorizing an update always asks for fingerprint or PIN.*
 - «Regole» per dispositivo: si sceglie «Tutti» o un solo dispositivo; ognuno ha il suo tempo al giorno, la sua notte e le sue app; con «Tutti» il tempo è il totale fra tutti i dispositivi. «Spegni il PC» con preavviso da 2 a 30 minuti (sul computer compare l'avviso per salvare) e «Annulla». / *Per-device rules ("All" or one device) and "Shut down PC" with warning.*
 - Avviso «account non amministratore sul PC»: compare se il figlio usa il computer Windows con un account amministratore. / *Alert when the child's Windows PC is used from an administrator account.*
 - Pagina «App» per dispositivo: si sceglie il telefono, il tablet o il PC e si vedono le sue app e le sue regole, che non toccano gli altri dispositivi; le app nuove da approvare dicono su quale dispositivo sono state installate. Con un server precedente le regole restano uguali per tutti. / *Per-device "Apps" page: each device has its own apps and rules; new apps show the device they were installed on.*

@@ -138,3 +138,24 @@ fun Protetto(contenuto: @Composable () -> Unit) {
         }
     }
 }
+
+/**
+ * Conferma con impronta, volto o PIN del telefono subito prima di un'azione delicata (per esempio
+ * autorizzare un aggiornamento sul dispositivo del figlio): non basta che l'app sia già sbloccata.
+ */
+fun confermaIdentita(activity: FragmentActivity, titolo: String, sottotitolo: String, ok: () -> Unit) {
+    if (BiometricManager.from(activity).canAuthenticate(Sblocco.autenticatori()) != BiometricManager.BIOMETRIC_SUCCESS) return
+    BiometricPrompt(
+        activity,
+        ContextCompat.getMainExecutor(activity),
+        object : BiometricPrompt.AuthenticationCallback() {
+            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) = ok()
+        },
+    ).authenticate(
+        BiometricPrompt.PromptInfo.Builder()
+            .setTitle(titolo)
+            .setSubtitle(sottotitolo)
+            .setAllowedAuthenticators(Sblocco.autenticatori())
+            .build(),
+    )
+}
