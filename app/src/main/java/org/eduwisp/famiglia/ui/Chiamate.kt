@@ -42,17 +42,14 @@ import org.eduwisp.famiglia.R
 import org.eduwisp.famiglia.api.FiglioControllo
 import org.eduwisp.famiglia.api.NumeroConsentito
 
-/** Blocco delle chiamate in uscita e rubrica di chi il figlio può sempre chiamare (ADR-0029). */
+/** Blocco delle chiamate in uscita del figlio (ADR-0029); i numeri sono nella rubrica di famiglia. */
 @Composable
 fun Chiamate(
     f: FiglioControllo,
     numeri: List<NumeroConsentito>,
     solaLettura: Boolean,
     onBlocca: (Boolean) -> Unit,
-    onAggiungi: (nome: String, numero: String) -> Unit,
-    onTogli: (NumeroConsentito) -> Unit,
 ) {
-    var nuovo by remember { mutableStateOf(false) }
     val bloccate = f.regole?.bloccaChiamate == true
     Scheda(stringResource(R.string.chiamate)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -73,7 +70,25 @@ fun Chiamate(
                 }
             }
         }
-        if (numeri.isNotEmpty()) Text(stringResource(R.string.chiamate_rubrica), fontWeight = FontWeight.SemiBold)
+        if (numeri.isNotEmpty()) {
+            Text(stringResource(R.string.chiamate_rubrica), fontWeight = FontWeight.SemiBold)
+            Text(numeri.joinToString(" · ") { it.nome })
+        }
+        Text(stringResource(R.string.rubrica_dove), style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+/** Rubrica di famiglia: i numeri si scrivono una volta e valgono per tutti i figli. */
+@Composable
+fun RubricaFamiglia(
+    numeri: List<NumeroConsentito>,
+    solaLettura: Boolean,
+    onAggiungi: (nome: String, numero: String) -> Unit,
+    onTogli: (NumeroConsentito) -> Unit,
+) {
+    var nuovo by remember { mutableStateOf(false) }
+    Scheda(stringResource(R.string.rubrica_famiglia)) {
+        Text(stringResource(R.string.rubrica_spiegazione), style = MaterialTheme.typography.bodySmall)
         for (n in numeri) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {

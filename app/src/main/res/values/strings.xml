@@ -304,6 +304,9 @@
     <string name="chiamate_da_attivare">%1$s: da attivare. Apri l\'app Figlio e tocca «Chiamate».</string>
     <string name="chiamate_non_possibile">%1$s: qui le chiamate non si possono bloccare (serve un telefono con Android 10 o più).</string>
     <string name="chiamate_in_attesa">%1$s: in attesa del dispositivo</string>
+    <string name="rubrica_famiglia">Rubrica di famiglia</string>
+    <string name="rubrica_spiegazione">Chi i tuoi figli possono sempre chiamare anche con le chiamate bloccate. Ogni numero vale per tutti i figli: lo scrivi una volta sola. Anche l\'altro genitore lo vede.</string>
+    <string name="rubrica_dove">I numeri si cambiano nella «Rubrica di famiglia», nella pagina con tutti i figli.</string>
     <string name="chiamate_rubrica">Può sempre chiamare</string>
     <string name="chiamate_togli">Togli</string>
     <string name="chiamate_aggiungi">Aggiungi un numero</string>

@@ -2,6 +2,7 @@
 
 ## Non rilasciato / Unreleased
 
+- «Rubrica di famiglia» nella pagina con tutti i figli: ogni numero si scrive una volta e vale per tutti i figli; nella scheda del figlio resta il blocco delle chiamate. / *Family phone book on the children page, shared by all children.*
 - «Autorizza» un aggiornamento chiede ogni volta impronta o PIN del telefono. / *Authorizing an update always asks for fingerprint or PIN.*
 - «Dove si trova adesso» con l'indirizzo (via, numero civico, comune) calcolato sul server, senza mandare la posizione ad altri. / *Street address in "Where is now", worked out on the server.*
 - «Regole» per dispositivo: si sceglie «Tutti» o un solo dispositivo; ognuno ha il suo tempo al giorno, la sua notte e le sue app; con «Tutti» il tempo è il totale fra tutti i dispositivi. «Spegni il PC» con preavviso da 2 a 30 minuti (sul computer compare l'avviso per salvare) e «Annulla». / *Per-device rules ("All" or one device) and "Shut down PC" with warning.*

@@ -65,6 +65,7 @@ import org.eduwisp.famiglia.StudenteScuola
 import org.eduwisp.famiglia.testoQr
 import org.eduwisp.famiglia.api.Esito
 import org.eduwisp.famiglia.api.FiglioControllo
+import org.eduwisp.famiglia.api.NumeroConsentito
 import org.eduwisp.famiglia.api.Posizione
 import org.eduwisp.famiglia.api.RegoleFiglio
 import org.eduwisp.famiglia.api.TelefonoFiglio
@@ -147,7 +148,24 @@ fun ElencoControllo(sessione: Sessione, solaLettura: Boolean, onSicurezza: () ->
     var stato by remember { mutableStateOf<Esito<List<FiglioControllo>>?>(null) }
     var aggiungi by remember { mutableStateOf(false) }
     var invito by remember { mutableStateOf(false) }
-    LaunchedEffect(giro) { stato = suspendIo { sessione.controllo().figli() } }
+    var rubrica by remember { mutableStateOf<List<NumeroConsentito>?>(null) }
+    var erroreRubrica by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(giro) {
+        stato = suspendIo { sessione.controllo().figli() }
+        rubrica = (suspendIo { sessione.controllo().rubrica() } as? Esito.Ok)?.valore
+    }
+    fun cambiaRubrica(azione: () -> Esito<Unit>) {
+        scope.launch {
+            when (val e = suspendIo(azione)) {
+                is Esito.Ok -> {
+                    erroreRubrica = null
+                    giro++
+                }
+                else -> erroreRubrica = messaggio(e)
+            }
+        }
+    }
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         item {
             Text(stringResource(R.string.cf_spiegazione), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 12.dp))
@@ -172,6 +190,18 @@ fun ElencoControllo(sessione: Sessione, solaLettura: Boolean, onSicurezza: () ->
             is Esito.Ok -> {
                 items(s.valore, key = { it.id }) { f -> SchedaBreve(f) { onFiglio(f.id) } }
                 if (s.valore.isEmpty()) item { Text(stringResource(R.string.cf_nessun_figlio), Modifier.padding(vertical = 8.dp)) }
+                rubrica?.takeIf { s.valore.isNotEmpty() }?.let { numeri ->
+                    item(key = "rubrica") {
+                        Spacer(Modifier.height(8.dp))
+                        RubricaFamiglia(
+                            numeri,
+                            solaLettura,
+                            onAggiungi = { nome, numero -> cambiaRubrica { sessione.controllo().aggiungiNumero(nome, numero) } },
+                            onTogli = { n -> cambiaRubrica { sessione.controllo().togliNumero(n.id) } },
+                        )
+                        erroreRubrica?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    }
+                }
                 if (!solaLettura) {
                     item {
                         Spacer(Modifier.height(8.dp))
@@ -595,8 +625,6 @@ fun SchedaFiglioControllo(
                     numeri,
                     solaLettura,
                     onBlocca = { si -> esegui { sessione.controllo().regole(f.id, JSONObject().put("blocca_chiamate", si)) } },
-                    onAggiungi = { nome, numero -> esegui { sessione.controllo().aggiungiNumero(f.id, nome, numero) } },
-                    onTogli = { n -> esegui { sessione.controllo().togliNumero(n.id) } },
                 )
             }
         }

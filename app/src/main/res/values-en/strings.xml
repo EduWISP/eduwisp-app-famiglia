@@ -304,6 +304,9 @@
     <string name="chiamate_da_attivare">%1$s: to be turned on. Open the child app and tap “Calls”.</string>
     <string name="chiamate_non_possibile">%1$s: calls cannot be blocked here (it takes a phone with Android 10 or later).</string>
     <string name="chiamate_in_attesa">%1$s: waiting for the device</string>
+    <string name="rubrica_famiglia">Family phone book</string>
+    <string name="rubrica_spiegazione">Who your children can always call, even with calls blocked. Each number applies to all children: you enter it once. The other parent sees it too.</string>
+    <string name="rubrica_dove">Numbers are changed in the “Family phone book”, on the page with all children.</string>
     <string name="chiamate_rubrica">Can always call</string>
     <string name="chiamate_togli">Remove</string>
     <string name="chiamate_aggiungi">Add a number</string>

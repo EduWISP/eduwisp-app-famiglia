@@ -98,9 +98,13 @@ class ControlloApi(
 
     fun togliLuogo(luogo: Int): Esito<Unit> = chiama("DELETE", "luoghi/$luogo", null) { }
 
-    /** Rubrica di chi il figlio può sempre chiamare. */
-    fun aggiungiNumero(id: Int, nome: String, numero: String): Esito<Unit> =
-        chiama("POST", "figli/$id/numeri", JSONObject().put("nome", nome).put("numero", numero)) { }
+    /** Rubrica di famiglia: chi i figli possono sempre chiamare; vale per tutti i figli. */
+    fun rubrica(): Esito<List<NumeroConsentito>> = chiama("GET", "rubrica", null) {
+        JSONObject(it).getJSONArray("rubrica").oggetti().map { n -> NumeroConsentito(n.getInt("id"), n.getString("nome"), n.getString("numero")) }
+    }
+
+    fun aggiungiNumero(nome: String, numero: String): Esito<Unit> =
+        chiama("POST", "rubrica", JSONObject().put("nome", nome).put("numero", numero)) { }
 
     fun togliNumero(numero: Int): Esito<Unit> = chiama("DELETE", "numeri/$numero", null) { }
 
