@@ -109,7 +109,7 @@ class ControlloApi(
     /** Solo l'impronta: il PIN non lascia questo telefono. */
     fun pin(id: Int, impronta: String): Esito<Unit> = chiama("PUT", "figli/$id/pin", JSONObject().put("impronta", impronta)) { }
 
-    /** Posizione, limite e regole delle app di un solo dispositivo (chiavi come nell'API). */
+    /** Posizione, tempo, notte, app e spegnimento di un solo dispositivo (chiavi come nell'API). */
     fun dispositivo(telefono: String, campi: JSONObject): Esito<Unit> = chiama("PUT", "telefoni/$telefono", campi) { }
 
     /** Toglie il telefono dall'elenco: il server cancella credenziale, posizione e uso. */
@@ -159,10 +159,12 @@ data class TelefonoFiglio(
     /** Aggiornamento scaricato e verificato sul dispositivo, in attesa dell'ok del genitore (ADR-0034). */
     val aggiornamentoDisponibile: String = "",
     val aggiornamentoAutorizzato: String = "",
-    /** Regole delle app di questo dispositivo; null = server con regole uguali per tutti. */
+    /** Regole di questo dispositivo (tempo, notte, app); null = server con regole uguali per tutti. */
     val regoleApp: RegoleFiglio? = null,
     val appInstallate: List<AppInstallata>? = null,
     val appDaApprovare: List<AppInstallata> = emptyList(),
+    /** Solo computer: ora (ISO) in cui si spegne su richiesta del genitore. */
+    val spegniAlle: String? = null,
 ) {
     /** C'è un aggiornamento firmato pronto che il genitore non ha ancora autorizzato. */
     val aggiornamentoDaAutorizzare: Boolean get() = aggiornamentoDisponibile.isNotEmpty() && aggiornamentoDisponibile != aggiornamentoAutorizzato
@@ -287,7 +289,8 @@ data class FiglioControllo(
             limiteGiornaliero = if (t.isNull("limite_giornaliero")) null else t.optInt("limite_giornaliero"),
             aggiornamentoDisponibile = t.optString("aggiornamento_disponibile"),
             aggiornamentoAutorizzato = t.optString("aggiornamento_autorizzato"),
-            regoleApp = t.optJSONObject("regole_app")?.let(::regole),
+            regoleApp = (t.optJSONObject("regole") ?: t.optJSONObject("regole_app"))?.let(::regole),
+            spegniAlle = t.testo("spegni_alle"),
             appInstallate = t.optJSONArray("app_installate")?.oggetti()?.map(::app),
             appDaApprovare = t.optJSONArray("app_da_approvare")?.oggetti().orEmpty().map(::app),
         )

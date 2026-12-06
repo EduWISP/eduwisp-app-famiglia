@@ -282,4 +282,14 @@
     <string name="server_famiglia_accedi_di_nuovo">Accedi di nuovo o cambia server</string>
     <string name="server_famiglia_scollega">Scollega questo server</string>
     <string name="server_famiglia_scollega_avviso">Dopo lo scollegamento il controllo familiare userà di nuovo il server con cui hai fatto l’accesso. I dispositivi dei figli restano sul server della famiglia.</string>
+    <string name="cf_tutti">Tutti</string>
+    <string name="cf_regole_tutti_spiega">Con «Tutti» la regola cambia su ogni dispositivo del figlio.</string>
+    <string name="cf_totale_tutti">%1$s in totale su tutti i dispositivi</string>
+    <string name="cf_tempo_totale">Tempo al giorno, in totale su tutti i dispositivi</string>
+    <string name="cf_solo_su">Vale solo per %1$s.</string>
+    <string name="cf_spegni_pc">Spegni il PC</string>
+    <string name="cf_spegni_titolo">Spegnere %1$s?</string>
+    <string name="cf_spegni_spiega">Sul computer compare un avviso con il tempo che resta, per salvare quello che è aperto; un minuto prima arriva un secondo avviso. Poi il computer si spegne.</string>
+    <string name="cf_spegni_tra">Spegni tra</string>
+    <string name="cf_si_spegne_alle">Si spegne alle %1$s</string>
 </resources>

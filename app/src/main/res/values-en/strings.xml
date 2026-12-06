@@ -282,4 +282,14 @@
     <string name="server_famiglia_accedi_di_nuovo">Sign in again or change server</string>
     <string name="server_famiglia_scollega">Disconnect this server</string>
     <string name="server_famiglia_scollega_avviso">After disconnecting, family control will use the server you signed in to. Children’s devices stay on the family server.</string>
+    <string name="cf_tutti">All</string>
+    <string name="cf_regole_tutti_spiega">With "All" the rule changes on every device of the child.</string>
+    <string name="cf_totale_tutti">%1$s in total across all devices</string>
+    <string name="cf_tempo_totale">Time per day, in total across all devices</string>
+    <string name="cf_solo_su">Applies only to %1$s.</string>
+    <string name="cf_spegni_pc">Shut down PC</string>
+    <string name="cf_spegni_titolo">Shut down %1$s?</string>
+    <string name="cf_spegni_spiega">The computer shows a warning with the time left to save open work, and another one a minute before. Then it shuts down.</string>
+    <string name="cf_spegni_tra">Shut down in</string>
+    <string name="cf_si_spegne_alle">Shuts down at %1$s</string>
 </resources>
