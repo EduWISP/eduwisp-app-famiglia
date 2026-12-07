@@ -160,6 +160,10 @@
     <string name="cf_smetti_ultimo">You are the only family member: %1$s\'s data are deleted and the phone stops sending its location. The app on the phone is removed from the «Parent area», with the PIN.</string>
     <string name="cf_smetti_conferma">Stop following</string>
     <string name="cf_avviso_familiare">New family member: %1$s</string>
+    <string name="notifica_chiede_minuti">asks for %1$d more minutes</string>
+    <string name="notifica_per_app">" for %1$s"</string>
+    <string name="notifica_nuova_app">New app to approve: %1$s (on %2$s)</string>
+    <string name="notifica_aggiornamento">Update %1$s to authorize on %2$s</string>
     <string name="canale_controllo">Family control</string>
     <string name="notifica_controllo_titolo">Family control</string>
     <plurals name="notifica_controllo_testo">

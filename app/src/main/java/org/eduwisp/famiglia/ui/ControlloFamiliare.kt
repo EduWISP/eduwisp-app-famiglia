@@ -868,16 +868,16 @@ private fun ImpostazioniDispositivo(t: TelefonoFiglio, solaLettura: Boolean, sal
 private fun nomiApp(f: FiglioControllo): Map<String, String> = f.appInstallate.orEmpty().associate { it.pacchetto to it.nome } + f.uso.flatMap { it.app }.associate { it.pacchetto to it.nome }
 
 @Composable
-private fun testoAvviso(tipo: String, dettaglio: String): String = when (tipo) {
-    "protection" -> {
-        val ctx = LocalContext.current
-        stringResource(R.string.cf_avviso_protezione, dettaglio.split(", ").joinToString(", ") { nomeProtezione(ctx, it) })
-    }
-    "silent" -> stringResource(R.string.cf_avviso_silenzio)
-    "removal" -> stringResource(R.string.cf_avviso_rimozione)
-    "extra_time" -> stringResource(R.string.cf_avviso_tempo)
-    "new_app" -> stringResource(R.string.app_da_approvare) + ": " + dettaglio
-    "guardian" -> stringResource(R.string.cf_avviso_familiare, dettaglio)
+private fun testoAvviso(tipo: String, dettaglio: String): String = testoAvviso(LocalContext.current, tipo, dettaglio)
+
+/** Testo di un avviso, anche fuori dall'interfaccia (notifiche). */
+fun testoAvviso(ctx: Context, tipo: String, dettaglio: String): String = when (tipo) {
+    "protection" -> ctx.getString(R.string.cf_avviso_protezione, dettaglio.split(", ").joinToString(", ") { nomeProtezione(ctx, it) })
+    "silent" -> ctx.getString(R.string.cf_avviso_silenzio)
+    "removal" -> ctx.getString(R.string.cf_avviso_rimozione)
+    "extra_time" -> ctx.getString(R.string.cf_avviso_tempo)
+    "new_app" -> ctx.getString(R.string.app_da_approvare) + ": " + dettaglio
+    "guardian" -> ctx.getString(R.string.cf_avviso_familiare, dettaglio)
     else -> dettaglio
 }
 

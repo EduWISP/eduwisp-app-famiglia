@@ -160,6 +160,10 @@
     <string name="cf_smetti_ultimo">Sei l\'unico familiare: i dati di %1$s si cancellano e il suo telefono smette di inviare la posizione. L\'app sul telefono si toglie dall\'«Area genitore», con il PIN.</string>
     <string name="cf_smetti_conferma">Smetti di seguire</string>
     <string name="cf_avviso_familiare">Nuovo familiare: %1$s</string>
+    <string name="notifica_chiede_minuti">chiede %1$d minuti in più</string>
+    <string name="notifica_per_app">" per %1$s"</string>
+    <string name="notifica_nuova_app">Nuova app da approvare: %1$s (su %2$s)</string>
+    <string name="notifica_aggiornamento">Aggiornamento %1$s da autorizzare su %2$s</string>
     <string name="canale_controllo">Controllo familiare</string>
     <string name="notifica_controllo_titolo">Controllo familiare</string>
     <plurals name="notifica_controllo_testo">

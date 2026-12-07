@@ -36,6 +36,11 @@ class Sessione(context: Context) {
         set(v) = prefs.edit().putInt("ultime_in_attesa", v).apply()
 
     /** Avvisi e richieste del controllo familiare già notificati. */
+    /** Chiavi delle novità del controllo familiare già notificate (e ancora aperte). */
+    var novitaNotificate: Set<String>
+        get() = prefs.getStringSet("novita_notificate", emptySet()).orEmpty()
+        set(v) = prefs.edit().putStringSet("novita_notificate", v).apply()
+
     var ultimeNovitaControllo: Int
         get() = prefs.getInt("ultime_novita_controllo", 0)
         set(v) = prefs.edit().putInt("ultime_novita_controllo", v).apply()
