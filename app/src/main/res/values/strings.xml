@@ -88,7 +88,8 @@
     <string name="cf_avvisi">Avvisi</string>
     <string name="cf_ho_visto">Ho visto</string>
     <string name="cf_avviso_protezione">Spenta: %1$s</string>
-    <string name="cf_avviso_silenzio">Il telefono non comunica da più di 30 minuti</string>
+    <string name="cf_avviso_silenzio">Il dispositivo non comunica da più di 30 minuti</string>
+    <string name="cf_avviso_silenzio_di">%1$s non comunica da più di 30 minuti</string>
     <string name="cf_avviso_rimozione">Chiede di togliere l\'app</string>
     <string name="cf_avviso_tempo">Chiede più tempo</string>
     <string name="cf_collega_titolo">Collega il telefono di %1$s</string>

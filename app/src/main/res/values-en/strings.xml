@@ -88,7 +88,8 @@
     <string name="cf_avvisi">Alerts</string>
     <string name="cf_ho_visto">Seen</string>
     <string name="cf_avviso_protezione">Turned off: %1$s</string>
-    <string name="cf_avviso_silenzio">The phone has not been in touch for over 30 minutes</string>
+    <string name="cf_avviso_silenzio">The device has not been in touch for over 30 minutes</string>
+    <string name="cf_avviso_silenzio_di">%1$s has not been in touch for over 30 minutes</string>
     <string name="cf_avviso_rimozione">Asks to remove the app</string>
     <string name="cf_avviso_tempo">Asks for more time</string>
     <string name="cf_collega_titolo">Pair %1$s\'s phone</string>

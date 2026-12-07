@@ -211,7 +211,7 @@ data class UsoGiorno(val giorno: String, val totale: Long, val app: List<UsoApp>
 
 data class RichiestaTempo(val id: Int, val minuti: Int, val nota: String, val stato: String, val il: String, val app: String = "")
 
-data class Avviso(val id: Int, val tipo: String, val testo: String, val dettaglio: String, val il: String, val letto: Boolean)
+data class Avviso(val id: Int, val tipo: String, val testo: String, val dettaglio: String, val il: String, val letto: Boolean, val dispositivo: String = "")
 
 /** Figlio nel controllo familiare: elenco (senza dettagli) o scheda completa. */
 data class FiglioControllo(
@@ -284,7 +284,7 @@ data class FiglioControllo(
                 RichiestaTempo(it.getInt("id"), it.getInt("minuti"), it.optString("nota"), it.getString("stato"), it.getString("il"), it.optString("nome").ifBlank { it.optString("pacchetto") })
             },
             avvisi = j.optJSONArray("avvisi")?.oggetti().orEmpty().map {
-                Avviso(it.getInt("id"), it.getString("tipo"), it.optString("testo"), it.optString("dettaglio"), it.getString("il"), it.optBoolean("letto"))
+                Avviso(it.getInt("id"), it.getString("tipo"), it.optString("testo"), it.optString("dettaglio"), it.getString("il"), it.optBoolean("letto"), it.optString("dispositivo"))
             },
             familiari = j.optJSONArray("familiari").stringhe(),
             accessiPosizione = j.optJSONArray("accessi_posizione")?.oggetti().orEmpty().map { it.getString("chi") to it.getString("il") },

@@ -75,7 +75,7 @@ data class Novita(val chiave: String, val titolo: String, val testo: String) {
                 l += Novita("u:${t.id}:${t.aggiornamentoDisponibile}", f.nome, ctx.getString(R.string.notifica_aggiornamento, t.aggiornamentoDisponibile, t.modello))
             }
             for (a in f.avvisi.filter { !it.letto && it.tipo != "new_app" && it.tipo != "extra_time" }) {
-                l += Novita("a:${a.id}", f.nome, testoAvviso(ctx, a.tipo, a.dettaglio))
+                l += Novita("a:${a.id}", f.nome, testoAvviso(ctx, a.tipo, a.dettaglio, a.dispositivo))
             }
             return l
         }

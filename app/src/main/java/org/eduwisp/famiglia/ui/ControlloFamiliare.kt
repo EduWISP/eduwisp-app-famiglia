@@ -469,7 +469,7 @@ fun SchedaFiglioControllo(
         if (nonLetti.isNotEmpty()) {
             item {
                 Scheda(stringResource(R.string.cf_avvisi), MaterialTheme.colorScheme.errorContainer) {
-                    nonLetti.take(5).forEach { a -> Text("• " + testoAvviso(a.tipo, a.dettaglio) + " · " + fa(a.il)) }
+                    nonLetti.take(5).forEach { a -> Text("• " + testoAvviso(a.tipo, a.dettaglio, a.dispositivo) + " · " + fa(a.il)) }
                     if (!solaLettura) {
                         TextButton(onClick = { esegui { sessione.controllo().avvisiLetti(f.id) } }) { Text(stringResource(R.string.cf_ho_visto)) }
                     }
@@ -868,12 +868,12 @@ private fun ImpostazioniDispositivo(t: TelefonoFiglio, solaLettura: Boolean, sal
 private fun nomiApp(f: FiglioControllo): Map<String, String> = f.appInstallate.orEmpty().associate { it.pacchetto to it.nome } + f.uso.flatMap { it.app }.associate { it.pacchetto to it.nome }
 
 @Composable
-private fun testoAvviso(tipo: String, dettaglio: String): String = testoAvviso(LocalContext.current, tipo, dettaglio)
+private fun testoAvviso(tipo: String, dettaglio: String, dispositivo: String = ""): String = testoAvviso(LocalContext.current, tipo, dettaglio, dispositivo)
 
 /** Testo di un avviso, anche fuori dall'interfaccia (notifiche). */
-fun testoAvviso(ctx: Context, tipo: String, dettaglio: String): String = when (tipo) {
+fun testoAvviso(ctx: Context, tipo: String, dettaglio: String, dispositivo: String = ""): String = when (tipo) {
     "protection" -> ctx.getString(R.string.cf_avviso_protezione, dettaglio.split(", ").joinToString(", ") { nomeProtezione(ctx, it) })
-    "silent" -> ctx.getString(R.string.cf_avviso_silenzio)
+    "silent" -> if (dispositivo.isNotBlank()) ctx.getString(R.string.cf_avviso_silenzio_di, dispositivo) else ctx.getString(R.string.cf_avviso_silenzio)
     "removal" -> ctx.getString(R.string.cf_avviso_rimozione)
     "extra_time" -> ctx.getString(R.string.cf_avviso_tempo)
     "new_app" -> ctx.getString(R.string.app_da_approvare) + ": " + dettaglio
