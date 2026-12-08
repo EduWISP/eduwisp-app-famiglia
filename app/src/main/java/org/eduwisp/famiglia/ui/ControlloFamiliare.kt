@@ -726,6 +726,18 @@ fun SchedaFiglioControllo(
         item {
             Scheda(stringResource(R.string.cf_famiglia)) {
                 Text(stringResource(R.string.cf_familiari, f.familiari.joinToString(", ")))
+                // Il ruolo accanto al nome: distingue anche due familiari con lo stesso nome.
+                if (f.mioRuolo != null && !solaLettura) {
+                    Text(stringResource(R.string.cf_tu_sei), fontWeight = FontWeight.SemiBold)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf(
+                            "papa" to R.string.ruolo_papa, "mamma" to R.string.ruolo_mamma, "nonno" to R.string.ruolo_nonno,
+                            "nonna" to R.string.ruolo_nonna, "tutore" to R.string.ruolo_tutore,
+                        ).forEach { (r, testo) ->
+                            FilterChip(f.mioRuolo == r, { esegui { sessione.controllo().ruolo(if (f.mioRuolo == r) "" else r) } }, { Text(stringResource(testo)) })
+                        }
+                    }
+                }
                 if (f.accessiPosizione.isNotEmpty()) {
                     Text(stringResource(R.string.cf_accessi_titolo), fontWeight = FontWeight.SemiBold)
                     f.accessiPosizione.take(5).forEach { (chi, il) -> Text("• $chi · ${fa(il)}", style = MaterialTheme.typography.bodySmall) }

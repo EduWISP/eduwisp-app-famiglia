@@ -330,4 +330,10 @@
         <item>Zia</item>
         <item>Zio</item>
     </string-array>
+    <string name="cf_tu_sei">Tu sei (compare accanto al tuo nome, vale per tutti i figli):</string>
+    <string name="ruolo_papa">papà</string>
+    <string name="ruolo_mamma">mamma</string>
+    <string name="ruolo_nonno">nonno</string>
+    <string name="ruolo_nonna">nonna</string>
+    <string name="ruolo_tutore">tutore</string>
 </resources>

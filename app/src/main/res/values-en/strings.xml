@@ -330,4 +330,10 @@
         <item>Aunt</item>
         <item>Uncle</item>
     </string-array>
+    <string name="cf_tu_sei">You are (shown next to your name, for all children):</string>
+    <string name="ruolo_papa">dad</string>
+    <string name="ruolo_mamma">mum</string>
+    <string name="ruolo_nonno">grandfather</string>
+    <string name="ruolo_nonna">grandmother</string>
+    <string name="ruolo_tutore">guardian</string>
 </resources>

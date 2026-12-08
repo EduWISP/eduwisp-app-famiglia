@@ -66,6 +66,9 @@ class ControlloApi(
         chiama("POST", "inviti/accetta", JSONObject().put("codice", codice)) { FiglioControllo.da(JSONObject(it)) }
 
     /** Smette di seguire il figlio; true se era l'ultimo familiare e i dati sono stati cancellati. */
+    /** Chi sono per i miei figli (papà, mamma…): compare accanto al mio nome. */
+    fun ruolo(ruolo: String): Esito<Unit> = chiama("PUT", "ruolo", JSONObject().put("ruolo", ruolo)) { }
+
     fun esci(id: Int): Esito<Boolean> =
         chiama("POST", "figli/$id/esci", JSONObject()) { JSONObject(it).optBoolean("figlio_cancellato") }
 
@@ -240,6 +243,8 @@ data class FiglioControllo(
     val richieste: List<RichiestaTempo> = emptyList(),
     val avvisi: List<Avviso> = emptyList(),
     val familiari: List<String> = emptyList(),
+    /** Il mio ruolo per il figlio ("papa", "mamma"…, "" = non scelto); null = server che non lo gestisce. */
+    val mioRuolo: String? = null,
     /** Chi ha visto la posizione e quando (ADR-0025). */
     val accessiPosizione: List<Pair<String, String>> = emptyList(),
 ) {
@@ -289,6 +294,7 @@ data class FiglioControllo(
                 Avviso(it.getInt("id"), it.getString("tipo"), it.optString("testo"), it.optString("dettaglio"), it.getString("il"), it.optBoolean("letto"), it.optString("dispositivo"))
             },
             familiari = j.optJSONArray("familiari").stringhe(),
+            mioRuolo = if (j.has("mio_ruolo")) j.optString("mio_ruolo") else null,
             accessiPosizione = j.optJSONArray("accessi_posizione")?.oggetti().orEmpty().map { it.getString("chi") to it.getString("il") },
         )
 
