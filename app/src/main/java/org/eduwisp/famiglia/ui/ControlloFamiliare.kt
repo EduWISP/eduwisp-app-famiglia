@@ -244,10 +244,16 @@ private fun SchedaBreve(f: FiglioControllo, onClick: () -> Unit) {
             }
             when {
                 f.telefoni.isEmpty() -> Text(stringResource(R.string.cf_nessun_telefono))
-                f.telefoniAttivi.all { it.protetto } -> Text("✓ " + stringResource(R.string.cf_tutto_a_posto), color = Verde)
-                // Una protezione davvero spenta conta più di un altro dispositivo da configurare.
-                f.telefoniAttivi.any { !it.protetto && !it.daConfigurare } ->
+                // Una protezione davvero spenta conta più di un dispositivo spento o da configurare.
+                f.telefoniAttivi.any { !it.protetto && !it.daConfigurare && !it.nonRisponde } ->
                     Text("⚠ " + stringResource(R.string.cf_protezione_spenta), color = Rosso)
+                // Spento o senza rete: non è una protezione spenta.
+                f.telefoniAttivi.any { it.nonRisponde && !it.daConfigurare } -> {
+                    val t = f.telefoniAttivi.first { it.nonRisponde && !it.daConfigurare }
+                    val nome = t.modello.ifBlank { stringResource(if (t.computer) R.string.cf_computer else if (t.tablet) R.string.cf_tablet else R.string.cf_telefono) }
+                    Text("⏻ " + stringResource(R.string.cf_non_risponde_di, nome), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                f.telefoniAttivi.all { it.protetto } -> Text("✓ " + stringResource(R.string.cf_tutto_a_posto), color = Verde)
                 else -> Text("… " + stringResource(R.string.cf_da_configurare), color = MaterialTheme.colorScheme.primary)
             }
             f.posizione?.let { Text(stringResource(R.string.cf_posizione_di, fa(it.il)), style = MaterialTheme.typography.bodySmall) }
@@ -667,6 +673,7 @@ fun SchedaFiglioControllo(
                         when {
                             t.rimozioneConsentita -> Text(stringResource(R.string.cf_rimozione_consentita), style = MaterialTheme.typography.bodySmall)
                             t.daConfigurare -> Text("… " + stringResource(R.string.cf_da_configurare), color = MaterialTheme.colorScheme.primary)
+                            t.nonRisponde -> Text("⏻ " + stringResource(R.string.cf_non_risponde), color = MaterialTheme.colorScheme.onSurfaceVariant)
                             spente.isEmpty() -> Text("✓ " + stringResource(R.string.cf_protezioni_ok), color = Verde)
                             else -> Text("⚠ " + stringResource(R.string.cf_protezioni_spente, spente.joinToString(", ") { nomeProtezione(ctx, it) }), color = Rosso)
                         }

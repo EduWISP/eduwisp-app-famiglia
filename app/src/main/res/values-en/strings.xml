@@ -73,6 +73,8 @@
     <string name="cf_nascita_perche">From 18 the young person decides about location.</string>
     <string name="cf_nessun_telefono">No phone paired</string>
     <string name="cf_tutto_a_posto">All good</string>
+    <string name="cf_non_risponde">Off or unreachable: protections show again when it is back online</string>
+    <string name="cf_non_risponde_di">%1$s is off or not responding</string>
     <string name="cf_protezione_spenta">A protection is off</string>
     <string name="cf_posizione_di">Location updated %1$s</string>
     <string name="cf_adesso">just now</string>

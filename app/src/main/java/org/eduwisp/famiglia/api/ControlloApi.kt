@@ -180,6 +180,8 @@ data class TelefonoFiglio(
     val spegniAlle: String? = null,
     /** Blocco delle chiamate: "ready", "missing", "unsupported" o "" se non lo ha ancora detto. */
     val chiamate: String = "",
+    /** Nessun contatto da più di 30 minuti (spento o senza rete): le protezioni sono quelle di allora. */
+    val nonRisponde: Boolean = false,
 ) {
     /** C'è un aggiornamento firmato pronto che il genitore non ha ancora autorizzato. */
     val aggiornamentoDaAutorizzare: Boolean get() = aggiornamentoDisponibile.isNotEmpty() && aggiornamentoDisponibile != aggiornamentoAutorizzato
@@ -296,6 +298,7 @@ data class FiglioControllo(
             ultimoContatto = t.testo("ultimo_contatto"),
             protezioni = t.optJSONObject("protezioni")?.let { p -> p.keys().asSequence().associateWith { p.optBoolean(it) } }.orEmpty(),
             protetto = t.optBoolean("protetto"),
+            nonRisponde = t.optBoolean("non_risponde"),
             posizione = t.optJSONObject("posizione")?.let {
                 Posizione(
                     it.getDouble("lat"), it.getDouble("lon"), if (it.isNull("precisione")) null else it.optInt("precisione"), it.getString("il"),
