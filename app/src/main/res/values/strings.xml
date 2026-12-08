@@ -166,7 +166,7 @@
     <string name="notifica_chiede_minuti">chiede %1$d minuti in più</string>
     <string name="notifica_per_app">" per %1$s"</string>
     <string name="notifica_nuova_app">Nuova app da approvare: %1$s (su %2$s)</string>
-    <string name="notifica_aggiornamento">Aggiornamento %1$s da autorizzare su %2$s</string>
+    <string name="notifica_aggiornamento">Aggiorna l\'app di tuo figlio su %2$s (versione %1$s)</string>
     <string name="canale_controllo">Controllo familiare</string>
     <string name="notifica_controllo_titolo">Controllo familiare</string>
     <plurals name="notifica_controllo_testo">
@@ -221,9 +221,9 @@
     <string name="cf_concedi">Concedi</string>
     <string name="cf_tablet">Tablet</string>
     <string name="cf_computer">Computer</string>
-    <string name="cf_aggiornamento_pronto">Aggiornamento %1$s pronto e verificato</string>
+    <string name="cf_aggiornamento_pronto">Nuova versione %1$s pronta e verificata</string>
     <string name="cf_aggiornamento_autorizzato">Aggiornamento %1$s autorizzato</string>
-    <string name="cf_autorizza_aggiornamento">Autorizza l’aggiornamento</string>
+    <string name="cf_autorizza_aggiornamento">Aggiorna l\'app di tuo figlio</string>
     <string name="cf_prot_servizio">servizio di Windows</string>
     <string name="cf_prot_agente">controllo nella sessione di Windows</string>
     <string name="cf_prot_account_standard">account non amministratore sul PC (un amministratore può aggirare il controllo)</string>

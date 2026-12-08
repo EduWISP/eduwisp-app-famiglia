@@ -166,7 +166,7 @@
     <string name="notifica_chiede_minuti">asks for %1$d more minutes</string>
     <string name="notifica_per_app">" for %1$s"</string>
     <string name="notifica_nuova_app">New app to approve: %1$s (on %2$s)</string>
-    <string name="notifica_aggiornamento">Update %1$s to authorize on %2$s</string>
+    <string name="notifica_aggiornamento">Update your child\'s app on %2$s (version %1$s)</string>
     <string name="canale_controllo">Family control</string>
     <string name="notifica_controllo_titolo">Family control</string>
     <plurals name="notifica_controllo_testo">
@@ -221,9 +221,9 @@
     <string name="cf_concedi">Grant</string>
     <string name="cf_tablet">Tablet</string>
     <string name="cf_computer">Computer</string>
-    <string name="cf_aggiornamento_pronto">Update %1$s ready and verified</string>
+    <string name="cf_aggiornamento_pronto">New version %1$s ready and verified</string>
     <string name="cf_aggiornamento_autorizzato">Update %1$s authorised</string>
-    <string name="cf_autorizza_aggiornamento">Authorise the update</string>
+    <string name="cf_autorizza_aggiornamento">Update your child\'s app</string>
     <string name="cf_prot_servizio">Windows service</string>
     <string name="cf_prot_agente">monitor in the Windows session</string>
     <string name="cf_prot_account_standard">non-administrator account on the PC (an administrator can bypass control)</string>
