@@ -36,6 +36,11 @@ class Sessione(context: Context) {
         set(v) = prefs.edit().putInt("ultime_in_attesa", v).apply()
 
     /** Avvisi e richieste del controllo familiare già notificati. */
+    /** Chiavi delle novità del controllo familiare già notificate (e ancora aperte). */
+    var novitaNotificate: Set<String>
+        get() = prefs.getStringSet("novita_notificate", emptySet()).orEmpty()
+        set(v) = prefs.edit().putStringSet("novita_notificate", v).apply()
+
     var ultimeNovitaControllo: Int
         get() = prefs.getInt("ultime_novita_controllo", 0)
         set(v) = prefs.edit().putInt("ultime_novita_controllo", v).apply()
@@ -52,14 +57,39 @@ class Sessione(context: Context) {
     /** Come [api], ma nell'istituto di uno studente abbinato. */
     fun api(ruoloScelto: Int) = EduApi(server, { token }, { ruoloScelto })
 
-    /** Controllo familiare completo (ADR-0024): stesso accesso, dati separati dalla scuola. */
-    fun controllo() = ControlloApi(server, { token })
+    /** Server separato per il controllo familiare; null = quello dell'accesso principale. */
+    private val famiglia: Collegamento?
+        get() = prefs.getString("server_famiglia", null)
+            ?.let { Collegamento(it, prefs.getString("token_famiglia", null)?.let(Cifratura::decifra)) }
+
+    val serverFamiglia: String? get() = famiglia?.server
+
+    private fun collegamentoControllo() = perControllo(Collegamento(server, token), famiglia)
+
+    /** Server del controllo familiare: mappa e QR del telefono del figlio. */
+    val serverControllo: String get() = collegamentoControllo().server
+
+    /** I figli dei due server hanno numeri diversi: abbinamenti e novità ripartono da zero. */
+    fun collegaFamiglia(nuovo: String, token: String) {
+        prefs.edit().putString("server_famiglia", nuovo.trim().trimEnd('/')).putString("token_famiglia", Cifratura.cifra(token))
+            .remove("abbinamenti").remove("ultime_novita_controllo").apply()
+    }
+
+    fun scollegaFamiglia() = prefs.edit().remove("server_famiglia").remove("token_famiglia")
+        .remove("abbinamenti").remove("ultime_novita_controllo").apply()
+
+    /** Account (accesso, sicurezza, uscita) sul server del controllo familiare. */
+    fun apiControllo() = collegamentoControllo().let { c -> EduApi(c.server, { c.token }, { null }) }
+
+    /** Controllo familiare completo (ADR-0024): dati separati dalla scuola, sul server scelto dal genitore. */
+    fun controllo() = collegamentoControllo().let { c -> ControlloApi(c.server, { c.token }) }
 
     fun esci() = prefs.edit().remove("token").remove("ruolo").remove("ultime_in_attesa").remove("ultime_novita_controllo")
-        .remove("abbinamenti").apply()
+        .remove("abbinamenti").remove("server_famiglia").remove("token_famiglia").apply()
 
     companion object {
         const val SERVER_PREDEFINITO = "https://demo.eduwisp.org"
+        const val SERVER_FAMIGLIA_PREDEFINITO = "https://family.eduwisp.org"
     }
 }
 

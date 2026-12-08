@@ -3,6 +3,8 @@
 package org.eduwisp.famiglia.ui
 
 import android.content.ActivityNotFoundException
+import androidx.activity.compose.LocalActivity
+import androidx.fragment.app.FragmentActivity
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -63,6 +65,7 @@ import org.eduwisp.famiglia.StudenteScuola
 import org.eduwisp.famiglia.testoQr
 import org.eduwisp.famiglia.api.Esito
 import org.eduwisp.famiglia.api.FiglioControllo
+import org.eduwisp.famiglia.api.NumeroConsentito
 import org.eduwisp.famiglia.api.Posizione
 import org.eduwisp.famiglia.api.RegoleFiglio
 import org.eduwisp.famiglia.api.TelefonoFiglio
@@ -77,8 +80,8 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 
-private val Verde = Color(0xFF0F766E)
-private val Rosso = Color(0xFFB91C1C)
+internal val Verde = Color(0xFF0F766E)
+internal val Rosso = Color(0xFFB91C1C)
 
 /** «2026-11-30T09:00:00+00:00» → millisecondi; null se non leggibile. */
 private fun ms(iso: String?): Long? = try {
@@ -145,7 +148,24 @@ fun ElencoControllo(sessione: Sessione, solaLettura: Boolean, onSicurezza: () ->
     var stato by remember { mutableStateOf<Esito<List<FiglioControllo>>?>(null) }
     var aggiungi by remember { mutableStateOf(false) }
     var invito by remember { mutableStateOf(false) }
-    LaunchedEffect(giro) { stato = suspendIo { sessione.controllo().figli() } }
+    var rubrica by remember { mutableStateOf<List<NumeroConsentito>?>(null) }
+    var erroreRubrica by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(giro) {
+        stato = suspendIo { sessione.controllo().figli() }
+        rubrica = (suspendIo { sessione.controllo().rubrica() } as? Esito.Ok)?.valore
+    }
+    fun cambiaRubrica(azione: () -> Esito<Unit>) {
+        scope.launch {
+            when (val e = suspendIo(azione)) {
+                is Esito.Ok -> {
+                    erroreRubrica = null
+                    giro++
+                }
+                else -> erroreRubrica = messaggio(e)
+            }
+        }
+    }
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         item {
             Text(stringResource(R.string.cf_spiegazione), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 12.dp))
@@ -170,6 +190,18 @@ fun ElencoControllo(sessione: Sessione, solaLettura: Boolean, onSicurezza: () ->
             is Esito.Ok -> {
                 items(s.valore, key = { it.id }) { f -> SchedaBreve(f) { onFiglio(f.id) } }
                 if (s.valore.isEmpty()) item { Text(stringResource(R.string.cf_nessun_figlio), Modifier.padding(vertical = 8.dp)) }
+                rubrica?.takeIf { s.valore.isNotEmpty() }?.let { numeri ->
+                    item(key = "rubrica") {
+                        Spacer(Modifier.height(8.dp))
+                        RubricaFamiglia(
+                            numeri,
+                            solaLettura,
+                            onAggiungi = { nome, numero -> cambiaRubrica { sessione.controllo().aggiungiNumero(nome, numero) } },
+                            onTogli = { n -> cambiaRubrica { sessione.controllo().togliNumero(n.id) } },
+                        )
+                        erroreRubrica?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    }
+                }
                 if (!solaLettura) {
                     item {
                         Spacer(Modifier.height(8.dp))
@@ -212,10 +244,16 @@ private fun SchedaBreve(f: FiglioControllo, onClick: () -> Unit) {
             }
             when {
                 f.telefoni.isEmpty() -> Text(stringResource(R.string.cf_nessun_telefono))
-                f.telefoniAttivi.all { it.protetto } -> Text("✓ " + stringResource(R.string.cf_tutto_a_posto), color = Verde)
-                // Una protezione davvero spenta conta più di un altro dispositivo da configurare.
-                f.telefoniAttivi.any { !it.protetto && !it.daConfigurare } ->
+                // Una protezione davvero spenta conta più di un dispositivo spento o da configurare.
+                f.telefoniAttivi.any { !it.protetto && !it.daConfigurare && !it.nonRisponde } ->
                     Text("⚠ " + stringResource(R.string.cf_protezione_spenta), color = Rosso)
+                // Spento o senza rete: non è una protezione spenta.
+                f.telefoniAttivi.any { it.nonRisponde && !it.daConfigurare } -> {
+                    val t = f.telefoniAttivi.first { it.nonRisponde && !it.daConfigurare }
+                    val nome = t.modello.ifBlank { stringResource(if (t.computer) R.string.cf_computer else if (t.tablet) R.string.cf_tablet else R.string.cf_telefono) }
+                    Text("⏻ " + stringResource(R.string.cf_non_risponde_di, nome), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                f.telefoniAttivi.all { it.protetto } -> Text("✓ " + stringResource(R.string.cf_tutto_a_posto), color = Verde)
                 else -> Text("… " + stringResource(R.string.cf_da_configurare), color = MaterialTheme.colorScheme.primary)
             }
             f.posizione?.let { Text(stringResource(R.string.cf_posizione_di, fa(it.il)), style = MaterialTheme.typography.bodySmall) }
@@ -323,6 +361,9 @@ fun SchedaFiglioControllo(
     var avviso by remember { mutableStateOf<String?>(null) }
     var codice by remember { mutableStateOf(false) }
     var modificaRegole by remember { mutableStateOf(false) }
+    // Regole di un solo dispositivo (id), o null per «Tutti».
+    var regoleDi by remember { mutableStateOf<String?>(null) }
+    var spegniPc by remember { mutableStateOf<TelefonoFiglio?>(null) }
     var confermaRimozione by remember { mutableStateOf<String?>(null) }
     var togli by remember { mutableStateOf<String?>(null) }
     var invita by remember { mutableStateOf(false) }
@@ -356,8 +397,10 @@ fun SchedaFiglioControllo(
                 f,
                 f.regole,
                 solaLettura,
-                onSalva = { campi -> esegui { sessione.controllo().regole(f.id, campi) } },
-                onDecidi = { a, minuti -> esegui { sessione.controllo().decidiApp(f.id, a.pacchetto, minuti) } },
+                onSalva = { d, campi ->
+                    esegui { if (d != null) sessione.controllo().dispositivo(d.id, campi) else sessione.controllo().regole(f.id, campi) }
+                },
+                onDecidi = { a, minuti -> esegui { sessione.controllo().decidiApp(f.id, a.pacchetto, minuti, a.dispositivo) } },
                 onTempo = { tempoApp = it.pacchetto to it.nome },
                 onIndietro = { gestisciApp = false },
             )
@@ -394,19 +437,20 @@ fun SchedaFiglioControllo(
             }
         }
         for (a in f.appDaApprovare) {
-            item(key = "nuova${a.pacchetto}") {
+            item(key = "nuova${a.dispositivo}${a.pacchetto}") {
                 Scheda(colore = MaterialTheme.colorScheme.primaryContainer) {
                     Text(stringResource(R.string.app_nuova, f.nome, a.nome), style = MaterialTheme.typography.titleMedium)
+                    if (a.modello.isNotBlank()) Text(stringResource(R.string.app_nuova_su, a.modello), fontWeight = FontWeight.SemiBold)
                     Text(stringResource(R.string.app_nuova_spiegazione), style = MaterialTheme.typography.bodySmall)
                     if (!solaLettura) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onClick = { esegui { sessione.controllo().decidiApp(f.id, a.pacchetto, null) } }, modifier = Modifier.weight(1f)) {
+                            Button(onClick = { esegui { sessione.controllo().decidiApp(f.id, a.pacchetto, null, a.dispositivo) } }, modifier = Modifier.weight(1f)) {
                                 Text(stringResource(R.string.cf_consenti))
                             }
-                            OutlinedButton(onClick = { esegui { sessione.controllo().decidiApp(f.id, a.pacchetto, 30) } }, modifier = Modifier.weight(1f)) {
+                            OutlinedButton(onClick = { esegui { sessione.controllo().decidiApp(f.id, a.pacchetto, 30, a.dispositivo) } }, modifier = Modifier.weight(1f)) {
                                 Text(durata(30 * 60L))
                             }
-                            OutlinedButton(onClick = { esegui { sessione.controllo().decidiApp(f.id, a.pacchetto, 0) } }, modifier = Modifier.weight(1f)) {
+                            OutlinedButton(onClick = { esegui { sessione.controllo().decidiApp(f.id, a.pacchetto, 0, a.dispositivo) } }, modifier = Modifier.weight(1f)) {
                                 Text(stringResource(R.string.app_blocca))
                             }
                         }
@@ -431,7 +475,7 @@ fun SchedaFiglioControllo(
         if (nonLetti.isNotEmpty()) {
             item {
                 Scheda(stringResource(R.string.cf_avvisi), MaterialTheme.colorScheme.errorContainer) {
-                    nonLetti.take(5).forEach { a -> Text("• " + testoAvviso(a.tipo, a.dettaglio) + " · " + fa(a.il)) }
+                    nonLetti.take(5).forEach { a -> Text("• " + testoAvviso(a.tipo, a.dettaglio, a.dispositivo) + " · " + fa(a.il)) }
                     if (!solaLettura) {
                         TextButton(onClick = { esegui { sessione.controllo().avvisiLetti(f.id) } }) { Text(stringResource(R.string.cf_ho_visto)) }
                     }
@@ -476,8 +520,12 @@ fun SchedaFiglioControllo(
                         luogoDi(f.luoghi.orEmpty(), p)?.let {
                             Text("📍 " + it.nome, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = Verde)
                         }
+                        if (p.indirizzo.isNotBlank()) {
+                            // Via e numero civico, per capire a colpo d'occhio dove si trova.
+                            Text("🏠 " + p.indirizzo, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        }
                         Text(stringResource(R.string.cf_aggiornata, fa(p.il)) + (p.precisioneM?.let { " · ±$it m" } ?: ""))
-                        Mappa(sessione.server, p.lat, p.lon, p.precisioneM)
+                        Mappa(sessione.serverControllo, p.lat, p.lon, p.precisioneM)
                         OutlinedButton(onClick = {
                             val geo = Uri.parse("geo:${p.lat},${p.lon}?q=${p.lat},${p.lon}(${Uri.encode(f.nome)})")
                             try {
@@ -487,6 +535,7 @@ fun SchedaFiglioControllo(
                             }
                         }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.cf_apri_mappe)) }
                         Text(stringResource(R.string.cf_solo_ultima), style = MaterialTheme.typography.bodySmall)
+                        if (p.indirizzo.isNotBlank()) Text(stringResource(R.string.cf_indirizzo_fonte), style = MaterialTheme.typography.bodySmall)
                         if (f.luoghi != null && !solaLettura) {
                             OutlinedButton(onClick = { nuovoLuogo = p }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.luogo_salva)) }
                         }
@@ -543,10 +592,10 @@ fun SchedaFiglioControllo(
                 val extra = f.tempoExtraApp
                 val uso = oggi?.app.orEmpty().associate { it.pacchetto to it.secondi }
                 val nomi = nomiApp(f)
-                val principali = oggi?.app.orEmpty().filter { it.secondi >= 60 }.take(5).map { it.pacchetto }
-                // Tutte le app viste negli ultimi giorni, anche quelle non ancora usate oggi.
-                val elenco = principali + extra.orEmpty().keys.filter { it !in principali } +
-                    if (altreApp) nomi.keys.filter { it !in principali && it !in extra.orEmpty() }.sortedBy { nomi[it] } else emptyList()
+                // Solo le app usate oggi (o con tempo extra): le altre sono nella scheda «App».
+                val usate = oggi?.app.orEmpty().filter { it.secondi >= 60 }.sortedByDescending { it.secondi }.map { it.pacchetto }
+                val mostrate = if (altreApp) usate else usate.take(5)
+                val elenco = mostrate + extra.orEmpty().keys.filter { it !in mostrate }
                 for (p in elenco) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -559,7 +608,7 @@ fun SchedaFiglioControllo(
                         }
                     }
                 }
-                if (extra != null && !solaLettura && nomi.isNotEmpty()) {
+                if (usate.size > 5) {
                     TextButton(onClick = { altreApp = !altreApp }) { Text(stringResource(if (altreApp) R.string.cf_meno_app else R.string.cf_tutte_app)) }
                 }
             }
@@ -575,11 +624,35 @@ fun SchedaFiglioControllo(
             }
         }
 
-        // 6. Regole.
-        f.regole?.let { r ->
+        f.numeriConsentiti?.let { numeri ->
+            item(key = "chiamate") {
+                Chiamate(
+                    f,
+                    numeri,
+                    solaLettura,
+                    onBlocca = { si -> esegui { sessione.controllo().regole(f.id, JSONObject().put("blocca_chiamate", si)) } },
+                )
+            }
+        }
+        // 6. Regole: per «Tutti» o per un solo dispositivo.
+        f.regole?.let { rFiglio ->
             item {
+                val perDispositivo = f.telefoniAttivi.filter { it.regoleApp != null }
+                val d = perDispositivo.firstOrNull { it.id == regoleDi }
+                val r = d?.regoleApp ?: rFiglio
                 Scheda(stringResource(R.string.cf_regole)) {
-                    Text("⏱ " + (r.limiteGiornaliero?.let { stringResource(R.string.cf_al_giorno, durata(it * 60L)) } ?: stringResource(R.string.cf_nessun_limite)))
+                    if (perDispositivo.isNotEmpty()) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            FilterChip(d == null, { regoleDi = null }, { Text(stringResource(R.string.cf_tutti)) })
+                            for (t in perDispositivo) FilterChip(t.id == d?.id, { regoleDi = t.id }, { Text(nomeDispositivo(t)) })
+                        }
+                        Text(
+                            if (d == null) stringResource(R.string.cf_regole_tutti_spiega) else stringResource(R.string.app_regole_del_dispositivo, nomeDispositivo(d)),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                    val limite = r.limiteGiornaliero?.let { stringResource(R.string.cf_al_giorno, durata(it * 60L)) } ?: stringResource(R.string.cf_nessun_limite)
+                    Text("⏱ " + if (d == null && perDispositivo.isNotEmpty() && r.limiteGiornaliero != null) stringResource(R.string.cf_totale_tutti, limite) else limite)
                     Text("🌙 " + if (r.notteDalle != null && r.notteFino != null) stringResource(R.string.cf_notte, r.notteDalle, r.notteFino) else stringResource(R.string.cf_nessuna_notte))
                     val nomi = nomiApp(f)
                     Text("🚫 " + if (r.appBloccate.isEmpty()) stringResource(R.string.cf_nessuna_bloccata) else r.appBloccate.joinToString(", ") { nomi[it] ?: it })
@@ -594,17 +667,49 @@ fun SchedaFiglioControllo(
             item {
                 Scheda(stringResource(R.string.cf_telefoni)) {
                     for (t in f.telefoni) {
-                        Text(t.modello.ifBlank { stringResource(if (t.tablet) R.string.cf_tablet else R.string.cf_telefono) }, fontWeight = FontWeight.SemiBold)
+                        Text(t.modello.ifBlank { stringResource(if (t.computer) R.string.cf_computer else if (t.tablet) R.string.cf_tablet else R.string.cf_telefono) }, fontWeight = FontWeight.SemiBold)
                         Text(stringResource(R.string.cf_ultimo_contatto, fa(t.ultimoContatto)), style = MaterialTheme.typography.bodySmall)
                         val spente = t.protezioni.filterValues { !it }.keys
                         when {
                             t.rimozioneConsentita -> Text(stringResource(R.string.cf_rimozione_consentita), style = MaterialTheme.typography.bodySmall)
                             t.daConfigurare -> Text("… " + stringResource(R.string.cf_da_configurare), color = MaterialTheme.colorScheme.primary)
+                            t.nonRisponde -> Text("⏻ " + stringResource(R.string.cf_non_risponde), color = MaterialTheme.colorScheme.onSurfaceVariant)
                             spente.isEmpty() -> Text("✓ " + stringResource(R.string.cf_protezioni_ok), color = Verde)
                             else -> Text("⚠ " + stringResource(R.string.cf_protezioni_spente, spente.joinToString(", ") { nomeProtezione(ctx, it) }), color = Rosso)
                         }
                         if (t.posizioneAttiva != null && !t.rimozioneConsentita) {
                             ImpostazioniDispositivo(t, solaLettura) { campi -> esegui { sessione.controllo().dispositivo(t.id, campi) } }
+                        }
+                        if (t.computer && !t.rimozioneConsentita && !solaLettura) {
+                            val alle = t.spegniAlle?.let { oraLocale(it) }?.takeIf { it.isNotEmpty() }
+                            if (alle != null) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text("⏻ " + stringResource(R.string.cf_si_spegne_alle, alle), color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
+                                    TextButton(onClick = { esegui { sessione.controllo().dispositivo(t.id, JSONObject().put("spegni", JSONObject.NULL)) } }) {
+                                        Text(stringResource(R.string.cf_annulla))
+                                    }
+                                }
+                            } else {
+                                OutlinedButton(onClick = { spegniPc = t }, modifier = Modifier.fillMaxWidth()) { Text("⏻ " + stringResource(R.string.cf_spegni_pc)) }
+                            }
+                        }
+                        if (t.aggiornamentoDaAutorizzare) {
+                            Text("↑ " + stringResource(R.string.cf_aggiornamento_pronto, t.aggiornamentoDisponibile), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
+                            if (!solaLettura) {
+                                val activity = LocalActivity.current as? FragmentActivity
+                                val titoloPin = stringResource(R.string.cf_autorizza_aggiornamento)
+                                val sottoPin = stringResource(R.string.cf_autorizza_conferma, t.aggiornamentoDisponibile, nomeDispositivo(t))
+                                Button(onClick = {
+                                    // Ogni volta impronta o PIN: un aggiornamento cambia il programma sul dispositivo del figlio.
+                                    if (activity != null) {
+                                        confermaIdentita(activity, titoloPin, sottoPin) { esegui { sessione.controllo().autorizzaAggiornamento(t.id) } }
+                                    }
+                                }, modifier = Modifier.fillMaxWidth()) {
+                                    Text(stringResource(R.string.cf_autorizza_aggiornamento))
+                                }
+                            }
+                        } else if (t.aggiornamentoAutorizzato.isNotEmpty()) {
+                            Text("✓ " + stringResource(R.string.cf_aggiornamento_autorizzato, t.aggiornamentoAutorizzato), color = Verde, style = MaterialTheme.typography.bodySmall)
                         }
                         if (!solaLettura) {
                             TextButton(onClick = { togli = t.id }) { Text(stringResource(R.string.cf_togli_telefono)) }
@@ -621,6 +726,18 @@ fun SchedaFiglioControllo(
         item {
             Scheda(stringResource(R.string.cf_famiglia)) {
                 Text(stringResource(R.string.cf_familiari, f.familiari.joinToString(", ")))
+                // Il ruolo accanto al nome: distingue anche due familiari con lo stesso nome.
+                if (f.mioRuolo != null && !solaLettura) {
+                    Text(stringResource(R.string.cf_tu_sei), fontWeight = FontWeight.SemiBold)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf(
+                            "papa" to R.string.ruolo_papa, "mamma" to R.string.ruolo_mamma, "nonno" to R.string.ruolo_nonno,
+                            "nonna" to R.string.ruolo_nonna, "tutore" to R.string.ruolo_tutore,
+                        ).forEach { (r, testo) ->
+                            FilterChip(f.mioRuolo == r, { esegui { sessione.controllo().ruolo(if (f.mioRuolo == r) "" else r) } }, { Text(stringResource(testo)) })
+                        }
+                    }
+                }
                 if (f.accessiPosizione.isNotEmpty()) {
                     Text(stringResource(R.string.cf_accessi_titolo), fontWeight = FontWeight.SemiBold)
                     f.accessiPosizione.take(5).forEach { (chi, il) -> Text("• $chi · ${fa(il)}", style = MaterialTheme.typography.bodySmall) }
@@ -645,9 +762,16 @@ fun SchedaFiglioControllo(
     }
     if (cambiaPin && f != null) ScegliPin(sessione, f.id, f.nome, { cambiaPin = false }) { cambiaPin = false; giro++ }
     if (modificaRegole && f?.regole != null) {
-        ModificaRegole(f, f.regole, { modificaRegole = false }) { campi ->
+        val d = f.telefoniAttivi.firstOrNull { it.id == regoleDi && it.regoleApp != null }
+        ModificaRegole(f, d?.regoleApp ?: f.regole, { modificaRegole = false }, d?.let { nomeDispositivo(it) }) { campi ->
             modificaRegole = false
-            esegui { sessione.controllo().regole(f.id, campi) }
+            esegui { if (d != null) sessione.controllo().dispositivo(d.id, campi) else sessione.controllo().regole(f.id, campi) }
+        }
+    }
+    spegniPc?.let { t ->
+        SpegniPc(nomeDispositivo(t), { spegniPc = null }) { minuti ->
+            spegniPc = null
+            esegui { sessione.controllo().dispositivo(t.id, JSONObject().put("spegni", minuti)) }
         }
     }
     nuovoLuogo?.let { p ->
@@ -763,16 +887,16 @@ private fun ImpostazioniDispositivo(t: TelefonoFiglio, solaLettura: Boolean, sal
 private fun nomiApp(f: FiglioControllo): Map<String, String> = f.appInstallate.orEmpty().associate { it.pacchetto to it.nome } + f.uso.flatMap { it.app }.associate { it.pacchetto to it.nome }
 
 @Composable
-private fun testoAvviso(tipo: String, dettaglio: String): String = when (tipo) {
-    "protection" -> {
-        val ctx = LocalContext.current
-        stringResource(R.string.cf_avviso_protezione, dettaglio.split(", ").joinToString(", ") { nomeProtezione(ctx, it) })
-    }
-    "silent" -> stringResource(R.string.cf_avviso_silenzio)
-    "removal" -> stringResource(R.string.cf_avviso_rimozione)
-    "extra_time" -> stringResource(R.string.cf_avviso_tempo)
-    "new_app" -> stringResource(R.string.app_da_approvare) + ": " + dettaglio
-    "guardian" -> stringResource(R.string.cf_avviso_familiare, dettaglio)
+private fun testoAvviso(tipo: String, dettaglio: String, dispositivo: String = ""): String = testoAvviso(LocalContext.current, tipo, dettaglio, dispositivo)
+
+/** Testo di un avviso, anche fuori dall'interfaccia (notifiche). */
+fun testoAvviso(ctx: Context, tipo: String, dettaglio: String, dispositivo: String = ""): String = when (tipo) {
+    "protection" -> ctx.getString(R.string.cf_avviso_protezione, dettaglio.split(", ").joinToString(", ") { nomeProtezione(ctx, it) })
+    "silent" -> if (dispositivo.isNotBlank()) ctx.getString(R.string.cf_avviso_silenzio_di, dispositivo) else ctx.getString(R.string.cf_avviso_silenzio)
+    "removal" -> ctx.getString(R.string.cf_avviso_rimozione)
+    "extra_time" -> ctx.getString(R.string.cf_avviso_tempo)
+    "new_app" -> ctx.getString(R.string.app_da_approvare) + ": " + dettaglio
+    "guardian" -> ctx.getString(R.string.cf_avviso_familiare, dettaglio)
     else -> dettaglio
 }
 
@@ -780,8 +904,12 @@ private fun nomeProtezione(ctx: Context, chiave: String): String = when (chiave)
     "admin" -> ctx.getString(R.string.cf_prot_admin)
     "accessibility" -> ctx.getString(R.string.cf_prot_accessibilita)
     "location" -> ctx.getString(R.string.cf_prot_posizione)
+    "calls" -> ctx.getString(R.string.cf_prot_chiamate)
     "usage_access" -> ctx.getString(R.string.cf_prot_uso)
     "notification" -> ctx.getString(R.string.cf_prot_notifiche)
+    "service" -> ctx.getString(R.string.cf_prot_servizio)
+    "agent" -> ctx.getString(R.string.cf_prot_agente)
+    "standard_account" -> ctx.getString(R.string.cf_prot_account_standard)
     else -> chiave
 }
 
@@ -798,7 +926,7 @@ private fun CodiceCollegamento(sessione: Sessione, f: FiglioControllo, chiudi: (
                     null -> Text(stringResource(R.string.cf_caricamento))
                     is Esito.Ok -> {
                         Text(stringResource(R.string.qr_passi, f.nome))
-                        Qr(testoQr(sessione.server, c.valore.first))
+                        Qr(testoQr(sessione.serverControllo, c.valore.first))
                         Text(stringResource(R.string.cf_codice_passi, f.nome), style = MaterialTheme.typography.bodySmall)
                         Text(
                             c.valore.first.chunked(5).joinToString(" "),
@@ -809,6 +937,7 @@ private fun CodiceCollegamento(sessione: Sessione, f: FiglioControllo, chiudi: (
                             modifier = Modifier.fillMaxWidth(),
                         )
                         Text(stringResource(R.string.cf_codice_valido, c.valore.second), style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.cf_codice_windows, sessione.serverControllo), style = MaterialTheme.typography.bodySmall)
                     }
                     else -> Text(messaggio(c).orEmpty(), color = MaterialTheme.colorScheme.error)
                 }
@@ -857,7 +986,7 @@ private fun Invita(sessione: Sessione, f: FiglioControllo, chiudi: () -> Unit) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ModificaRegole(f: FiglioControllo, r: RegoleFiglio, chiudi: () -> Unit, salva: (JSONObject) -> Unit) {
+private fun ModificaRegole(f: FiglioControllo, r: RegoleFiglio, chiudi: () -> Unit, dispositivo: String? = null, salva: (JSONObject) -> Unit) {
     var limite by remember { mutableStateOf(r.limiteGiornaliero) }
     var notte by remember { mutableStateOf(r.notteDalle != null) }
     var dalle by remember { mutableStateOf(r.notteDalle ?: "22:00") }
@@ -871,7 +1000,8 @@ private fun ModificaRegole(f: FiglioControllo, r: RegoleFiglio, chiudi: () -> Un
         text = {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 item {
-                    Text(stringResource(R.string.cf_tempo_giorno), fontWeight = FontWeight.SemiBold)
+                    Text(dispositivo?.let { stringResource(R.string.cf_solo_su, it) } ?: stringResource(R.string.cf_regole_tutti_spiega), style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(if (dispositivo == null) R.string.cf_tempo_totale else R.string.cf_tempo_giorno), fontWeight = FontWeight.SemiBold)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         FilterChip(limite == null, { limite = null }, { Text(stringResource(R.string.cf_nessun_limite)) })
                         for (m in listOf(60, 90, 120, 180, 240)) FilterChip(limite == m, { limite = m }, { Text(durata(m * 60L)) })
@@ -917,6 +1047,33 @@ private fun ModificaRegole(f: FiglioControllo, r: RegoleFiglio, chiudi: () -> Un
                 )
             }, colors = ButtonDefaults.buttonColors()) { Text(stringResource(R.string.cf_salva)) }
         },
+        dismissButton = { TextButton(onClick = chiudi) { Text(stringResource(R.string.cf_annulla)) } },
+    )
+}
+
+/** Nome da mostrare per un dispositivo del figlio. */
+@Composable
+private fun nomeDispositivo(t: TelefonoFiglio): String =
+    t.modello.ifBlank { stringResource(if (t.computer) R.string.cf_computer else if (t.tablet) R.string.cf_tablet else R.string.cf_telefono) }
+
+/** Spegnimento del PC: il figlio ha qualche minuto per salvare quello che ha aperto. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SpegniPc(nome: String, chiudi: () -> Unit, conferma: (Int) -> Unit) {
+    var minuti by remember { mutableStateOf(5) }
+    AlertDialog(
+        onDismissRequest = chiudi,
+        title = { Text(stringResource(R.string.cf_spegni_titolo, nome)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.cf_spegni_spiega))
+                Text(stringResource(R.string.cf_spegni_tra), fontWeight = FontWeight.SemiBold)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for (m in listOf(2, 5, 10, 15, 30)) FilterChip(minuti == m, { minuti = m }, { Text(durata(m * 60L)) })
+                }
+            }
+        },
+        confirmButton = { Button(onClick = { conferma(minuti) }) { Text(stringResource(R.string.cf_spegni_pc)) } },
         dismissButton = { TextButton(onClick = chiudi) { Text(stringResource(R.string.cf_annulla)) } },
     )
 }

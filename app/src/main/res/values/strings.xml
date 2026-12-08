@@ -73,6 +73,8 @@
     <string name="cf_nascita_perche">Dai 18 anni il figlio decide da solo sulla posizione.</string>
     <string name="cf_nessun_telefono">Nessun telefono collegato</string>
     <string name="cf_tutto_a_posto">Tutto a posto</string>
+    <string name="cf_non_risponde">Spento o non raggiungibile: le protezioni si vedono quando torna in rete</string>
+    <string name="cf_non_risponde_di">%1$s è spento o non risponde</string>
     <string name="cf_protezione_spenta">Una protezione è spenta</string>
     <string name="cf_posizione_di">Posizione aggiornata %1$s</string>
     <string name="cf_adesso">adesso</string>
@@ -88,7 +90,8 @@
     <string name="cf_avvisi">Avvisi</string>
     <string name="cf_ho_visto">Ho visto</string>
     <string name="cf_avviso_protezione">Spenta: %1$s</string>
-    <string name="cf_avviso_silenzio">Il telefono non comunica da più di 30 minuti</string>
+    <string name="cf_avviso_silenzio">Il dispositivo non comunica da più di 30 minuti</string>
+    <string name="cf_avviso_silenzio_di">%1$s non comunica da più di 30 minuti</string>
     <string name="cf_avviso_rimozione">Chiede di togliere l\'app</string>
     <string name="cf_avviso_tempo">Chiede più tempo</string>
     <string name="cf_collega_titolo">Collega il telefono di %1$s</string>
@@ -160,6 +163,10 @@
     <string name="cf_smetti_ultimo">Sei l\'unico familiare: i dati di %1$s si cancellano e il suo telefono smette di inviare la posizione. L\'app sul telefono si toglie dall\'«Area genitore», con il PIN.</string>
     <string name="cf_smetti_conferma">Smetti di seguire</string>
     <string name="cf_avviso_familiare">Nuovo familiare: %1$s</string>
+    <string name="notifica_chiede_minuti">chiede %1$d minuti in più</string>
+    <string name="notifica_per_app">" per %1$s"</string>
+    <string name="notifica_nuova_app">Nuova app da approvare: %1$s (su %2$s)</string>
+    <string name="notifica_aggiornamento">Aggiorna l\'app di tuo figlio su %2$s (versione %1$s)</string>
     <string name="canale_controllo">Controllo familiare</string>
     <string name="notifica_controllo_titolo">Controllo familiare</string>
     <plurals name="notifica_controllo_testo">
@@ -192,6 +199,7 @@
     <string name="recupero_spiegazione">Servono se perdi il telefono. Ognuno vale una volta. Conservali in un posto sicuro, per esempio stampati o in un gestore di password: non li vedrai più.</string>
     <string name="recupero_salvati">Li ho salvati</string>
     <string name="recupero_nuovi">Nuovi codici di recupero</string>
+    <string name="cf_autorizza_conferma">Versione %1$s su %2$s</string>
     <string name="sblocco_titolo">Controllo familiare protetto</string>
     <string name="sblocco_sottotitolo">Sblocca per vedere i tuoi figli</string>
     <string name="sblocco_spiegazione">Per proteggere la posizione dei tuoi figli serve l\'impronta, il volto o il PIN del telefono.</string>
@@ -206,12 +214,20 @@
     <string name="cf_totale_dispositivi">Totale di tutti i suoi dispositivi personali.</string>
     <string name="cf_extra_app">+%1$d min solo per questa app</string>
     <string name="cf_piu_tempo">+ tempo</string>
-    <string name="cf_tutte_app">Mostra tutte le app</string>
+    <string name="cf_tutte_app">Mostra tutte le app usate oggi</string>
     <string name="cf_meno_app">Mostra meno app</string>
     <string name="cf_tempo_per">Tempo extra per %1$s</string>
     <string name="cf_tempo_per_spiegazione">Vale solo per oggi e solo per %1$s, anche se il tempo è finito. La notte e la pausa restano attive.</string>
     <string name="cf_concedi">Concedi</string>
     <string name="cf_tablet">Tablet</string>
+    <string name="cf_computer">Computer</string>
+    <string name="cf_aggiornamento_pronto">Nuova versione %1$s pronta e verificata</string>
+    <string name="cf_aggiornamento_autorizzato">Aggiornamento %1$s autorizzato</string>
+    <string name="cf_autorizza_aggiornamento">Aggiorna l\'app di tuo figlio</string>
+    <string name="cf_prot_servizio">servizio di Windows</string>
+    <string name="cf_prot_agente">controllo nella sessione di Windows</string>
+    <string name="cf_prot_account_standard">account non amministratore sul PC (un amministratore può aggirare il controllo)</string>
+    <string name="cf_codice_windows">Su un computer Windows: scarica EduWISP Controllo familiare per Windows, aprilo come amministratore e scrivi il server %1$s e questo codice.</string>
     <string name="cf_posizione_dispositivo">Mostra la posizione di questo dispositivo</string>
     <string name="cf_limite_dispositivo">Limite solo per questo dispositivo</string>
     <string name="cf_solo_totale">Solo il totale</string>
@@ -226,7 +242,10 @@
     <string name="app_quante">App installate sui suoi dispositivi: %1$d</string>
     <string name="app_gestisci">Scegli app per app</string>
     <string name="app_di">App di %1$s</string>
-    <string name="app_spiegazione">Tocca un\'app per bloccarla o darle un tempo. Il telefono e i numeri di emergenza non si bloccano mai. Le modifiche arrivano entro 2 minuti.</string>
+    <string name="app_dispositivo">Dispositivo</string>
+    <string name="app_regole_del_dispositivo">Le regole valgono solo per %1$s. Gli altri dispositivi hanno le loro.</string>
+    <string name="app_nuova_su">Su %1$s</string>
+    <string name="app_spiegazione">Tocca un\'app per bloccarla o darle un tempo. Per le telefonate c\'è la scheda «Chiamate». Le modifiche arrivano entro 2 minuti.</string>
     <string name="app_cerca">Cerca un\'app</string>
     <string name="app_nessuna">Nessuna app ancora: l\'elenco arriva quando il dispositivo si collega.</string>
     <string name="app_libera">Libera</string>
@@ -264,4 +283,57 @@
         <item>Zii</item>
         <item>Palestra</item>
     </string-array>
+    <!-- Server separato per il controllo familiare (ADR-0024) -->
+    <string name="server_famiglia">Server della famiglia</string>
+    <string name="server_famiglia_spiegazione">Il controllo familiare può stare su un server diverso da quello della scuola. Accedi con l’account di quel server: la scuola non lo vede.</string>
+    <string name="server_famiglia_collegato">Il controllo familiare usa %1$s. Compiti, app e tablet della scuola restano sull’altro server.</string>
+    <string name="server_famiglia_accedi_di_nuovo">Accedi di nuovo o cambia server</string>
+    <string name="server_famiglia_scollega">Scollega questo server</string>
+    <string name="server_famiglia_scollega_avviso">Dopo lo scollegamento il controllo familiare userà di nuovo il server con cui hai fatto l’accesso. I dispositivi dei figli restano sul server della famiglia.</string>
+    <string name="cf_tutti">Tutti</string>
+    <string name="cf_regole_tutti_spiega">Con «Tutti» la regola cambia su ogni dispositivo del figlio.</string>
+    <string name="cf_totale_tutti">%1$s in totale su tutti i dispositivi</string>
+    <string name="cf_tempo_totale">Tempo al giorno, in totale su tutti i dispositivi</string>
+    <string name="cf_solo_su">Vale solo per %1$s.</string>
+    <string name="cf_spegni_pc">Spegni il PC</string>
+    <string name="cf_spegni_titolo">Spegnere %1$s?</string>
+    <string name="cf_spegni_spiega">Sul computer compare un avviso con il tempo che resta, per salvare quello che è aperto; un minuto prima arriva un secondo avviso. Poi il computer si spegne.</string>
+    <string name="cf_spegni_tra">Spegni tra</string>
+    <string name="cf_si_spegne_alle">Si spegne alle %1$s</string>
+    <string name="cf_indirizzo_fonte">Indirizzo calcolato sul server EduWISP, senza mandare la posizione ad altri. Dati © OpenStreetMap contributors.</string>
+
+    <!-- Chiamate (ADR-0029) -->
+    <string name="chiamate">Chiamate</string>
+    <string name="chiamate_blocca">Può chiamare solo i numeri scelti da me</string>
+    <string name="chiamate_prima_un_numero">Prima aggiungi almeno un numero: mamma, papà, nonni…</string>
+    <string name="chiamate_emergenze">I numeri di emergenza (112, 113, 115, 118) si possono sempre chiamare.</string>
+    <string name="chiamate_attivo">%1$s: attivo</string>
+    <string name="chiamate_da_attivare">%1$s: da attivare. Apri l\'app Figlio e tocca «Chiamate».</string>
+    <string name="chiamate_non_possibile">%1$s: qui le chiamate non si possono bloccare (serve un telefono con Android 10 o più).</string>
+    <string name="chiamate_in_attesa">%1$s: in attesa del dispositivo</string>
+    <string name="rubrica_famiglia">Rubrica di famiglia</string>
+    <string name="rubrica_spiegazione">I numeri che i tuoi figli possono chiamare sempre, anche quando le chiamate sono bloccate. Ogni numero vale per tutti i figli: lo scrivi una volta sola, e lo vede anche l\'altro genitore.</string>
+    <string name="rubrica_dove">I numeri si cambiano nella «Rubrica di famiglia», nella pagina con tutti i figli.</string>
+    <string name="chiamate_rubrica">Può sempre chiamare</string>
+    <string name="chiamate_togli">Togli</string>
+    <string name="chiamate_aggiungi">Aggiungi un numero</string>
+    <string name="chiamate_dai_contatti">Scegli dai miei contatti</string>
+    <string name="chiamate_numero">Numero di telefono</string>
+    <string name="cf_prot_chiamate">blocco delle chiamate</string>
+    <string-array name="chiamate_persone">
+        <item>Mamma</item>
+        <item>Papà</item>
+        <item>Nonna</item>
+        <item>Nonno</item>
+        <item>Sorella</item>
+        <item>Fratello</item>
+        <item>Zia</item>
+        <item>Zio</item>
+    </string-array>
+    <string name="cf_tu_sei">Tu sei (compare accanto al tuo nome, vale per tutti i figli):</string>
+    <string name="ruolo_papa">papà</string>
+    <string name="ruolo_mamma">mamma</string>
+    <string name="ruolo_nonno">nonno</string>
+    <string name="ruolo_nonna">nonna</string>
+    <string name="ruolo_tutore">tutore</string>
 </resources>

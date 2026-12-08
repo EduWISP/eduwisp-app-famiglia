@@ -67,6 +67,7 @@ import org.eduwisp.famiglia.R
 import org.eduwisp.famiglia.Sessione
 import org.eduwisp.famiglia.StudenteScuola
 import org.eduwisp.famiglia.api.Accesso
+import org.eduwisp.famiglia.api.EduApi
 import org.eduwisp.famiglia.api.Esito
 import org.eduwisp.famiglia.api.Figlio
 import org.eduwisp.famiglia.api.FiglioBreve
@@ -100,7 +101,11 @@ fun AppFamiglia(sessione: Sessione) {
     MaterialTheme {
         Surface(Modifier.fillMaxSize()) {
             if (!connesso) {
-                Accesso(sessione) { connesso = true }
+                Accesso(sessione.server, stringResource(R.string.server), stringResource(R.string.app_name), stringResource(R.string.accesso_spiegazione)) { server, token ->
+                    sessione.server = server
+                    sessione.token = token
+                    connesso = true
+                }
             } else {
                 Principale(sessione) {
                     sessione.esci()
@@ -112,8 +117,8 @@ fun AppFamiglia(sessione: Sessione) {
 }
 
 @Composable
-private fun Accesso(sessione: Sessione, onFatto: () -> Unit) {
-    var server by remember { mutableStateOf(sessione.server) }
+private fun Accesso(serverIniziale: String, etichettaServer: String, titolo: String, spiegazione: String, onFatto: (String, String) -> Unit) {
+    var server by remember { mutableStateOf(serverIniziale) }
     var utente by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var mostraPassword by remember { mutableStateOf(false) }
@@ -125,11 +130,11 @@ private fun Accesso(sessione: Sessione, onFatto: () -> Unit) {
     val scope = rememberCoroutineScope()
     val sicuro = server.startsWith("https://") || (BuildConfig.DEBUG && (server.startsWith("http://10.0.2.2") || server.startsWith("http://127.0.0.1")))
     Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium, color = Blu)
+        Text(titolo, style = MaterialTheme.typography.headlineMedium, color = Blu)
         val s = sfida
         if (s == null) {
-            Text(stringResource(R.string.accesso_spiegazione))
-            OutlinedTextField(server, { server = it }, label = { Text(stringResource(R.string.server)) }, singleLine = true,
+            Text(spiegazione)
+            OutlinedTextField(server, { server = it }, label = { Text(etichettaServer) }, singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), modifier = Modifier.fillMaxWidth())
             OutlinedTextField(utente, { utente = it }, label = { Text(stringResource(R.string.utente)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(password, { password = it }, label = { Text(stringResource(R.string.password)) }, singleLine = true,
@@ -146,14 +151,12 @@ private fun Accesso(sessione: Sessione, onFatto: () -> Unit) {
                 attesa = true
                 errore = null
                 scope.launch {
-                    sessione.server = server
-                    val e = io { sessione.api().accedi(utente.trim(), password, Build.MODEL) }
+                    val e = io { accessoA(server).accedi(utente.trim(), password, Build.MODEL) }
                     attesa = false
                     when {
                         e is Esito.Ok && e.valore is Accesso.Token -> {
-                            sessione.token = (e.valore as Accesso.Token).token
                             password = ""
-                            onFatto()
+                            onFatto(server, (e.valore as Accesso.Token).token)
                         }
                         e is Esito.Ok && e.valore is Accesso.Codice -> {
                             password = ""
@@ -179,11 +182,10 @@ private fun Accesso(sessione: Sessione, onFatto: () -> Unit) {
                 attesa = true
                 errore = null
                 scope.launch {
-                    val e = io { sessione.api().accediCodice(s, codice, Build.MODEL) }
+                    val e = io { accessoA(server).accediCodice(s, codice, Build.MODEL) }
                     attesa = false
                     if (e is Esito.Ok) {
-                        sessione.token = e.valore
-                        onFatto()
+                        onFatto(server, e.valore)
                     } else {
                         codice = ""
                         errore = messaggio(e)
@@ -197,13 +199,59 @@ private fun Accesso(sessione: Sessione, onFatto: () -> Unit) {
     }
 }
 
+/** Accesso senza token: nessuna credenziale di un server va all'altro. */
+private fun accessoA(server: String) = EduApi(server.trim().trimEnd('/'), { null }, { null })
+
+/** Server separato per il controllo familiare (ADR-0024): collegarlo, cambiarlo o tornare a uno solo. */
+@Composable
+private fun ServerFamiglia(sessione: Sessione, onCambiato: () -> Unit, onSicurezza: () -> Unit, onIndietro: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var accedi by remember { mutableStateOf(sessione.serverFamiglia == null) }
+    var conferma by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize()) {
+        TextButton(onClick = onIndietro) { Text(stringResource(R.string.indietro)) }
+        if (accedi) {
+            Accesso(
+                sessione.serverFamiglia ?: Sessione.SERVER_FAMIGLIA_PREDEFINITO,
+                stringResource(R.string.server_famiglia),
+                stringResource(R.string.server_famiglia),
+                stringResource(R.string.server_famiglia_spiegazione),
+            ) { server, token ->
+                sessione.collegaFamiglia(server, token)
+                onCambiato()
+            }
+        } else {
+            Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.server_famiglia), style = MaterialTheme.typography.headlineMedium, color = Blu)
+                Text(stringResource(R.string.server_famiglia_collegato, sessione.serverFamiglia.orEmpty()))
+                Button(onClick = onSicurezza) { Text(stringResource(R.string.sicurezza_titolo)) }
+                TextButton(onClick = { accedi = true }) { Text(stringResource(R.string.server_famiglia_accedi_di_nuovo)) }
+                if (conferma) {
+                    Text(stringResource(R.string.server_famiglia_scollega_avviso), color = MaterialTheme.colorScheme.error)
+                    Button(onClick = {
+                        scope.launch {
+                            io { sessione.apiControllo().esci() }
+                            sessione.scollegaFamiglia()
+                            onCambiato()
+                        }
+                    }) { Text(stringResource(R.string.cf_conferma)) }
+                    TextButton(onClick = { conferma = false }) { Text(stringResource(R.string.annulla)) }
+                } else {
+                    TextButton(onClick = { conferma = true }) { Text(stringResource(R.string.server_famiglia_scollega)) }
+                }
+            }
+        }
+    }
+}
+
 private sealed interface Pagina {
     data class Sezione(val id: String) : Pagina
     data class DettaglioFiglio(val id: Int) : Pagina
     data class DettaglioRichiesta(val id: Int, val daFiglio: Int?) : Pagina
     data class DettaglioControllo(val id: Int) : Pagina
     data object VediCome : Pagina
-    data object Sicurezza : Pagina
+    data class Sicurezza(val famiglia: Boolean) : Pagina
+    data object ServerFamiglia : Pagina
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -284,12 +332,19 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
                     DropdownMenu(menuAccount, { menuAccount = false }) {
                         DropdownMenuItem(text = { Text(stringResource(R.string.sicurezza_titolo)) }, onClick = {
                             menuAccount = false
-                            pagina = Pagina.Sicurezza
+                            pagina = Pagina.Sicurezza(famiglia = false)
                         })
+                        if (dati?.vediCome == null) {
+                            DropdownMenuItem(text = { Text(stringResource(R.string.server_famiglia)) }, onClick = {
+                                menuAccount = false
+                                pagina = Pagina.ServerFamiglia
+                            })
+                        }
                         DropdownMenuItem(text = { Text(stringResource(R.string.esci)) }, onClick = {
                             menuAccount = false
                             Sblocco.blocca()
                             scope.launch {
+                                if (sessione.serverFamiglia != null) io { sessione.apiControllo().esci() }
                                 io { sessione.api().esci() }
                                 onEsci()
                             }
@@ -335,7 +390,7 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
                     "figli" -> ElencoFigli(sessione) { pagina = Pagina.DettaglioFiglio(it) }
                     "richieste" -> ElencoRichieste(sessione) { pagina = Pagina.DettaglioRichiesta(it, null) }
                     CONTROLLO -> Protetto {
-                        ElencoControllo(sessione, solaLettura, onSicurezza = { pagina = Pagina.Sicurezza }) {
+                        ElencoControllo(sessione, solaLettura, onSicurezza = { pagina = Pagina.Sicurezza(famiglia = sessione.serverFamiglia != null) }) {
                             pagina = Pagina.DettaglioControllo(it)
                         }
                     }
@@ -366,7 +421,17 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
                         pagina = Pagina.DettaglioFiglio(s.id)
                     }) { pagina = Pagina.Sezione(CONTROLLO) }
                 }
-                Pagina.Sicurezza -> SicurezzaAccount(sessione, dati?.solaLettura == true) { pagina = null; aggiorna++ }
+                is Pagina.Sicurezza -> SicurezzaAccount(
+                    if (p.famiglia) sessione::apiControllo else sessione::api,
+                    !p.famiglia && dati?.solaLettura == true,
+                ) { pagina = null; aggiorna++ }
+                Pagina.ServerFamiglia -> Protetto {
+                    ServerFamiglia(
+                        sessione,
+                        onCambiato = { pagina = null; controllo = null; aggiorna++ },
+                        onSicurezza = { pagina = Pagina.Sicurezza(famiglia = true) },
+                    ) { pagina = null; aggiorna++ }
+                }
                 Pagina.VediCome -> VediCome(sessione) {
                     pagina = null
                     aggiorna++

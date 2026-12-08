@@ -119,6 +119,28 @@ class ControlloApiTest {
     }
 
     @Test
+    fun regoleAppPerDispositivo() {
+        val j = JSONObject(figlio)
+        j.getJSONArray("telefoni").getJSONObject(1)
+            .put("regole_app", JSONObject("""{"app_bloccate":["gioco.exe"],"solo_scelte":false,"app_scelte":[],"approva_nuove":true,"limiti_app":{"chat.exe":20},"sempre_consentite":[]}"""))
+            .put("app_installate", org.json.JSONArray("""[{"pacchetto":"gioco.exe","nome":"Gioco"}]"""))
+            .put("app_da_approvare", org.json.JSONArray("""[{"pacchetto":"chat.exe","nome":"Chat","dispositivo":"b","modello":"PC"}]"""))
+        val f = org.eduwisp.famiglia.api.FiglioControllo.da(j)
+        val pc = f.telefoni[1]
+        assertEquals(listOf("gioco.exe"), pc.regoleApp!!.appBloccate)
+        assertEquals(mapOf("chat.exe" to 20), pc.regoleApp!!.limitiApp)
+        assertEquals(null, pc.regoleApp!!.limiteGiornaliero)
+        assertEquals("Gioco", pc.appInstallate!!.single().nome)
+        assertEquals("b" to "PC", pc.appDaApprovare.single().let { it.dispositivo to it.modello })
+        // Indirizzo calcolato dal server, se c'è.
+        j.getJSONArray("telefoni").getJSONObject(1).getJSONObject("posizione").put("indirizzo", "Via Roma 12, Città di Esempio")
+        assertEquals("Via Roma 12, Città di Esempio", org.eduwisp.famiglia.api.FiglioControllo.da(j).posizione!!.indirizzo)
+        assertEquals("", f.telefoni[0].posizione?.indirizzo.orEmpty())
+        // Server più vecchio: niente regole per dispositivo.
+        assertEquals(null, f.telefoni[0].regoleApp)
+    }
+
+    @Test
     fun tutteBloccateTranneLeScelte() {
         val r = org.eduwisp.famiglia.api.RegoleFiglio(null, null, null, emptyList(), mapOf("com.v" to 30), null, true, listOf("com.libro"))
         assertEquals(listOf(null, 30, 0), listOf("com.libro", "com.v", "com.nuova").map { org.eduwisp.famiglia.ui.sceltaPer(r, it) })
@@ -138,6 +160,20 @@ class ControlloApiTest {
         assertEquals("Scuola", org.eduwisp.famiglia.api.luogoDi(luoghi, qui(40.6695, null))?.nome)
         assertEquals(null, org.eduwisp.famiglia.api.luogoDi(luoghi, qui(40.6680, 10)))
         assertEquals(null, org.eduwisp.famiglia.api.luogoDi(luoghi, qui(40.6660, 2000))) // troppo imprecisa
+    }
+
+    @Test
+    fun rubricaEBloccoDelleChiamate() {
+        val j = org.json.JSONObject(
+            """{"id":1,"nome":"Luca","regole":{"blocca_chiamate":true},"numeri_consentiti":[{"id":7,"nome":"Mamma","numero":"+393330000001"}],
+               "telefoni":[{"id":"a","chiamate":"missing"}]}""",
+        )
+        val f = org.eduwisp.famiglia.api.FiglioControllo.da(j)
+        assertEquals("Mamma", f.numeriConsentiti?.single()?.nome)
+        assertEquals(true, f.regole?.bloccaChiamate)
+        assertEquals("missing", f.telefoni.single().chiamate)
+        j.remove("numeri_consentiti") // server precedente: la scheda non compare
+        assertEquals(null, org.eduwisp.famiglia.api.FiglioControllo.da(j).numeriConsentiti)
     }
 
     @Test

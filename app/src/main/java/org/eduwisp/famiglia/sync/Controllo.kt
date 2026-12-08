@@ -21,22 +21,29 @@ import org.eduwisp.famiglia.MainActivity
 import org.eduwisp.famiglia.R
 import org.eduwisp.famiglia.Sessione
 import org.eduwisp.famiglia.api.Esito
+import org.eduwisp.famiglia.api.FiglioControllo
+import org.eduwisp.famiglia.ui.testoAvviso
 import java.util.concurrent.TimeUnit
 
 /**
- * Controllo periodico delle richieste di app su cui dare un parere (ADR-0022): nessun servizio di notifica
- * proprietario. La notifica non contiene nomi di studenti, perché compare sulla schermata di blocco.
+ * Controllo periodico (ADR-0022): nessun servizio di notifica proprietario, Android lo esegue al più
+ * ogni 15 minuti. Le notifiche della scuola non contengono nomi di studenti; quelle del controllo
+ * familiare dicono che cosa è successo, ma sulla schermata di blocco mostrano solo «una novità».
  */
 class ControlloWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
     override fun doWork(): Result {
         val sessione = Sessione(applicationContext)
         if (!sessione.connesso) return Result.success()
-        // Controllo familiare completo: avvisi (protezione spenta, telefono muto) e richieste del figlio.
+        // Controllo familiare: una notifica per ogni novità, con che cosa è successo.
         val figli = sessione.controllo().figli()
         if (figli is Esito.Ok) {
-            val novita = figli.valore.sumOf { it.avvisiDaLeggere + it.richiesteInAttesa }
-            if (nuoveDaNotificare(novita, sessione.ultimeNovitaControllo)) Controllo.notificaControllo(applicationContext, novita)
-            sessione.ultimeNovitaControllo = novita
+            val novita = figli.valore.filter { it.avvisiDaLeggere + it.richiesteInAttesa > 0 }
+                .mapNotNull { (sessione.controllo().figlio(it.id) as? Esito.Ok)?.valore }
+                .flatMap { Novita.di(applicationContext, it) }
+            val gia = sessione.novitaNotificate
+            novita.filter { it.chiave !in gia }.forEach { Controllo.notificaNovita(applicationContext, it) }
+            // Si ricordano solo quelle ancora aperte: l'elenco non cresce all'infinito.
+            sessione.novitaNotificate = novita.map { it.chiave }.toSet()
         }
         return when (val e = sessione.api().riepilogo()) {
             is Esito.Ok -> {
@@ -46,6 +53,31 @@ class ControlloWorker(context: Context, params: WorkerParameters) : Worker(conte
             }
             is Esito.Errore -> Result.success()
             is Esito.Rete -> Result.retry()
+        }
+    }
+}
+
+/** Una novità del controllo familiare da notificare una volta sola ([chiave] stabile). */
+data class Novita(val chiave: String, val titolo: String, val testo: String) {
+    companion object {
+        fun di(ctx: Context, f: FiglioControllo): List<Novita> {
+            val l = mutableListOf<Novita>()
+            for (r in f.richieste.filter { it.stato == "pending" }) {
+                val per = if (r.app.isNotBlank()) ctx.getString(R.string.notifica_per_app, r.app) else ""
+                val nota = if (r.nota.isNotBlank()) " — «${r.nota}»" else ""
+                l += Novita("r:${r.id}", f.nome, ctx.getString(R.string.notifica_chiede_minuti, r.minuti) + per + nota)
+            }
+            for (a in f.appDaApprovare) {
+                val dove = a.modello.ifBlank { a.dispositivo }
+                l += Novita("n:${a.dispositivo}:${a.pacchetto}", f.nome, ctx.getString(R.string.notifica_nuova_app, a.nome, dove))
+            }
+            for (t in f.telefoniAttivi.filter { it.aggiornamentoDaAutorizzare }) {
+                l += Novita("u:${t.id}:${t.aggiornamentoDisponibile}", f.nome, ctx.getString(R.string.notifica_aggiornamento, t.aggiornamentoDisponibile, t.modello))
+            }
+            for (a in f.avvisi.filter { !it.letto && it.tipo != "new_app" && it.tipo != "extra_time" }) {
+                l += Novita("a:${a.id}", f.nome, testoAvviso(ctx, a.tipo, a.dettaglio, a.dispositivo))
+            }
+            return l
         }
     }
 }
@@ -70,14 +102,14 @@ object Controllo {
         context.resources.getQuantityString(R.plurals.notifica_testo, quante, quante),
     )
 
-    /** Senza nomi: la notifica compare sulla schermata di blocco. */
-    fun notificaControllo(context: Context, quante: Int) = mostra(
-        context, "controllo", R.string.canale_controllo, 2,
-        context.getString(R.string.notifica_controllo_titolo),
-        context.resources.getQuantityString(R.plurals.notifica_controllo_testo, quante, quante),
+    /** Con il nome e il dettaglio; sulla schermata di blocco solo «Controllo familiare: una novità». */
+    fun notificaNovita(context: Context, n: Novita) = mostra(
+        context, "controllo", R.string.canale_controllo, 1000 + (n.chiave.hashCode() and 0xFFFFFF),
+        n.titolo, n.testo,
+        pubblica = context.resources.getQuantityString(R.plurals.notifica_controllo_testo, 1, 1),
     )
 
-    private fun mostra(context: Context, canale: String, nomeCanale: Int, id: Int, titolo: String, testo: String) {
+    private fun mostra(context: Context, canale: String, nomeCanale: Int, id: Int, titolo: String, testo: String, pubblica: String? = null) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
@@ -96,7 +128,19 @@ object Controllo {
             .setContentText(testo)
             .setContentIntent(apri)
             .setAutoCancel(true)
+            .setStyle(android.app.Notification.BigTextStyle().bigText(testo))
             .setVisibility(android.app.Notification.VISIBILITY_PRIVATE)
+            .apply {
+                if (pubblica != null) {
+                    setPublicVersion(
+                        android.app.Notification.Builder(context, canale)
+                            .setSmallIcon(R.drawable.ic_eduwisp)
+                            .setContentTitle(context.getString(R.string.notifica_controllo_titolo))
+                            .setContentText(pubblica)
+                            .build(),
+                    )
+                }
+            }
             .build()
         nm.notify(id, n)
     }
