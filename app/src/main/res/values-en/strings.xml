@@ -336,4 +336,7 @@
     <string name="ruolo_nonno">grandfather</string>
     <string name="ruolo_nonna">grandmother</string>
     <string name="ruolo_tutore">guardian</string>
+    <string name="colori">Colours</string>
+    <string name="colori_blu">Blue (default)</string>
+    <string name="colori_porpora_oro">Purple and gold</string>
 </resources>

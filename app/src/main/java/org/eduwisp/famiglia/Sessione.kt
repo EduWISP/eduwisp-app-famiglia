@@ -18,6 +18,11 @@ import javax.crypto.spec.GCMParameterSpec
 class Sessione(context: Context) {
     private val prefs = context.getSharedPreferences("sessione", Context.MODE_PRIVATE)
 
+    /** Tavolozza di colori scelta su questo telefono. */
+    var colori: String?
+        get() = prefs.getString("colori", null)
+        set(v) = prefs.edit().putString("colori", v).apply()
+
     var server: String
         get() = prefs.getString("server", SERVER_PREDEFINITO)!!
         set(v) = prefs.edit().putString("server", v.trim().trimEnd('/')).apply()

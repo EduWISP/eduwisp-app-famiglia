@@ -336,4 +336,7 @@
     <string name="ruolo_nonno">nonno</string>
     <string name="ruolo_nonna">nonna</string>
     <string name="ruolo_tutore">tutore</string>
+    <string name="colori">Colori</string>
+    <string name="colori_blu">Blu (predefinito)</string>
+    <string name="colori_porpora_oro">Porpora e oro</string>
 </resources>
