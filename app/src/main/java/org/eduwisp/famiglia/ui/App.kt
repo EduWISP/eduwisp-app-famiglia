@@ -3,6 +3,13 @@
 package org.eduwisp.famiglia.ui
 
 import android.os.Build
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.AlertDialog
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -79,7 +86,7 @@ import org.eduwisp.famiglia.api.RichiestaBreve
 import org.eduwisp.famiglia.api.Tablet
 import org.eduwisp.famiglia.api.VoceMenu
 
-private val Blu = Color(0xFF163E73)
+private val Blu: Color @Composable get() = Colori.attuale.titolo
 
 /** Messaggio da mostrare per un esito non riuscito. */
 fun messaggio(e: Esito<*>): String? = when (e) {
@@ -98,7 +105,8 @@ private const val CONTROLLO = "controllo"
 @Composable
 fun AppFamiglia(sessione: Sessione) {
     var connesso by remember { mutableStateOf(sessione.connesso) }
-    MaterialTheme {
+    LaunchedEffect(Unit) { Colori.attuale = Tavolozza.da(sessione.colori) }
+    MaterialTheme(colorScheme = Colori.attuale.schema) {
         Surface(Modifier.fillMaxSize()) {
             if (!connesso) {
                 Accesso(sessione.server, stringResource(R.string.server), stringResource(R.string.app_name), stringResource(R.string.accesso_spiegazione)) { server, token ->
@@ -264,6 +272,34 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
     var aggiorna by remember { mutableIntStateOf(0) }
     var menuRuoli by remember { mutableStateOf(false) }
     var menuAccount by remember { mutableStateOf(false) }
+    var sceltaColori by remember { mutableStateOf(false) }
+    if (sceltaColori) {
+        AlertDialog(
+            onDismissRequest = { sceltaColori = false },
+            title = { Text(stringResource(R.string.colori)) },
+            text = {
+                Column {
+                    Tavolozza.entries.forEach { t ->
+                        Row(
+                            Modifier.fillMaxWidth().clickable {
+                                Colori.attuale = t
+                                sessione.colori = t.chiave
+                                sceltaColori = false
+                            }.padding(vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = Colori.attuale == t, onClick = null)
+                            Spacer(Modifier.width(12.dp))
+                            Box(Modifier.size(20.dp).background(t.titolo, CircleShape))
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(t.nome))
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { sceltaColori = false }) { Text(stringResource(android.R.string.ok)) } },
+        )
+    }
     // null finché non si sa; poi se il server ha il controllo familiare completo.
     var controllo by remember { mutableStateOf<Boolean?>(null) }
     LaunchedEffect(aggiorna) {
@@ -333,6 +369,10 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
                         DropdownMenuItem(text = { Text(stringResource(R.string.sicurezza_titolo)) }, onClick = {
                             menuAccount = false
                             pagina = Pagina.Sicurezza(famiglia = false)
+                        })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.colori)) }, onClick = {
+                            menuAccount = false
+                            sceltaColori = true
                         })
                         if (dati?.vediCome == null) {
                             DropdownMenuItem(text = { Text(stringResource(R.string.server_famiglia)) }, onClick = {
