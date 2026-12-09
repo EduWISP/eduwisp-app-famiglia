@@ -786,6 +786,16 @@ fun SchedaFiglioControllo(
             esegui { sessione.controllo().concediTempo(id, minuti, pacchetto, nome) }
         }
     }
+    // Le azioni che tolgono protezione chiedono impronta o PIN del genitore (ADR-0035, punto 6).
+    val attivita = LocalActivity.current as? FragmentActivity
+    val conIdentita: ((String, String, () -> Unit) -> Unit)? = attivita?.let { a -> { t, st, ok -> confermaIdentita(a, t, st, ok) } }
+    val sottoIdentita = stringResource(R.string.conferma_identita)
+    val titoloSmetti = stringResource(R.string.cf_smetti, f?.nome.orEmpty())
+    val sottoSmetti = sottoIdentita
+    val titoloTogli = stringResource(R.string.cf_togli_telefono)
+    val sottoTogli = sottoIdentita
+    val titoloRimozione = stringResource(R.string.cf_consenti_rimozione)
+    val sottoRimozione = sottoIdentita
     if (invita && f != null) Invita(sessione, f) { invita = false }
     if (esci && f != null) {
         val ultimo = f.familiari.size <= 1
@@ -803,12 +813,15 @@ fun SchedaFiglioControllo(
             confirmButton = {
                 Button(onClick = {
                     esci = false
-                    scope.launch {
-                        val e = suspendIo { sessione.controllo().esci(f.id) }
-                        if (e is Esito.Ok) {
-                            sessione.abbinamenti = sessione.abbinamenti.togli(f.id)
-                            onIndietro()
-                        } else avviso = messaggio(e)
+                    // Smettere di seguire un figlio toglie protezione: impronta o PIN ogni volta (ADR-0035).
+                    conIdentita?.invoke(titoloSmetti, sottoSmetti) {
+                        scope.launch {
+                            val e = suspendIo { sessione.controllo().esci(f.id) }
+                            if (e is Esito.Ok) {
+                                sessione.abbinamenti = sessione.abbinamenti.togli(f.id)
+                                onIndietro()
+                            } else avviso = messaggio(e)
+                        }
                     }
                 }, colors = if (ultimo) ButtonDefaults.buttonColors(containerColor = Rosso) else ButtonDefaults.buttonColors()) {
                     Text(stringResource(R.string.cf_smetti_conferma))
@@ -825,7 +838,7 @@ fun SchedaFiglioControllo(
             confirmButton = {
                 Button(onClick = {
                     togli = null
-                    esegui { sessione.controllo().togliTelefono(tel) }
+                    conIdentita?.invoke(titoloTogli, sottoTogli) { esegui { sessione.controllo().togliTelefono(tel) } }
                 }) { Text(stringResource(R.string.cf_togli)) }
             },
             dismissButton = { TextButton(onClick = { togli = null }) { Text(stringResource(R.string.cf_annulla)) } },
@@ -839,7 +852,7 @@ fun SchedaFiglioControllo(
             confirmButton = {
                 Button(onClick = {
                     confermaRimozione = null
-                    esegui { sessione.controllo().consentiRimozione(tel) }
+                    conIdentita?.invoke(titoloRimozione, sottoRimozione) { esegui { sessione.controllo().consentiRimozione(tel) } }
                 }) { Text(stringResource(R.string.cf_consenti)) }
             },
             dismissButton = { TextButton(onClick = { confermaRimozione = null }) { Text(stringResource(R.string.cf_annulla)) } },
@@ -935,6 +948,13 @@ private fun CodiceCollegamento(sessione: Sessione, f: FiglioControllo, chiudi: (
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth(),
+                        )
+                        // Il codice scritto a mano non porta il server: lo mostriamo, per «Opzioni avanzate» sul dispositivo.
+                        Text(
+                            stringResource(R.string.cf_codice_server, sessione.serverControllo.removePrefix("https://")),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            textAlign = TextAlign.Center,
                         )
                         Text(stringResource(R.string.cf_codice_valido, c.valore.second), style = MaterialTheme.typography.bodySmall)
                         Text(stringResource(R.string.cf_codice_windows, sessione.serverControllo), style = MaterialTheme.typography.bodySmall)
