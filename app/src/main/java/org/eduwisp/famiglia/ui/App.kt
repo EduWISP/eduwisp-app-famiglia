@@ -3,6 +3,9 @@
 package org.eduwisp.famiglia.ui
 
 import android.os.Build
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationBarDefaults
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.size
@@ -340,7 +343,14 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
     }
     Scaffold(
         topBar = {
+            val barra = Colori.attuale.barra
             TopAppBar(
+                colors = if (barra == null) TopAppBarDefaults.topAppBarColors() else TopAppBarDefaults.topAppBarColors(
+                    containerColor = barra.first,
+                    titleContentColor = barra.second,
+                    actionIconContentColor = barra.second,
+                    navigationIconContentColor = barra.second,
+                ),
                 title = { Text(stringResource(R.string.app_name)) },
                 actions = {
                     val famiglia = dati?.ruoliFamiglia.orEmpty()
@@ -396,13 +406,24 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
         bottomBar = {
             // Con una sola voce la barra serve solo per tornarci da «Vedi come» o da un dettaglio.
             if (voci.size > 1 || (voci.isNotEmpty() && pagina !is Pagina.Sezione)) {
-                NavigationBar {
+                val sotto = Colori.attuale.barraSotto
+                NavigationBar(
+                    containerColor = sotto?.first ?: NavigationBarDefaults.containerColor,
+                    contentColor = sotto?.second ?: MaterialTheme.colorScheme.onSurface,
+                ) {
                     voci.forEach { v ->
                         NavigationBarItem(
                             selected = (pagina as? Pagina.Sezione)?.id == v.id,
                             onClick = { pagina = Pagina.Sezione(v.id) },
                             icon = { voceIcona(v.id)?.let { Icon(painterResource(it), contentDescription = null) } ?: Text(v.titolo.take(1)) },
                             label = { Text(voceTitolo(v)) },
+                            colors = if (sotto == null) NavigationBarItemDefaults.colors() else NavigationBarItemDefaults.colors(
+                                selectedIconColor = sotto.first,
+                                selectedTextColor = sotto.second,
+                                indicatorColor = Colori.attuale.barra?.second ?: MaterialTheme.colorScheme.secondaryContainer,
+                                unselectedIconColor = sotto.second,
+                                unselectedTextColor = sotto.second,
+                            ),
                         )
                     }
                 }

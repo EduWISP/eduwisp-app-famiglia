@@ -80,8 +80,8 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 
-internal val Verde = Color(0xFF0F766E)
-internal val Rosso = Color(0xFFB91C1C)
+internal val Verde: Color @androidx.compose.runtime.Composable get() = if (Colori.attuale == Tavolozza.SCURO) Color(0xFF5EEAD4) else Color(0xFF0F766E)
+internal val Rosso: Color @androidx.compose.runtime.Composable get() = if (Colori.attuale == Tavolozza.SCURO) Color(0xFFFCA5A5) else Color(0xFFB91C1C)
 
 /** «2026-11-30T09:00:00+00:00» → millisecondi; null se non leggibile. */
 private fun ms(iso: String?): Long? = try {

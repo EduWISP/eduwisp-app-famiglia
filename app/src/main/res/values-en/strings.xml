@@ -339,4 +339,5 @@
     <string name="colori">Colours</string>
     <string name="colori_blu">Blue (default)</string>
     <string name="colori_porpora_oro">Purple and gold</string>
+    <string name="colori_scuro">Dark</string>
 </resources>
