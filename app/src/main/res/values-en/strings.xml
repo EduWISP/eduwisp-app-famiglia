@@ -62,7 +62,7 @@
     </plurals>
     <!-- Full family control (ADR-0024) -->
     <string name="menu_controllo">Family control</string>
-    <string name="cf_spiegazione">Your children\'s personal phone: where it is now, how much they use it and the rules. Your child always sees what you see.</string>
+    <string name="cf_spiegazione">Your children\'s personal devices (phone, tablet, computer): where they are now, how much they use them and the rules. Your child always sees what you see.</string>
     <string name="cf_caricamento">Loading…</string>
     <string name="cf_non_attivo">Family control is not active on this server.</string>
     <string name="cf_nessun_figlio">You have not added any children yet.</string>
@@ -71,7 +71,7 @@
     <string name="cf_nome">Name</string>
     <string name="cf_nascita">Date of birth (optional)</string>
     <string name="cf_nascita_perche">From 18 the young person decides about location.</string>
-    <string name="cf_nessun_telefono">No phone paired</string>
+    <string name="cf_nessun_telefono">No device paired</string>
     <string name="cf_tutto_a_posto">All good</string>
     <string name="cf_non_risponde">Off or unreachable: protections show again when it is back online</string>
     <string name="cf_non_risponde_di">%1$s is off or not responding</string>
@@ -85,7 +85,7 @@
     <string name="cf_no">No</string>
     <string name="cf_chiede_rimozione">%1$s asks to remove the app from %2$s</string>
     <string name="cf_consenti_rimozione">Allow removing the app</string>
-    <string name="cf_consenti_rimozione_spiegazione">%1$s will be able to uninstall family control from that phone. You will no longer see location and usage.</string>
+    <string name="cf_consenti_rimozione_spiegazione">%1$s will be able to uninstall family control from that device. You will no longer see location and usage.</string>
     <string name="cf_consenti">Allow</string>
     <string name="cf_avvisi">Alerts</string>
     <string name="cf_ho_visto">Seen</string>
@@ -94,11 +94,11 @@
     <string name="cf_avviso_silenzio_di">%1$s has not been in touch for over 30 minutes</string>
     <string name="cf_avviso_rimozione">Asks to remove the app</string>
     <string name="cf_avviso_tempo">Asks for more time</string>
-    <string name="cf_collega_titolo">Pair %1$s\'s phone</string>
-    <string name="cf_collega_passi">1. Install «EduWISP Family Control» on your child\'s phone.\n2. Tap below: a code appears.\n3. Type the code in the child\'s app and follow the steps.</string>
-    <string name="cf_collega_telefono">Pair a phone</string>
-    <string name="cf_collega_altro">Pair another phone</string>
-    <string name="cf_codice_passi">Type this code in the «EduWISP Family Control» app on %1$s\'s phone:</string>
+    <string name="cf_collega_titolo">Pair a device of %1$s</string>
+    <string name="cf_collega_passi">1. Install «EduWISP Family Control» on your child\'s device.\n2. Tap below: a code appears.\n3. Type the code in the child\'s app and follow the steps.</string>
+    <string name="cf_collega_telefono">Pair a device</string>
+    <string name="cf_collega_altro">Pair another device</string>
+    <string name="cf_codice_passi">Type this code in the «EduWISP Family Control» app on %1$s\'s device:</string>
     <string name="cf_codice_valido">Valid for %1$d minutes and only once.</string>
     <string name="cf_fatto">Done</string>
     <string name="cf_dove">Where it is now</string>
@@ -132,8 +132,8 @@
     <string name="cf_app_bloccate_vuoto">Apps appear here after your child has used them.</string>
     <string name="cf_salva">Save</string>
     <string name="cf_annulla">Cancel</string>
-    <string name="cf_telefoni">Phones</string>
-    <string name="cf_telefono">Phone</string>
+    <string name="cf_telefoni">Devices</string>
+    <string name="cf_telefono">Device</string>
     <string name="cf_ultimo_contatto">Last contact %1$s</string>
     <string name="cf_protezioni_ok">Protections on</string>
     <string name="cf_protezioni_spente">Off: %1$s</string>
@@ -146,7 +146,7 @@
     <string name="cf_familiari">Managed by: %1$s</string>
     <string name="cf_togli_telefono">Remove from the list</string>
     <string name="cf_togli">Remove</string>
-    <string name="cf_togli_spiegazione">The phone stops sending location and usage, and its data are deleted. Pairing it again needs a new code.</string>
+    <string name="cf_togli_spiegazione">The device stops sending location and usage, and its data are deleted. Pairing it again needs a new code.</string>
     <string name="cf_famiglia">Family</string>
     <string name="cf_invita">Invite the other parent</string>
     <string name="cf_invita_perche">So you can follow and decide together.</string>
@@ -159,8 +159,8 @@
     <string name="cf_codice_invito">Invite code</string>
     <string name="cf_continua">Continue</string>
     <string name="cf_smetti">Stop following %1$s</string>
-    <string name="cf_smetti_spiegazione">You will no longer see %1$s\'s phone location and usage. The other family members keep following %1$s.</string>
-    <string name="cf_smetti_ultimo">You are the only family member: %1$s\'s data are deleted and the phone stops sending its location. The app on the phone is removed from the «Parent area», with the PIN.</string>
+    <string name="cf_smetti_spiegazione">You will no longer see the location and usage of %1$s\'s devices. The other family members keep following %1$s.</string>
+    <string name="cf_smetti_ultimo">You are the only family member: %1$s\'s data are deleted and the devices stop sending their location. The app on the devices is removed from the «Parent area», with the PIN.</string>
     <string name="cf_smetti_conferma">Stop following</string>
     <string name="cf_avviso_familiare">New family member: %1$s</string>
     <string name="notifica_chiede_minuti">asks for %1$d more minutes</string>
@@ -339,4 +339,7 @@
     <string name="colori">Colours</string>
     <string name="colori_blu">Blue (default)</string>
     <string name="colori_porpora_oro">Purple and gold</string>
+    <string name="colori_scuro">Dark</string>
+    <string name="conferma_identita">Confirm it is you, with fingerprint or PIN.</string>
+    <string name="cf_codice_server">Server: %1$s (with the code, type it in «Advanced options» on the device)</string>
 </resources>
