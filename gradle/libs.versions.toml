@@ -2,7 +2,7 @@
 [versions]
 agp = "8.13.2"
 kotlin = "2.2.21"
-work = "2.11.2"
+work = "2.12.0"
 junit = "4.13.2"
 json = "20260814"
 composeBom = "2025.10.01"
