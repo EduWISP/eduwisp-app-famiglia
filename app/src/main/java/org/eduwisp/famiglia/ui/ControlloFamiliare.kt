@@ -31,6 +31,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.ScrollableTabRow
+import androidx.compose.material3.Tab
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -363,6 +365,8 @@ fun SchedaFiglioControllo(
     var modificaRegole by remember { mutableStateOf(false) }
     // Regole di un solo dispositivo (id), o null per «Tutti».
     var regoleDi by remember { mutableStateOf<String?>(null) }
+    // Scheda del dispositivo mostrata quando ce n'è più d'uno (sezione Telefoni).
+    var schedaDispositivo by remember { mutableStateOf(0) }
     var spegniPc by remember { mutableStateOf<TelefonoFiglio?>(null) }
     var confermaRimozione by remember { mutableStateOf<String?>(null) }
     var togli by remember { mutableStateOf<String?>(null) }
@@ -666,7 +670,7 @@ fun SchedaFiglioControllo(
         if (f.telefoni.isNotEmpty()) {
             item {
                 Scheda(stringResource(R.string.cf_telefoni)) {
-                    for (t in f.telefoni) {
+                    val dispositivoRiga: @Composable (TelefonoFiglio) -> Unit = { t ->
                         Text(t.modello.ifBlank { stringResource(if (t.computer) R.string.cf_computer else if (t.tablet) R.string.cf_tablet else R.string.cf_telefono) }, fontWeight = FontWeight.SemiBold)
                         Text(stringResource(R.string.cf_ultimo_contatto, fa(t.ultimoContatto)), style = MaterialTheme.typography.bodySmall)
                         val spente = t.protezioni.filterValues { !it }.keys
@@ -714,6 +718,19 @@ fun SchedaFiglioControllo(
                         if (!solaLettura) {
                             TextButton(onClick = { togli = t.id }) { Text(stringResource(R.string.cf_togli_telefono)) }
                         }
+                    }
+                    val telefoni = f.telefoni
+                    // Con più dispositivi: una scheda per ciascuno, invece di una pagina che scorre.
+                    if (telefoni.size > 1) {
+                        val sel = schedaDispositivo.coerceIn(0, telefoni.lastIndex)
+                        ScrollableTabRow(selectedTabIndex = sel, edgePadding = 0.dp) {
+                            telefoni.forEachIndexed { i, t ->
+                                Tab(selected = i == sel, onClick = { schedaDispositivo = i }, text = { Text(nomeDispositivo(t)) })
+                            }
+                        }
+                        dispositivoRiga(telefoni[sel])
+                    } else {
+                        telefoni.forEach { dispositivoRiga(it) }
                     }
                     if (!solaLettura) TextButton(onClick = { codice = true }) { Text(stringResource(R.string.cf_collega_altro)) }
                     if (!solaLettura && f.pinImpostato != null) {
