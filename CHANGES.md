@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+- 1.0.0-beta.1 — Prima beta della piattaforma EduWISP. / *1.0.0-beta.1 — First platform beta.*
+
 - «Rubrica di famiglia» nella pagina con tutti i figli: ogni numero si scrive una volta e vale per tutti i figli; nella scheda del figlio resta il blocco delle chiamate. / *Family phone book on the children page, shared by all children.*
 - «Autorizza» un aggiornamento chiede ogni volta impronta o PIN del telefono. / *Authorizing an update always asks for fingerprint or PIN.*
 - «Dove si trova adesso» con l'indirizzo (via, numero civico, comune) calcolato sul server, senza mandare la posizione ad altri. / *Street address in "Where is now", worked out on the server.*
