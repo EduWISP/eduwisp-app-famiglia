@@ -302,6 +302,7 @@ private fun AccettaInvito(sessione: Sessione, chiudi: () -> Unit, fatto: (Int) -
 @Composable
 private fun AggiungiFiglio(sessione: Sessione, chiudi: () -> Unit, fatto: (Int) -> Unit) {
     val scope = rememberCoroutineScope()
+    val ctx = LocalContext.current
     var nome by remember { mutableStateOf("") }
     var anno by remember { mutableStateOf("") }
     var errore by remember { mutableStateOf<String?>(null) }
@@ -313,7 +314,17 @@ private fun AggiungiFiglio(sessione: Sessione, chiudi: () -> Unit, fatto: (Int) 
                 OutlinedTextField(nome, { nome = it.take(60) }, label = { Text(stringResource(R.string.cf_nome)) }, singleLine = true)
                 OutlinedTextField(
                     anno,
-                    { v -> anno = v.filter { it.isDigit() || it == '/' }.take(10) },
+                    // La tastiera numerica non ha il tasto «/»: il genitore scrive solo le
+                    // cifre (gg mm aaaa) e le barre le mettiamo noi. 15052013 -> 15/05/2013.
+                    { v ->
+                        val cifre = v.filter { it.isDigit() }.take(8)
+                        anno = buildString {
+                            cifre.forEachIndexed { i, c ->
+                                if (i == 2 || i == 4) append('/')
+                                append(c)
+                            }
+                        }
+                    },
                     label = { Text(stringResource(R.string.cf_nascita)) },
                     placeholder = { Text("15/05/2013") },
                     supportingText = { Text(stringResource(R.string.cf_nascita_perche)) },
@@ -329,7 +340,7 @@ private fun AggiungiFiglio(sessione: Sessione, chiudi: () -> Unit, fatto: (Int) 
                     try {
                         LocalDate.parse(it, DateTimeFormatter.ofPattern("d/M/yyyy")).toString()
                     } catch (e: DateTimeParseException) {
-                        errore = "?"
+                        errore = ctx.getString(R.string.cf_nascita_errore)
                         return@Button
                     }
                 }
