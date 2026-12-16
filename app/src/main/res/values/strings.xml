@@ -71,6 +71,7 @@
     <string name="cf_nome">Nome</string>
     <string name="cf_nascita">Data di nascita (facoltativa)</string>
     <string name="cf_nascita_perche">Dai 18 anni il figlio decide da solo sulla posizione.</string>
+    <string name="cf_nascita_errore">Data non valida. Scrivi giorno, mese e anno, per esempio 15/05/2013.</string>
     <string name="cf_nessun_telefono">Nessun dispositivo collegato</string>
     <string name="cf_tutto_a_posto">Tutto a posto</string>
     <string name="cf_non_risponde">Spento o non raggiungibile: le protezioni si vedono quando torna in rete</string>
