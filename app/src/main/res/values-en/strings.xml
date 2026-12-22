@@ -374,4 +374,10 @@
     <string name="fw_avviso_fascia">Website filter: new age band (%1$s)</string>
     <string name="fw_avviso_riepilogo">Blocked websites %1$s</string>
     <string name="cf_prot_filtro_web">website filter</string>
+    <!-- First-boot QR (ADR-0039) -->
+    <string name="qr_prima_bottone">New or just reset phone? Use the first-boot QR</string>
+    <string name="qr_prima_passi">Turn on %1$s\'s just-reset phone. On the welcome screen tap 6 times in the same spot, connect it to Wi-Fi and scan this QR: EduWISP installs as the phone\'s manager and pairs by itself.</string>
+    <string name="qr_prima_nota">This keeps VPN and private DNS locked and the app cannot be removed without you. It only works on a just-reset phone, before adding accounts: the reset erases everything, do it with the phone in hand.</string>
+    <string name="qr_prima_non_disponibile">This server does not publish the child app: use the usual QR.</string>
+    <string name="qr_prima_torna">Back to the usual QR</string>
 </resources>

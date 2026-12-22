@@ -130,6 +130,13 @@ class ControlloApi(
 
     fun consentiRimozione(telefono: String): Esito<Unit> = chiama("POST", "telefoni/$telefono/rimozione", JSONObject()) { }
 
+    /** Dati per il QR della prima accensione (ADR-0039); null se il server non pubblica l'app del figlio. */
+    fun appFiglio(): Esito<AppFiglio?> = chiama("GET", "app-figlio", null) { t ->
+        JSONObject(t).takeIf { it.optBoolean("disponibile") }?.let {
+            AppFiglio(it.getString("componente"), it.getString("download_url"), it.getString("signature_checksum"))
+        }
+    }
+
     /** Filtro web (ADR-0042): `categorie` ({categoria: bloccata}, solo le differenze dalla base), `consentiti`, `bloccati`. */
     fun filtroWeb(id: Int, campi: JSONObject): Esito<Unit> = chiama("PUT", "figli/$id/filtro-web", campi) { }
 
@@ -161,6 +168,25 @@ fun luogoDi(luoghi: List<Luogo>, p: Posizione): Luogo? =
     if ((p.precisioneM ?: 0) > 500) null else luoghi.filter { it.distanza(p) <= it.raggio }.minByOrNull { it.distanza(p) }
 
 data class NumeroConsentito(val id: Int, val nome: String, val numero: String)
+
+/** App del figlio pubblicata dal server: componente amministratore, APK e impronta del certificato. */
+data class AppFiglio(val componente: String, val downloadUrl: String, val impronta: String) {
+    /**
+     * Testo del QR della prima accensione (provisioning di Android, ADR-0039): il telefono appena
+     * ripristinato scarica l'app, controlla la firma e la rende device owner; [collega] è il testo
+     * del QR di sempre, che l'app usa alla prima apertura per collegarsi da sola.
+     */
+    fun qrPrimaAccensione(collega: String): String {
+        val p = "android.app.extra."
+        return JSONObject()
+            .put(p + "PROVISIONING_DEVICE_ADMIN_COMPONENT_NAME", componente)
+            .put(p + "PROVISIONING_DEVICE_ADMIN_PACKAGE_DOWNLOAD_LOCATION", downloadUrl)
+            .put(p + "PROVISIONING_DEVICE_ADMIN_SIGNATURE_CHECKSUM", impronta)
+            .put(p + "PROVISIONING_LEAVE_ALL_SYSTEM_APPS_ENABLED", true)
+            .put(p + "PROVISIONING_ADMIN_EXTRAS_BUNDLE", JSONObject().put("eduwisp_collega", collega))
+            .toString()
+    }
+}
 
 data class CategoriaWeb(val chiave: String, val nome: String, val bloccata: Boolean, val diBase: Boolean)
 

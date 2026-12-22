@@ -66,6 +66,7 @@ import org.eduwisp.famiglia.Sessione
 import org.eduwisp.famiglia.StudenteScuola
 import org.eduwisp.famiglia.testoQr
 import org.eduwisp.famiglia.api.Esito
+import org.eduwisp.famiglia.api.AppFiglio
 import org.eduwisp.famiglia.api.FiglioControllo
 import org.eduwisp.famiglia.api.NumeroConsentito
 import org.eduwisp.famiglia.api.Posizione
@@ -974,7 +975,11 @@ private fun nomeProtezione(ctx: Context, chiave: String): String = when (chiave)
 @Composable
 private fun CodiceCollegamento(sessione: Sessione, f: FiglioControllo, chiudi: () -> Unit) {
     var codice by remember { mutableStateOf<Esito<Pair<String, Int>>?>(null) }
+    // QR della prima accensione (ADR-0039): null = QR di sempre.
+    var primaAccensione by remember { mutableStateOf<Esito<AppFiglio?>?>(null) }
+    var mostraPrima by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { codice = suspendIo { sessione.controllo().codice(f.id) } }
+    LaunchedEffect(mostraPrima) { if (mostraPrima && primaAccensione == null) primaAccensione = suspendIo { sessione.controllo().appFiglio() } }
     AlertDialog(
         onDismissRequest = chiudi,
         title = { Text(stringResource(R.string.cf_collega_telefono)) },
@@ -982,7 +987,22 @@ private fun CodiceCollegamento(sessione: Sessione, f: FiglioControllo, chiudi: (
             Column(verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 when (val c = codice) {
                     null -> Text(stringResource(R.string.cf_caricamento))
-                    is Esito.Ok -> {
+                    is Esito.Ok -> if (mostraPrima) {
+                        val collega = testoQr(sessione.serverControllo, c.valore.first)
+                        when (val a = primaAccensione) {
+                            null -> Text(stringResource(R.string.cf_caricamento))
+                            is Esito.Ok -> if (a.valore != null) {
+                                Text(stringResource(R.string.qr_prima_passi, f.nome))
+                                Qr(a.valore.qrPrimaAccensione(collega))
+                                Text(stringResource(R.string.qr_prima_nota), style = MaterialTheme.typography.bodySmall)
+                                Text(stringResource(R.string.cf_codice_valido, c.valore.second), style = MaterialTheme.typography.bodySmall)
+                            } else {
+                                Text(stringResource(R.string.qr_prima_non_disponibile))
+                            }
+                            else -> Text(messaggio(a).orEmpty(), color = MaterialTheme.colorScheme.error)
+                        }
+                        TextButton(onClick = { mostraPrima = false }) { Text(stringResource(R.string.qr_prima_torna)) }
+                    } else {
                         Text(stringResource(R.string.qr_passi, f.nome))
                         Qr(testoQr(sessione.serverControllo, c.valore.first))
                         Text(stringResource(R.string.cf_codice_passi, f.nome), style = MaterialTheme.typography.bodySmall)
@@ -1003,6 +1023,7 @@ private fun CodiceCollegamento(sessione: Sessione, f: FiglioControllo, chiudi: (
                         )
                         Text(stringResource(R.string.cf_codice_valido, c.valore.second), style = MaterialTheme.typography.bodySmall)
                         Text(stringResource(R.string.cf_codice_windows, sessione.serverControllo), style = MaterialTheme.typography.bodySmall)
+                        TextButton(onClick = { mostraPrima = true }) { Text(stringResource(R.string.qr_prima_bottone)) }
                     }
                     else -> Text(messaggio(c).orEmpty(), color = MaterialTheme.colorScheme.error)
                 }
