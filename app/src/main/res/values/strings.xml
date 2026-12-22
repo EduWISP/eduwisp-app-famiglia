@@ -374,4 +374,10 @@
     <string name="fw_avviso_fascia">Filtro dei siti: nuova fascia d\'età (%1$s)</string>
     <string name="fw_avviso_riepilogo">Siti bloccati %1$s</string>
     <string name="cf_prot_filtro_web">filtro dei siti</string>
+    <!-- QR della prima accensione (ADR-0039) -->
+    <string name="qr_prima_bottone">Telefono nuovo o appena ripristinato? Usa il QR della prima accensione</string>
+    <string name="qr_prima_passi">Accendi il telefono di %1$s appena ripristinato. Sulla schermata di benvenuto tocca 6 volte nello stesso punto, collegalo al Wi-Fi e inquadra questo QR: EduWISP si installa come gestore del telefono e si collega da solo.</string>
+    <string name="qr_prima_nota">Così VPN e DNS privato restano bloccati e l\'app non si toglie senza di te. Funziona solo su un telefono appena ripristinato, prima di aggiungere account: il ripristino cancella tutto, va fatto con il telefono in mano.</string>
+    <string name="qr_prima_non_disponibile">Questo server non pubblica l\'app del figlio: usa il QR di sempre.</string>
+    <string name="qr_prima_torna">Torna al QR di sempre</string>
 </resources>

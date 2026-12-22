@@ -235,4 +235,24 @@ class ControlloApiTest {
         val vecchio = ControlloApi("https://demo.example", { "tok" }) { _, _, _, _ -> 200 to figlio }
         assertEquals(null, (vecchio.figlio(1) as Esito.Ok).valore.filtroWeb)
     }
+
+    @Test
+    fun qrPrimaAccensione() {
+        val api = ControlloApi("https://demo.example", { "tok" }) { _, _, _, _ ->
+            200 to """{"disponibile":true,"componente":"org.eduwisp.family/.servizio.Amministratore",
+                "download_url":"https://demo.example/app/eduwisp-controllo-familiare.apk","signature_checksum":"WGMOwRe_yGOg"}"""
+        }
+        val app = (api.appFiglio() as Esito.Ok).valore!!
+        val j = JSONObject(app.qrPrimaAccensione("eduwisp:collega?server=https%3A%2F%2Fdemo.example&codice=ABCDE"))
+        val p = "android.app.extra."
+        assertEquals("org.eduwisp.family/.servizio.Amministratore", j.getString(p + "PROVISIONING_DEVICE_ADMIN_COMPONENT_NAME"))
+        assertEquals("WGMOwRe_yGOg", j.getString(p + "PROVISIONING_DEVICE_ADMIN_SIGNATURE_CHECKSUM"))
+        assertTrue(j.getBoolean(p + "PROVISIONING_LEAVE_ALL_SYSTEM_APPS_ENABLED"))
+        assertEquals(
+            "eduwisp:collega?server=https%3A%2F%2Fdemo.example&codice=ABCDE",
+            j.getJSONObject(p + "PROVISIONING_ADMIN_EXTRAS_BUNDLE").getString("eduwisp_collega"),
+        )
+        val senza = ControlloApi("https://demo.example", { "tok" }) { _, _, _, _ -> 200 to """{"disponibile":false}""" }
+        assertEquals(null, (senza.appFiglio() as Esito.Ok).valore)
+    }
 }
