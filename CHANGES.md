@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+- **Filtro dei siti per età** (ADR-0042) nella scheda del figlio: fascia d'età, tipi di siti bloccati (interruttori; si inviano solo le differenze dalla base dell'età), siti sempre consentiti o bloccati, richieste del figlio di aprire un sito con «Consenti» e «Rifiuta», ultimi siti bloccati con «Consenti» al volo. Da maggiorenne solo la scelta del ragazzo. Nuovi avvisi: sito bloccato, richiesta di un sito, nuova fascia d'età, riepilogo giornaliero; protezione «filtro dei siti». / *Age-based website filter in the child page: categories, allowed and blocked sites, unblock requests, alerts.*
+
 - Schermata di accesso: la frase vale anche per chi si è registrato da solo (ADR-0038), non solo per chi ha avuto utente e password dalla scuola. Il campo «Server della scuola» diventa «Indirizzo del server», perché può essere anche il server della famiglia. / *Sign-in text now also covers parents who signed up themselves; the server field is no longer labelled as the school's.*
 
 - 1.0.0-beta.1 — Prima beta della piattaforma EduWISP. / *1.0.0-beta.1 — First platform beta.*

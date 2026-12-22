@@ -343,4 +343,35 @@
     <string name="colori_scuro">Scuro</string>
     <string name="conferma_identita">Conferma che sei tu, con impronta o PIN.</string>
     <string name="cf_codice_server">Server: %1$s (con il codice, scrivilo in «Opzioni avanzate» sul dispositivo)</string>
+    <!-- Filtro dei siti per età (ADR-0042) -->
+    <string name="fw_titolo">Filtro dei siti</string>
+    <string name="fw_fascia">Regole per l\'età: %1$s</string>
+    <string name="fw_senza_data">Manca la data di nascita: valgono le regole più protettive. Aggiungila per regole adatte all\'età.</string>
+    <string name="fw_liste_in_arrivo">Le liste dei siti non sono ancora pronte sul server: per ora valgono solo i siti scelti da te.</string>
+    <string name="fw_adulto_acceso">È maggiorenne: ha scelto di tenere il filtro per i siti per adulti e d\'azzardo. La scelta è sua.</string>
+    <string name="fw_adulto_spento">È maggiorenne: il filtro dei siti è spento. Se vuole, può riaccenderlo dal suo telefono.</string>
+    <string name="fw_chiede">Chiede di aprire %1$s</string>
+    <string name="fw_consenti">Consenti</string>
+    <string name="fw_rifiuta">Rifiuta</string>
+    <string name="fw_categorie">Tipi di siti bloccati</string>
+    <string name="fw_di_base_bloccata">Per la sua età sarebbe bloccata: l\'hai aperta tu</string>
+    <string name="fw_di_base_aperta">Per la sua età sarebbe aperta: l\'hai bloccata tu</string>
+    <string name="fw_ricerca_sicura">Ricerca sicura sempre attiva su Google, YouTube, Bing e DuckDuckGo.</string>
+    <string name="fw_consentiti">Siti sempre consentiti</string>
+    <string name="fw_bloccati">Siti sempre bloccati</string>
+    <string name="fw_nessuno">Nessuno</string>
+    <string name="fw_togli">Togli</string>
+    <string name="fw_sito">Sito, per esempio esempio.it</string>
+    <string name="fw_aggiungi">Aggiungi</string>
+    <string name="fw_tentativi">Siti bloccati (oggi %1$d)</string>
+    <string name="fw_nessun_tentativo">Nessun sito bloccato negli ultimi 30 giorni.</string>
+    <string name="fw_tutti_tentativi">Vedi tutti</string>
+    <string name="fw_da_te">bloccato da te</string>
+    <string name="fw_doh">DNS cifrato</string>
+    <string name="fw_limiti">Il filtro guarda solo i nomi dei siti, non le pagine: non è perfetto (siti nuovi, contenuti dentro siti generalisti). Non vedi la navigazione, solo i siti bloccati. Le chiamate non sono toccate.</string>
+    <string name="fw_avviso_bloccato">Sito bloccato: %1$s</string>
+    <string name="fw_avviso_richiesta">Chiede di aprire un sito</string>
+    <string name="fw_avviso_fascia">Filtro dei siti: nuova fascia d\'età (%1$s)</string>
+    <string name="fw_avviso_riepilogo">Siti bloccati %1$s</string>
+    <string name="cf_prot_filtro_web">filtro dei siti</string>
 </resources>
