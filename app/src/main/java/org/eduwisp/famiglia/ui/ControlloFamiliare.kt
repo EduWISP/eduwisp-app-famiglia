@@ -649,6 +649,18 @@ fun SchedaFiglioControllo(
                 )
             }
         }
+        // Filtro dei siti per età (ADR-0042).
+        f.filtroWeb?.let { w ->
+            item(key = "filtro_web") {
+                FiltroWebScheda(
+                    w,
+                    solaLettura,
+                    quando = { fa(it) },
+                    onSalva = { campi -> esegui { sessione.controllo().filtroWeb(f.id, campi) } },
+                    onDecidi = { id, si -> esegui { sessione.controllo().decidiSito(id, si) } },
+                )
+            }
+        }
         // 6. Regole: per «Tutti» o per un solo dispositivo.
         f.regole?.let { rFiglio ->
             item {
@@ -938,6 +950,10 @@ fun testoAvviso(ctx: Context, tipo: String, dettaglio: String, dispositivo: Stri
     "extra_time" -> ctx.getString(R.string.cf_avviso_tempo)
     "new_app" -> ctx.getString(R.string.app_da_approvare) + ": " + dettaglio
     "guardian" -> ctx.getString(R.string.cf_avviso_familiare, dettaglio)
+    "web_blocked" -> ctx.getString(R.string.fw_avviso_bloccato, dettaglio)
+    "web_request" -> ctx.getString(R.string.fw_avviso_richiesta)
+    "web_age" -> ctx.getString(R.string.fw_avviso_fascia, dettaglio)
+    "web_summary" -> ctx.getString(R.string.fw_avviso_riepilogo, dettaglio)
     else -> dettaglio
 }
 
@@ -951,6 +967,7 @@ private fun nomeProtezione(ctx: Context, chiave: String): String = when (chiave)
     "service" -> ctx.getString(R.string.cf_prot_servizio)
     "agent" -> ctx.getString(R.string.cf_prot_agente)
     "standard_account" -> ctx.getString(R.string.cf_prot_account_standard)
+    "web_filter" -> ctx.getString(R.string.cf_prot_filtro_web)
     else -> chiave
 }
 

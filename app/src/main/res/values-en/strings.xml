@@ -343,4 +343,35 @@
     <string name="colori_scuro">Dark</string>
     <string name="conferma_identita">Confirm it is you, with fingerprint or PIN.</string>
     <string name="cf_codice_server">Server: %1$s (with the code, type it in «Advanced options» on the device)</string>
+    <!-- Age-based website filter (ADR-0042) -->
+    <string name="fw_titolo">Website filter</string>
+    <string name="fw_fascia">Rules for the age: %1$s</string>
+    <string name="fw_senza_data">Date of birth missing: the most protective rules apply. Add it for age-appropriate rules.</string>
+    <string name="fw_liste_in_arrivo">The website lists are not ready on the server yet: for now only the sites you chose apply.</string>
+    <string name="fw_adulto_acceso">Adult: chose to keep the filter for adult and gambling sites. It is their decision.</string>
+    <string name="fw_adulto_spento">Adult: the website filter is off. They can turn it back on from their phone.</string>
+    <string name="fw_chiede">Asks to open %1$s</string>
+    <string name="fw_consenti">Allow</string>
+    <string name="fw_rifiuta">Decline</string>
+    <string name="fw_categorie">Kinds of websites blocked</string>
+    <string name="fw_di_base_bloccata">Blocked for this age: you opened it</string>
+    <string name="fw_di_base_aperta">Open for this age: you blocked it</string>
+    <string name="fw_ricerca_sicura">Safe search always on for Google, YouTube, Bing and DuckDuckGo.</string>
+    <string name="fw_consentiti">Always allowed websites</string>
+    <string name="fw_bloccati">Always blocked websites</string>
+    <string name="fw_nessuno">None</string>
+    <string name="fw_togli">Remove</string>
+    <string name="fw_sito">Website, e.g. example.org</string>
+    <string name="fw_aggiungi">Add</string>
+    <string name="fw_tentativi">Blocked websites (today %1$d)</string>
+    <string name="fw_nessun_tentativo">No website blocked in the last 30 days.</string>
+    <string name="fw_tutti_tentativi">See all</string>
+    <string name="fw_da_te">blocked by you</string>
+    <string name="fw_doh">encrypted DNS</string>
+    <string name="fw_limiti">The filter only looks at website names, not pages: it is not perfect (new sites, content inside general sites). You do not see the browsing, only blocked sites. Calls are not affected.</string>
+    <string name="fw_avviso_bloccato">Website blocked: %1$s</string>
+    <string name="fw_avviso_richiesta">Asks to open a website</string>
+    <string name="fw_avviso_fascia">Website filter: new age band (%1$s)</string>
+    <string name="fw_avviso_riepilogo">Blocked websites %1$s</string>
+    <string name="cf_prot_filtro_web">website filter</string>
 </resources>

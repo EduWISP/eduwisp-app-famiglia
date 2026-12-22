@@ -196,4 +196,43 @@ class ControlloApiTest {
         assertEquals(60, minutiFinoAlMattino(LocalDateTime.of(2026, 11, 30, 6, 0)))
         assertEquals(24 * 60, minutiFinoAlMattino(LocalDateTime.of(2026, 11, 30, 7, 0)))
     }
+
+    @Test
+    fun filtroWeb() {
+        val chiamate = mutableListOf<Pair<String, String?>>()
+        val api = ControlloApi("https://demo.example", { "tok" }) { metodo, url, _, corpo ->
+            chiamate += "$metodo $url" to corpo
+            if (url.endsWith("figli/1")) {
+                200 to JSONObject(figlio).put(
+                    "filtro_web",
+                    JSONObject(
+                        """{"attivo":true,"fascia":"14_15","nome_fascia":"14 e 15 anni","data_nascita_mancante":false,"modificabile":true,
+                        "categorie":[{"chiave":"adulti","nome":"contenuti per adulti","bloccata":true,"di_base":true},
+                                     {"chiave":"social","nome":"social network","bloccata":true,"di_base":false},
+                                     {"chiave":"violenza","nome":"violenza","bloccata":true,"di_base":true}],
+                        "consentiti":["scuola.example"],"bloccati":[],"liste_pronte":true,
+                        "tentativi":[{"sito":"gioco.example","categoria":"azzardo","il":"2026-12-22T10:00:00+00:00"}],"tentativi_oggi":1,
+                        "richieste":[{"id":4,"sito":"social.example","nota":"ricerca","stato":"pending","il":"2026-12-22T10:00:00+00:00"},
+                                     {"id":3,"sito":"vecchio.example","nota":"","stato":"rejected","il":"2026-12-21T10:00:00+00:00"}]}""",
+                    ),
+                ).toString()
+            } else {
+                200 to "{}"
+            }
+        }
+        val w = (api.figlio(1) as Esito.Ok).valore.filtroWeb!!
+        assertEquals("14 e 15 anni", w.nomeFascia)
+        assertEquals(listOf(4), w.richiesteInAttesa.map { it.id })
+        // Si mandano solo le differenze dalla base dell'età: social resta bloccata, violenza aperta.
+        assertEquals(mapOf("social" to true, "violenza" to false), w.conCategoria("violenza", false))
+        assertEquals(emptyMap<String, Boolean>(), w.conCategoria("social", false))
+        api.filtroWeb(1, JSONObject().put("consentiti", org.json.JSONArray(listOf("a.example"))))
+        api.decidiSito(4, true)
+        assertEquals("PUT https://demo.example/api/family/v1/figli/1/filtro-web", chiamate[1].first)
+        assertEquals("""{"consentiti":["a.example"]}""", chiamate[1].second)
+        assertEquals("POST https://demo.example/api/family/v1/filtro-web/richieste/4" to """{"approva":true}""", chiamate[2])
+        // Server senza filtro web: niente scheda.
+        val vecchio = ControlloApi("https://demo.example", { "tok" }) { _, _, _, _ -> 200 to figlio }
+        assertEquals(null, (vecchio.figlio(1) as Esito.Ok).valore.filtroWeb)
+    }
 }
