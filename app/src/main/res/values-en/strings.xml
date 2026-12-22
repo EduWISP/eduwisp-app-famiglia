@@ -2,8 +2,8 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <resources>
     <string name="app_name">EduWISP Family</string>
-    <string name="accesso_spiegazione">Sign in with the username and password the school gave you.</string>
-    <string name="server">School server</string>
+    <string name="accesso_spiegazione">Sign in with your username and password: the ones the school gave you, or the ones you chose when you signed up.</string>
+    <string name="server">Server address</string>
     <string name="utente">Username</string>
     <string name="password">Password</string>
     <string name="accesso_demo">Demo with fictitious data only: username demo, password demo (read-only).</string>

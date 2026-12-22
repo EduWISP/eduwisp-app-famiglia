@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+- Schermata di accesso: la frase vale anche per chi si è registrato da solo (ADR-0038), non solo per chi ha avuto utente e password dalla scuola. Il campo «Server della scuola» diventa «Indirizzo del server», perché può essere anche il server della famiglia. / *Sign-in text now also covers parents who signed up themselves; the server field is no longer labelled as the school's.*
+
 - 1.0.0-beta.1 — Prima beta della piattaforma EduWISP. / *1.0.0-beta.1 — First platform beta.*
 
 - «Rubrica di famiglia» nella pagina con tutti i figli: ogni numero si scrive una volta e vale per tutti i figli; nella scheda del figlio resta il blocco delle chiamate. / *Family phone book on the children page, shared by all children.*
