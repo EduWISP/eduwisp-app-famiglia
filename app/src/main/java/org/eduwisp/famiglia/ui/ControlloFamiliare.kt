@@ -52,6 +52,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -304,6 +305,7 @@ private fun AccettaInvito(sessione: Sessione, chiudi: () -> Unit, fatto: (Int) -
 private fun AggiungiFiglio(sessione: Sessione, chiudi: () -> Unit, fatto: (Int) -> Unit) {
     val scope = rememberCoroutineScope()
     val ctx = LocalContext.current
+    val res = LocalResources.current
     var nome by remember { mutableStateOf("") }
     var anno by remember { mutableStateOf("") }
     var errore by remember { mutableStateOf<String?>(null) }
@@ -341,7 +343,7 @@ private fun AggiungiFiglio(sessione: Sessione, chiudi: () -> Unit, fatto: (Int) 
                     try {
                         LocalDate.parse(it, DateTimeFormatter.ofPattern("d/M/yyyy")).toString()
                     } catch (e: DateTimeParseException) {
-                        errore = ctx.getString(R.string.cf_nascita_errore)
+                        errore = res.getString(R.string.cf_nascita_errore)
                         return@Button
                     }
                 }
@@ -370,6 +372,7 @@ fun SchedaFiglioControllo(
 ) {
     val scope = rememberCoroutineScope()
     val ctx = LocalContext.current
+    val res = LocalResources.current
     var giro by remember { mutableIntStateOf(0) }
     var stato by remember { mutableStateOf<Esito<FiglioControllo>?>(null) }
     var avviso by remember { mutableStateOf<String?>(null) }
@@ -547,7 +550,7 @@ fun SchedaFiglioControllo(
                             try {
                                 ctx.startActivity(Intent(Intent.ACTION_VIEW, geo))
                             } catch (e: ActivityNotFoundException) {
-                                avviso = ctx.getString(R.string.cf_nessuna_app_mappe)
+                                avviso = res.getString(R.string.cf_nessuna_app_mappe)
                             }
                         }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.cf_apri_mappe)) }
                         Text(stringResource(R.string.cf_solo_ultima), style = MaterialTheme.typography.bodySmall)
@@ -1036,6 +1039,7 @@ private fun CodiceCollegamento(sessione: Sessione, f: FiglioControllo, chiudi: (
 @Composable
 private fun Invita(sessione: Sessione, f: FiglioControllo, chiudi: () -> Unit) {
     val ctx = LocalContext.current
+    val res = LocalResources.current
     var codice by remember { mutableStateOf<Esito<Pair<String, Int>>?>(null) }
     LaunchedEffect(Unit) { codice = suspendIo { sessione.controllo().invito(f.id) } }
     AlertDialog(
@@ -1057,7 +1061,7 @@ private fun Invita(sessione: Sessione, f: FiglioControllo, chiudi: () -> Unit) {
                         )
                         Text(stringResource(R.string.cf_invito_valido, c.valore.second), style = MaterialTheme.typography.bodySmall)
                         Button(onClick = {
-                            val testo = ctx.getString(R.string.cf_invito_messaggio, f.nome, c.valore.first, c.valore.second)
+                            val testo = res.getString(R.string.cf_invito_messaggio, f.nome, c.valore.first, c.valore.second)
                             val invio = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, testo)
                             ctx.startActivity(Intent.createChooser(invio, null))
                         }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.cf_condividi)) }
