@@ -380,4 +380,13 @@
     <string name="qr_prima_nota">Così VPN e DNS privato restano bloccati e l\'app non si toglie senza di te. Funziona solo su un telefono appena ripristinato, prima di aggiungere account: il ripristino cancella tutto, va fatto con il telefono in mano.</string>
     <string name="qr_prima_non_disponibile">Questo server non pubblica l\'app del figlio: usa il QR di sempre.</string>
     <string name="qr_prima_torna">Torna al QR di sempre</string>
+    <!-- Nomi delle categorie del filtro web (ADR-0042), per chiave -->
+    <string name="fw_cat_adulti">contenuti per adulti</string>
+    <string name="fw_cat_azzardo">gioco d\'azzardo</string>
+    <string name="fw_cat_incontri">siti di incontri</string>
+    <string name="fw_cat_chat">chat anonime</string>
+    <string name="fw_cat_social">social network</string>
+    <string name="fw_cat_armi">armi e materiale pericoloso</string>
+    <string name="fw_cat_droghe">droghe</string>
+    <string name="fw_cat_violenza">violenza</string>
 </resources>
