@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+- Strumenti di build aggiornati: Gradle 9.9.4, Android Gradle Plugin 9.5.3 (Kotlin integrato), Kotlin 2.5.0, Compose BOM 2026.12.00, compileSdk 37.1 (targetSdk invariato). / *Build tools updated: Gradle 9.9.4, AGP 9.5.3 with built-in Kotlin, Kotlin 2.5.0, Compose BOM 2026.12.00, compileSdk 37.1; targetSdk unchanged.*
+
 - **QR della prima accensione** (ADR-0039) in «Collega un dispositivo»: per un telefono appena ripristinato, il QR fa installare l'app del figlio come gestore del telefono (device owner) dal server della famiglia, con il controllo della firma, e la collega da sola alla prima apertura. Compare solo se il server pubblica l'app del figlio. / *First-boot provisioning QR for device-owner mode.*
 
 - **Filtro dei siti per età** (ADR-0042) nella scheda del figlio: fascia d'età, tipi di siti bloccati (interruttori; si inviano solo le differenze dalla base dell'età), siti sempre consentiti o bloccati, richieste del figlio di aprire un sito con «Consenti» e «Rifiuta», ultimi siti bloccati con «Consenti» al volo. Da maggiorenne solo la scelta del ragazzo. Nuovi avvisi: sito bloccato, richiesta di un sito, nuova fascia d'età, riepilogo giornaliero; protezione «filtro dei siti». / *Age-based website filter in the child page: categories, allowed and blocked sites, unblock requests, alerts.*

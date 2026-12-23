@@ -35,6 +35,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -72,6 +73,7 @@ fun SicurezzaAccount(api: () -> EduApi, solaLettura: Boolean, onIndietro: () -> 
     SchermataRiservata() // segreto e codici di recupero non finiscono negli screenshot
     val scope = rememberCoroutineScope()
     val ctx = LocalContext.current
+    val res = LocalResources.current
     var giro by remember { mutableIntStateOf(0) }
     var stato by remember { mutableStateOf<Esito<StatoSicurezza>?>(null) }
     var segreto by remember { mutableStateOf<Pair<String, String>?>(null) }
@@ -154,7 +156,7 @@ fun SicurezzaAccount(api: () -> EduApi, solaLettura: Boolean, onIndietro: () -> 
                     try {
                         ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri)))
                     } catch (e: ActivityNotFoundException) {
-                        errore = ctx.getString(R.string.totp_nessuna_app)
+                        errore = res.getString(R.string.totp_nessuna_app)
                     }
                 }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.totp_apri)) }
                 Text(stringResource(R.string.totp_oppure))
