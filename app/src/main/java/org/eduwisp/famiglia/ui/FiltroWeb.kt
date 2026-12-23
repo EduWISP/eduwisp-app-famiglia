@@ -70,7 +70,7 @@ fun FiltroWebScheda(
         for (c in w.categorie) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(c.nome.replaceFirstChar { it.uppercase() })
+                    Text(nomeCategoria(c.chiave, c.nome).replaceFirstChar { it.uppercase() })
                     if (c.bloccata != c.diBase) {
                         Text(stringResource(if (c.diBase) R.string.fw_di_base_bloccata else R.string.fw_di_base_aperta), style = MaterialTheme.typography.bodySmall)
                     }
@@ -108,7 +108,21 @@ fun FiltroWebScheda(
 private fun nomeCategoria(w: FiltroWeb, chiave: String): String = when (chiave) {
     "genitore" -> stringResource(R.string.fw_da_te)
     "doh" -> stringResource(R.string.fw_doh)
-    else -> w.categorie.firstOrNull { it.chiave == chiave }?.nome ?: chiave
+    else -> nomeCategoria(chiave, w.categorie.firstOrNull { it.chiave == chiave }?.nome)
+}
+
+/** Nome di una categoria nella lingua del telefono; quello del server (in italiano) solo per le chiavi nuove. */
+@Composable
+private fun nomeCategoria(chiave: String, delServer: String?): String = when (chiave) {
+    "adulti" -> stringResource(R.string.fw_cat_adulti)
+    "azzardo" -> stringResource(R.string.fw_cat_azzardo)
+    "incontri" -> stringResource(R.string.fw_cat_incontri)
+    "chat" -> stringResource(R.string.fw_cat_chat)
+    "social" -> stringResource(R.string.fw_cat_social)
+    "armi" -> stringResource(R.string.fw_cat_armi)
+    "droghe" -> stringResource(R.string.fw_cat_droghe)
+    "violenza" -> stringResource(R.string.fw_cat_violenza)
+    else -> delServer ?: chiave
 }
 
 /** Siti consentiti o bloccati: nome del sito, valgono anche per i sottodomini. */
