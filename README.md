@@ -16,7 +16,7 @@ App Android per genitori e tutori degli studenti ([ADR-0022](https://eduwisp.org
 
 Chi è anche docente nello stesso istituto usa qui solo il ruolo di familiare; per il lavoro c'è [EduWISP Scuola](https://github.com/EduWISP/eduwisp-app-scuola). Il **controllo familiare completo** usa dati separati da quelli della scuola: la scuola non li vede mai. La scheda compare solo se il server ha il modulo [eduwisp-family](https://github.com/EduWISP/eduwisp-family); chi non ha figli a scuola apre direttamente quella.
 
-> 🧪 **Stato: prototipo v0.** Provata sull'emulatore Android 15 con la [demo](https://demo.eduwisp.org): utente `demo`, password `demo` (sola lettura), poi «Vedi come» una famiglia.
+> 🧪 **Stato: prototipo v0.** Provata sull'emulatore Android 15 con la [demo](https://demo-school.eduwisp.org): utente `demo`, password `demo` (sola lettura), poi «Vedi come» una famiglia.
 
 🇬🇧 *Android app for parents and guardians (ADR-0022): only their own children; school tablet status, allowed apps, app requests with a reasoned favourable opinion (the teacher decides); adult students' data only with their consent. **Status: prototype v0**; try it with the demo (user `demo`, password `demo`, read-only, then "View as" a family).*
 

@@ -23,6 +23,6 @@ class PinFiglioTest {
 
     @Test
     fun qrPerIlFiglio() {
-        assertEquals("eduwisp:collega?server=https%3A%2F%2Fdemo.eduwisp.org&codice=ABCDEFGH23", testoQr("https://demo.eduwisp.org", "ABCDEFGH23"))
+        assertEquals("eduwisp:collega?server=https%3A%2F%2Fdemo-school.eduwisp.org&codice=ABCDEFGH23", testoQr("https://demo-school.eduwisp.org", "ABCDEFGH23"))
     }
 }

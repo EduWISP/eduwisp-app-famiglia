@@ -93,7 +93,7 @@ class Sessione(context: Context) {
         .remove("abbinamenti").remove("server_famiglia").remove("token_famiglia").apply()
 
     companion object {
-        const val SERVER_PREDEFINITO = "https://demo.eduwisp.org"
+        const val SERVER_PREDEFINITO = "https://demo-school.eduwisp.org"
         const val SERVER_FAMIGLIA_PREDEFINITO = "https://family.eduwisp.org"
     }
 }
