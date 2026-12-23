@@ -2,7 +2,7 @@
 
 ## Non rilasciato / Unreleased
 
-- Strumenti di build aggiornati: Gradle 9.9.4, Android Gradle Plugin 9.5.3 (Kotlin integrato), Kotlin 2.5.0, Compose BOM 2026.12.00, compileSdk 37.1 (targetSdk invariato). / *Build tools updated: Gradle 9.9.4, AGP 9.5.3 with built-in Kotlin, Kotlin 2.5.0, Compose BOM 2026.12.00, compileSdk 37.1; targetSdk unchanged.*
+- Strumenti di build aggiornati: Gradle 9.9.4, Android Gradle Plugin 9.5.3 (Kotlin integrato), Kotlin 2.4.21 (la più recente supportata da CodeQL), Compose BOM 2026.12.00, compileSdk 37.1 (targetSdk invariato). / *Build tools updated: Gradle 9.9.4, AGP 9.5.3 with built-in Kotlin, Kotlin 2.5.0, Compose BOM 2026.12.00, compileSdk 37.1; targetSdk unchanged.*
 
 - **QR della prima accensione** (ADR-0039) in «Collega un dispositivo»: per un telefono appena ripristinato, il QR fa installare l'app del figlio come gestore del telefono (device owner) dal server della famiglia, con il controllo della firma, e la collega da sola alla prima apertura. Compare solo se il server pubblica l'app del figlio. / *First-boot provisioning QR for device-owner mode.*
 
