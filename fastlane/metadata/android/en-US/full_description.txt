@@ -31,6 +31,6 @@ Privacy first:
 • notifications only say how many requests are waiting for your opinion, without names;
 • no ads, no analytics, no third-party services.
 
-You need the address of the school's EduWISP server and the credentials the school gave you. To try it there is a demo with fictitious data only: server https://demo.eduwisp.org, username demo, password demo (read-only), then "View as" a family; the "Family control" tab has an example daughter.
+You need the address of the school's EduWISP server and the credentials the school gave you. To try it there is a demo with fictitious data only: server https://demo-school.eduwisp.org, username demo, password demo (read-only), then "View as" a family; the "Family control" tab has an example daughter.
 
 Free software (AGPL-3.0): https://github.com/EduWISP/eduwisp-app-famiglia · Documentation: https://eduwisp.org/docs/en/

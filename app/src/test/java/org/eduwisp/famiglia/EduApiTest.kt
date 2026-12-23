@@ -18,7 +18,7 @@ class EduApiTest {
     private val chiamate = mutableListOf<Triple<String, String, String?>>()
     private var risposta: Pair<Int, String> = 200 to "{}"
     private var token: String? = "1.segreto"
-    private val api = EduApi("https://demo.eduwisp.org/", { token }, { 7 }) { metodo, url, t, corpo ->
+    private val api = EduApi("https://demo-school.eduwisp.org/", { token }, { 7 }) { metodo, url, t, corpo ->
         chiamate += Triple("$metodo $url", t ?: "", corpo)
         risposta
     }
@@ -29,7 +29,7 @@ class EduApiTest {
         token = null
         assertEquals(Esito.Ok(org.eduwisp.famiglia.api.Accesso.Token("3.abc")), api.accedi("madre", "segreta", "Pixel 8"))
         val (url, bearer, corpo) = chiamate.single()
-        assertEquals("POST https://demo.eduwisp.org/api/app/v1/accedi", url)
+        assertEquals("POST https://demo-school.eduwisp.org/api/app/v1/accedi", url)
         assertEquals("", bearer)
         assertEquals("Pixel 8", JSONObject(corpo!!).getString("telefono"))
     }
@@ -42,7 +42,7 @@ class EduApiTest {
         risposta = 201 to """{"token":"4.xyz","scade":"2026-12-27T10:00:00+00:00"}"""
         assertEquals(Esito.Ok("4.xyz"), api.accediCodice("42:firma", "123456", "Pixel 8"))
         val (url, _, corpo) = chiamate.last()
-        assertEquals("POST https://demo.eduwisp.org/api/app/v1/accedi/codice", url)
+        assertEquals("POST https://demo-school.eduwisp.org/api/app/v1/accedi/codice", url)
         assertEquals("123456", JSONObject(corpo!!).getString("codice"))
         risposta = 200 to """{"codici_recupero":["AAAAA-BBBBB","CCCCC-DDDDD"]}"""
         assertEquals(Esito.Ok(listOf("AAAAA-BBBBB", "CCCCC-DDDDD")), api.totpConferma("654321"))
@@ -87,7 +87,7 @@ class EduApiTest {
         assertEquals(listOf("Atlante"), f.appConsentite.filter { it.soloPerLui }.map { it.nome })
         assertEquals("Wikipedia", f.sblocchi.single().app)
         assertEquals("pending", f.richieste.single().stato)
-        assertTrue(chiamate.single().first.startsWith("GET https://demo.eduwisp.org/api/app/v1/figli/1"))
+        assertTrue(chiamate.single().first.startsWith("GET https://demo-school.eduwisp.org/api/app/v1/figli/1"))
     }
 
     @Test
@@ -102,7 +102,7 @@ class EduApiTest {
         assertEquals("Serve", r.mioParere)
         assertNull(r.decisione)
         val (url, _, corpo) = chiamate.single()
-        assertTrue(url.startsWith("POST https://demo.eduwisp.org/api/app/v1/richieste/9/parere"))
+        assertTrue(url.startsWith("POST https://demo-school.eduwisp.org/api/app/v1/richieste/9/parere"))
         assertEquals("Serve", JSONObject(corpo!!).getString("motivo"))
     }
 

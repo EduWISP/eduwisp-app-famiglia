@@ -8,7 +8,7 @@ Il pacchetto (AAB) si firma con la **chiave di caricamento** del progetto (Play 
 
 ## Dati per la revisione
 
-- Accesso: server `https://demo.eduwisp.org`, utente `demo`, password `demo` (sola lettura, dati inventati); poi «Vedi come» una famiglia, per esempio «Sofia Benedetti» (richiesta di app in attesa) o «Vittoria Bernardi» (figlio maggiorenne senza consenso).
+- Accesso: server `https://demo-school.eduwisp.org`, utente `demo`, password `demo` (sola lettura, dati inventati); poi «Vedi come» una famiglia, per esempio «Sofia Benedetti» (richiesta di app in attesa) o «Vittoria Bernardi» (figlio maggiorenne senza consenso).
 - Controllo familiare: con lo stesso accesso, scheda **«Controllo familiare»** in basso → «Giulia (esempio)»: posizione sulla mappa (luogo pubblico, dati inventati), richiesta di tempo extra, uso di oggi, regole. In sola lettura i pulsanti per modificare non compaiono.
 - Informativa privacy: <https://eduwisp.org/docs/sicurezza-privacy/app-famiglia/> (inglese: <https://eduwisp.org/docs/en/security-privacy/app-family/>).
 - Categoria: Istruzione. Destinatari: adulti (genitori e tutori), **non** bambini.

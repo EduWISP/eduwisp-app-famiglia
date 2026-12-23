@@ -31,6 +31,6 @@ Privacy prima di tutto:
 • le notifiche dicono solo quante richieste aspettano il tuo parere, senza nomi;
 • nessuna pubblicità, nessuna statistica, nessun servizio di terzi.
 
-Ti servono l'indirizzo del server EduWISP della scuola e le credenziali che ti ha dato la scuola. Per provarla c'è la demo con soli dati inventati: server https://demo.eduwisp.org, utente demo, password demo (sola lettura), poi «Vedi come» una famiglia; nella scheda «Controllo familiare» c'è una figlia di esempio.
+Ti servono l'indirizzo del server EduWISP della scuola e le credenziali che ti ha dato la scuola. Per provarla c'è la demo con soli dati inventati: server https://demo-school.eduwisp.org, utente demo, password demo (sola lettura), poi «Vedi come» una famiglia; nella scheda «Controllo familiare» c'è una figlia di esempio.
 
 Software libero (AGPL-3.0): https://github.com/EduWISP/eduwisp-app-famiglia · Documentazione: https://eduwisp.org/docs/
