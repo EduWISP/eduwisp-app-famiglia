@@ -389,4 +389,8 @@
     <string name="fw_cat_armi">armi e materiale pericoloso</string>
     <string name="fw_cat_droghe">droghe</string>
     <string name="fw_cat_violenza">violenza</string>
+    <string name="fw_cat_pubblicita">pubblicità e tracciamento</string>
+    <string name="fw_silenziosa">Senza avvisi: blocca banner e tracciatori, ma non ti manda i siti bloccati. Se un\'app smette di funzionare, consenti il suo sito.</string>
+    <string name="fw_non_supportata">Non disponibile: nessun dispositivo del figlio la applica. Aggiorna l\'app del figlio (la versione dei negozi di app non blocca la pubblicità).</string>
+    <string name="fw_non_supportata_da">Non applicata su: %1$s</string>
 </resources>
