@@ -389,4 +389,8 @@
     <string name="fw_cat_armi">weapons and dangerous material</string>
     <string name="fw_cat_droghe">drugs</string>
     <string name="fw_cat_violenza">violence</string>
+    <string name="fw_cat_pubblicita">ads and tracking</string>
+    <string name="fw_silenziosa">No alerts: blocks banners and trackers, but does not send you the blocked sites. If an app stops working, allow its site.</string>
+    <string name="fw_non_supportata">Not available: none of your child\'s devices applies it. Update the child app (the app-store version does not block ads).</string>
+    <string name="fw_non_supportata_da">Not applied on: %1$s</string>
 </resources>

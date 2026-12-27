@@ -74,8 +74,17 @@ fun FiltroWebScheda(
                     if (c.bloccata != c.diBase) {
                         Text(stringResource(if (c.diBase) R.string.fw_di_base_bloccata else R.string.fw_di_base_aperta), style = MaterialTheme.typography.bodySmall)
                     }
+                    if (c.silenziosa && c.supportata) Text(stringResource(R.string.fw_silenziosa), style = MaterialTheme.typography.bodySmall)
+                    if (!c.supportata) {
+                        // ADR-0042: la versione per i negozi di app non blocca la pubblicità.
+                        Text(stringResource(R.string.fw_non_supportata), style = MaterialTheme.typography.bodySmall)
+                    } else if (c.nonSupportataDa.isNotEmpty()) {
+                        Text(stringResource(R.string.fw_non_supportata_da, c.nonSupportataDa.joinToString(", ")), style = MaterialTheme.typography.bodySmall)
+                    }
                 }
-                Switch(c.bloccata, { si -> onSalva(JSONObject().put("categorie", JSONObject(w.conCategoria(c.chiave, si)))) }, enabled = modifica)
+                if (c.supportata) {
+                    Switch(c.bloccata, { si -> onSalva(JSONObject().put("categorie", JSONObject(w.conCategoria(c.chiave, si)))) }, enabled = modifica)
+                }
             }
         }
         Text(stringResource(R.string.fw_ricerca_sicura), style = MaterialTheme.typography.bodySmall)
@@ -121,6 +130,7 @@ private fun nomeCategoria(chiave: String, delServer: String?): String = when (ch
     "social" -> stringResource(R.string.fw_cat_social)
     "armi" -> stringResource(R.string.fw_cat_armi)
     "droghe" -> stringResource(R.string.fw_cat_droghe)
+    "pubblicita" -> stringResource(R.string.fw_cat_pubblicita)
     "violenza" -> stringResource(R.string.fw_cat_violenza)
     else -> delServer ?: chiave
 }

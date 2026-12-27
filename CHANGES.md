@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+- **Filtro web: pubblicità e tracciamento** (ADR-0042). La nuova categoria compare con la spiegazione che è **senza avvisi**. Se nessun dispositivo del figlio la applica (app vecchia o versione dei negozi di app) l'interruttore non c'è e si legge perché; se manca solo su alcuni, sono elencati. / *New silent "ads and tracking" category, with the devices that do not apply it.*
+
 ## 1.0.0 — 24 dicembre 2026
 
 - Indirizzo della demo aggiornato: `demo.eduwisp.org` non esiste più, ora `demo-school.eduwisp.org` (scuola) e `demo-family.eduwisp.org` (famiglia). / *Demo address updated: `demo.eduwisp.org` no longer exists.*

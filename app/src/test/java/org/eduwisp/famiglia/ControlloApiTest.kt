@@ -209,7 +209,9 @@ class ControlloApiTest {
                         """{"attivo":true,"fascia":"14_15","nome_fascia":"14 e 15 anni","data_nascita_mancante":false,"modificabile":true,
                         "categorie":[{"chiave":"adulti","nome":"contenuti per adulti","bloccata":true,"di_base":true},
                                      {"chiave":"social","nome":"social network","bloccata":true,"di_base":false},
-                                     {"chiave":"violenza","nome":"violenza","bloccata":true,"di_base":true}],
+                                     {"chiave":"violenza","nome":"violenza","bloccata":true,"di_base":true},
+                                     {"chiave":"pubblicita","nome":"pubblicità e tracciamento","bloccata":true,"di_base":true,
+                                      "silenziosa":true,"supportata":true,"non_supportata_da":["Vecchio"]}],
                         "consentiti":["scuola.example"],"bloccati":[],"liste_pronte":true,
                         "tentativi":[{"sito":"gioco.example","categoria":"azzardo","il":"2026-12-22T10:00:00+00:00"}],"tentativi_oggi":1,
                         "richieste":[{"id":4,"sito":"social.example","nota":"ricerca","stato":"pending","il":"2026-12-22T10:00:00+00:00"},
@@ -226,6 +228,11 @@ class ControlloApiTest {
         // Si mandano solo le differenze dalla base dell'età: social resta bloccata, violenza aperta.
         assertEquals(mapOf("social" to true, "violenza" to false), w.conCategoria("violenza", false))
         assertEquals(emptyMap<String, Boolean>(), w.conCategoria("social", false))
+        val pub = w.categorie.single { it.chiave == "pubblicita" }
+        assertTrue(pub.silenziosa && pub.supportata)
+        assertEquals(listOf("Vecchio"), pub.nonSupportataDa)
+        // Server di prima: i campi nuovi mancano e valgono i valori prudenti.
+        assertTrue(w.categorie.single { it.chiave == "adulti" }.let { it.supportata && !it.silenziosa && it.nonSupportataDa.isEmpty() })
         api.filtroWeb(1, JSONObject().put("consentiti", org.json.JSONArray(listOf("a.example"))))
         api.decidiSito(4, true)
         assertEquals("PUT https://demo.example/api/family/v1/figli/1/filtro-web", chiamate[1].first)

@@ -188,7 +188,18 @@ data class AppFiglio(val componente: String, val downloadUrl: String, val impron
     }
 }
 
-data class CategoriaWeb(val chiave: String, val nome: String, val bloccata: Boolean, val diBase: Boolean)
+data class CategoriaWeb(
+    val chiave: String,
+    val nome: String,
+    val bloccata: Boolean,
+    val diBase: Boolean,
+    /** Senza notifiche al figlio e senza tentativi (la pubblicità). */
+    val silenziosa: Boolean = false,
+    /** Falso se nessun dispositivo del figlio la applica (app vecchia o versione dei negozi). */
+    val supportata: Boolean = true,
+    /** Dispositivi che non la applicano. */
+    val nonSupportataDa: List<String> = emptyList(),
+)
 
 data class TentativoWeb(val sito: String, val categoria: String, val il: String)
 
@@ -225,7 +236,15 @@ data class FiltroWeb(
             dataNascitaMancante = j.optBoolean("data_nascita_mancante"),
             modificabile = j.optBoolean("modificabile", true),
             categorie = j.optJSONArray("categorie")?.oggetti().orEmpty().map {
-                CategoriaWeb(it.getString("chiave"), it.getString("nome"), it.optBoolean("bloccata"), it.optBoolean("di_base"))
+                CategoriaWeb(
+                    it.getString("chiave"),
+                    it.getString("nome"),
+                    it.optBoolean("bloccata"),
+                    it.optBoolean("di_base"),
+                    silenziosa = it.optBoolean("silenziosa"),
+                    supportata = it.optBoolean("supportata", true),
+                    nonSupportataDa = it.optJSONArray("non_supportata_da")?.let { a -> (0 until a.length()).map { i -> a.getString(i) } }.orEmpty(),
+                )
             },
             consentiti = j.optJSONArray("consentiti")?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty(),
             bloccati = j.optJSONArray("bloccati")?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty(),
