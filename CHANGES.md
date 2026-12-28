@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+## 1.2.0 — 2026-12-28
+
 - SOS a scuola (ADR-0045, proposta): con l'app aperta controlla ogni 15 secondi gli SOS dei propri figli; banner rosso con suono, dettaglio con zona e pianta, in sola lettura.
 
 - Richieste di aiuto del figlio (ADR-0043): in cima al dettaglio del figlio, in rosso finché non sono lette, con testo, luogo, da quando e posizione se il figlio l'ha mandata. Notifica su un canale a priorità alta «Richieste di aiuto». Serve il server della famiglia con il campo `aiuto`.
