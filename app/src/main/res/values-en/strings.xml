@@ -431,4 +431,5 @@
     <string name="push_spiega">To receive SOS alerts even when the app is closed, install the ntfy app (F-Droid or Google Play) and set its default server to: %1$s</string>
     <string name="push_attiva">Turn on</string>
     <string name="push_errore">The server refused the address: %1$s. In the ntfy app the default server must be %2$s.</string>
+    <string name="notifica_sos_dove">Alarm: your child needs help at school, in %1$s. Open the app.</string>
 </resources>

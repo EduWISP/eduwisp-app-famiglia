@@ -118,8 +118,11 @@ class SosWorker(context: Context, params: WorkerParameters) : Worker(context, pa
         if (!sessione.connesso) return Result.success()
         return when (val e = sessione.api().sosAttivi()) {
             is Esito.Ok -> {
-                val nuovi = Push.nuoviSos(applicationContext, e.valore.map { it.uid })
-                if (nuovi > 0) Controllo.notificaSos(applicationContext)
+                val visti = Push.preferenze(applicationContext).getStringSet("sos_visti", emptySet()).orEmpty()
+                val nuovo = e.valore.firstOrNull { it.uid !in visti }
+                Push.nuoviSos(applicationContext, e.valore.map { it.uid })
+                // La zona arriva dal server con il token, mai nel messaggio push.
+                if (nuovo != null) Controllo.notificaSos(applicationContext, listOf(nuovo.zona, nuovo.pianta).filter { it.isNotBlank() }.joinToString(" · "))
                 Result.success()
             }
             is Esito.Errore -> Result.success()
