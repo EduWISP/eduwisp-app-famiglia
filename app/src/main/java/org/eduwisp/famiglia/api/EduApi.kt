@@ -170,6 +170,14 @@ class EduApi(
             .put("da_quando", daQuando.trim()).apply { docente?.let { put("docente", it) } },
     ) { }
 
+    // Notifiche immediate (ADR-0046): indirizzo UnifiedPush del ntfy del server.
+    fun pushStato(): Esito<PushStato> = chiama("GET", url("push"), null) { PushStato.da(JSONObject(it)) }
+
+    fun pushRegistra(indirizzo: String): Esito<Unit> =
+        chiama("PUT", url("push"), JSONObject().put("indirizzo", indirizzo)) { }
+
+    fun pushTogli(): Esito<Unit> = chiama("DELETE", url("push"), null) { }
+
     fun riepilogo(): Esito<Int> = chiama("GET", url("riepilogo"), null) {
         JSONObject(it).let { j -> j.optInt("pareri_da_dare", j.getInt("richieste_in_attesa")) }
     }

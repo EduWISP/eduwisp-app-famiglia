@@ -56,6 +56,7 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.work.runtime)
+    implementation(libs.unifiedpush.connector)
     // Sblocco con impronta o PIN del telefono per il controllo familiare (ADR-0025).
     implementation(libs.androidx.biometric)
     implementation(libs.zxing.core)

@@ -424,4 +424,11 @@
     <string name="sos_esito">What happened (one line)</string>
     <string name="sos_chiudi">Close the SOS</string>
     <string name="caricamento">Loading…</string>
+    <string name="canale_sos">School SOS alarms</string>
+    <string name="notifica_sos_titolo">School SOS</string>
+    <string name="notifica_sos_testo">Your child asked for help at school: open the app to see where.</string>
+    <string name="push_titolo">Immediate SOS notifications are off</string>
+    <string name="push_spiega">To receive SOS alerts even when the app is closed, install the ntfy app (F-Droid or Google Play) and set its default server to: %1$s</string>
+    <string name="push_attiva">Turn on</string>
+    <string name="push_errore">The server refused the address: %1$s. In the ntfy app the default server must be %2$s.</string>
 </resources>

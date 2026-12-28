@@ -112,6 +112,14 @@ object Controllo {
         importanza = if (n.urgente) NotificationManager.IMPORTANCE_HIGH else NotificationManager.IMPORTANCE_DEFAULT,
     )
 
+    /** SOS a scuola (ADR-0045/0046): avviso forte, senza nomi sulla schermata di blocco. */
+    fun notificaSos(context: Context) = mostra(
+        context, "sos", R.string.canale_sos, 2,
+        context.getString(R.string.notifica_sos_titolo), context.getString(R.string.notifica_sos_testo),
+        pubblica = context.getString(R.string.notifica_sos_testo),
+        importanza = NotificationManager.IMPORTANCE_HIGH,
+    )
+
     private fun mostra(
         context: Context,
         canale: String,
