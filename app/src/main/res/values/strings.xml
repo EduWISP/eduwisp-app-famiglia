@@ -404,4 +404,15 @@
     <string name="aiuto_fuori">fuori da scuola</string>
     <string name="aiuto_avviso">Richiesta di aiuto: %1$s</string>
     <string name="canale_aiuto">Richieste di aiuto</string>
+    <string name="segnala_scuola_titolo">Segnala alla scuola</string>
+    <string name="segnala_scuola_inviata">Segnalazione inviata alla scuola. Puoi seguirla dal portale della scuola.</string>
+    <string name="segnala_scuola_bullismo">Bullismo</string>
+    <string name="segnala_scuola_docente">Un docente</string>
+    <string name="segnala_scuola_chi_bullismo">Arriva al referente per il bullismo, al coordinatore di classe, al dirigente e ai vicepresidi. Non la vedono gli altri docenti né le altre famiglie.</string>
+    <string name="segnala_scuola_chi_docente">Arriva al dirigente, ai vicepresidi e al coordinatore di classe. Il docente segnalato non la vede.</string>
+    <string name="segnala_scuola_da_quando">Da quando? (facoltativo)</string>
+    <string name="segnala_scuola_cosa">Cosa è successo?</string>
+    <string name="segnala_scuola_invia">Invia alla scuola</string>
+    <string name="aiuto_ho_letto_ok">Chiudi</string>
+    <string name="aiuto_inoltra_scuola">Inoltra alla scuola</string>
 </resources>

@@ -146,6 +146,19 @@ class EduApi(
         chiama("POST", url("richieste/$id/parere"), JSONObject().put("motivo", motivo)) { Richiesta.da(JSONObject(it)) }
 
     /** Richieste in attesa su cui la famiglia non ha ancora dato un parere. */
+    /** Docenti della classe del figlio, per una segnalazione (ADR-0043). */
+    fun docentiFiglio(id: Int): Esito<List<Pair<Int, String>>> = chiama("GET", url("figli/$id/docenti"), null) {
+        JSONArray(it).oggetti().map { d -> d.getInt("id") to d.getString("name") }
+    }
+
+    /** Segnalazione del genitore alla scuola (ADR-0043): bullismo o comportamento di un docente. */
+    fun segnala(figlio: Int, tipo: String, testo: String, dove: String, daQuando: String, docente: Int?): Esito<Unit> = chiama(
+        "POST",
+        url("segnalazioni"),
+        JSONObject().put("figlio", figlio).put("tipo", tipo).put("testo", testo.trim()).put("dove", dove)
+            .put("da_quando", daQuando.trim()).apply { docente?.let { put("docente", it) } },
+    ) { }
+
     fun riepilogo(): Esito<Int> = chiama("GET", url("riepilogo"), null) {
         JSONObject(it).let { j -> j.optInt("pareri_da_dare", j.getInt("richieste_in_attesa")) }
     }

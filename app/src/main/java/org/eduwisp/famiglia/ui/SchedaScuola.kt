@@ -46,6 +46,11 @@ fun SchedaScuola(sessione: Sessione, figlio: Int, giro: Int, onScuola: (Studente
                     OutlinedButton(onClick = { onScuola(s) }, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.scuola_apri))
                     }
+                    var segnala by remember { mutableStateOf(false) }
+                    OutlinedButton(onClick = { segnala = true }, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.segnala_scuola_titolo))
+                    }
+                    if (segnala) SegnalaScuola(sessione, s, onChiudi = { segnala = false })
                 }
                 else -> Text(messaggio(d).orEmpty(), color = MaterialTheme.colorScheme.error)
             }

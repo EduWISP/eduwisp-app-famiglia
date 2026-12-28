@@ -31,6 +31,8 @@ fun AiutoScheda(
     solaLettura: Boolean,
     quando: @Composable (String) -> String,
     onLetta: () -> Unit,
+    /** Solo se il figlio è abbinato a uno studente della scuola: il genitore rivede e inoltra. */
+    onInoltra: (() -> Unit)? = null,
 ) {
     val ctx = LocalContext.current
     val colore = if (r.letta) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.errorContainer
@@ -60,6 +62,9 @@ fun AiutoScheda(
                 }) { Text(stringResource(R.string.aiuto_dove_si_trova)) }
             }
             if (!r.letta && !solaLettura) Button(onClick = onLetta) { Text(stringResource(R.string.aiuto_ho_letto)) }
+        }
+        if (r.tipo == "bullying" && onInoltra != null && !solaLettura) {
+            OutlinedButton(onClick = onInoltra) { Text(stringResource(R.string.aiuto_inoltra_scuola)) }
         }
         if (r.lat != null && r.lon != null) {
             Column {

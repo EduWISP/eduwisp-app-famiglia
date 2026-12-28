@@ -404,4 +404,15 @@
     <string name="aiuto_fuori">outside school</string>
     <string name="aiuto_avviso">Request for help: %1$s</string>
     <string name="canale_aiuto">Requests for help</string>
+    <string name="segnala_scuola_titolo">Report to the school</string>
+    <string name="segnala_scuola_inviata">Report sent to the school. You can follow it on the school portal.</string>
+    <string name="segnala_scuola_bullismo">Bullying</string>
+    <string name="segnala_scuola_docente">A teacher</string>
+    <string name="segnala_scuola_chi_bullismo">It goes to the anti-bullying contact, the class coordinator, the head teacher and deputies. Other teachers and families do not see it.</string>
+    <string name="segnala_scuola_chi_docente">It goes to the head teacher, the deputies and the class coordinator. The teacher you report does not see it.</string>
+    <string name="segnala_scuola_da_quando">Since when? (optional)</string>
+    <string name="segnala_scuola_cosa">What happened?</string>
+    <string name="segnala_scuola_invia">Send to the school</string>
+    <string name="aiuto_ho_letto_ok">Close</string>
+    <string name="aiuto_inoltra_scuola">Forward to the school</string>
 </resources>

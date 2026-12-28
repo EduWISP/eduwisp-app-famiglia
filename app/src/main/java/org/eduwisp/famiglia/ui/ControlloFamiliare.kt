@@ -438,7 +438,19 @@ fun SchedaFiglioControllo(
         // 0. Richieste di aiuto (ADR-0043): prima di tutto quelle da leggere; se sono tutte lette, l'ultima.
         for (a in f.aiuto.filter { !it.letta }.ifEmpty { f.aiuto.take(1) }) {
             item(key = "aiuto${a.id}") {
-                AiutoScheda(f.nome, a, solaLettura, quando = { fa(it) }, onLetta = { esegui { sessione.controllo().aiutoLetto(a.id) } })
+                val studente = sessione.abbinamenti.studente(f.id)
+                var inoltra by remember { mutableStateOf(false) }
+                AiutoScheda(
+                    f.nome,
+                    a,
+                    solaLettura,
+                    quando = { fa(it) },
+                    onLetta = { esegui { sessione.controllo().aiutoLetto(a.id) } },
+                    onInoltra = studente?.let { { inoltra = true } },
+                )
+                if (inoltra && studente != null) {
+                    SegnalaScuola(sessione, studente, a.testo, a.luogo, a.daQuando, onChiudi = { inoltra = false })
+                }
             }
         }
 

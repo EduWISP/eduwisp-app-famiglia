@@ -3,6 +3,7 @@
 ## Non rilasciato / Unreleased
 
 - Richieste di aiuto del figlio (ADR-0043): in cima al dettaglio del figlio, in rosso finché non sono lette, con testo, luogo, da quando e posizione se il figlio l'ha mandata. Notifica su un canale a priorità alta «Richieste di aiuto». Serve il server della famiglia con il campo `aiuto`.
+- «Segnala alla scuola» (ADR-0043): dalla scheda della scuola il genitore segnala bullismo o il comportamento di un docente della classe; da una richiesta di aiuto di bullismo, «Inoltra alla scuola» apre la stessa segnalazione con il testo del figlio, da rivedere prima di inviarla.
 
 ## 1.1.0 — 27 dicembre 2026
 
