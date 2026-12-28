@@ -147,6 +147,17 @@ class EduApi(
 
     /** Richieste in attesa su cui la famiglia non ha ancora dato un parere. */
     /** Docenti della classe del figlio, per una segnalazione (ADR-0043). */
+    /** SOS attivi dei propri figli (ADR-0045); il genitore li vede ma non risponde. */
+    fun sosAttivi(): Esito<List<Sos>> =
+        chiama("GET", url("sos"), null) { JSONObject(it).getJSONArray("attivi").oggetti().map(Sos::da) }
+
+    fun sos(uid: String): Esito<Sos> = chiama("GET", url("sos/$uid"), null) { Sos.da(JSONObject(it)) }
+
+    fun sosPianta(uid: String): Esito<PiantaSos> = chiama("GET", url("sos/$uid/pianta"), null) { PiantaSos.da(JSONObject(it)) }
+
+    fun sosAzione(uid: String, azione: String, esito: String = ""): Esito<Sos> =
+        chiama("POST", url("sos/$uid/$azione"), JSONObject().put("esito", esito)) { Sos.da(JSONObject(it)) }
+
     fun docentiFiglio(id: Int): Esito<List<Pair<Int, String>>> = chiama("GET", url("figli/$id/docenti"), null) {
         JSONArray(it).oggetti().map { d -> d.getInt("id") to d.getString("name") }
     }
