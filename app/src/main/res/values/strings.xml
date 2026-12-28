@@ -393,4 +393,15 @@
     <string name="fw_silenziosa">Senza avvisi: blocca banner e tracciatori, ma non ti manda i siti bloccati. Se un\'app smette di funzionare, consenti il suo sito.</string>
     <string name="fw_non_supportata">Non disponibile: nessun dispositivo del figlio la applica. Aggiorna l\'app del figlio (la versione dei negozi di app non blocca la pubblicità).</string>
     <string name="fw_non_supportata_da">Non applicata su: %1$s</string>
+    <string name="aiuto_pericolo_di">%1$s è in pericolo</string>
+    <string name="aiuto_bullismo_di">%1$s chiede aiuto: dice di subire prepotenze o prese in giro</string>
+    <string name="aiuto_da_quando">da %1$s</string>
+    <string name="aiuto_consiglio_pericolo">Chiama subito. Se non risponde e sei in pensiero, chiama il 112.</string>
+    <string name="aiuto_dove_si_trova">Dove si trova</string>
+    <string name="aiuto_ho_letto">Ho letto</string>
+    <string name="aiuto_a_scuola">a scuola</string>
+    <string name="aiuto_online">online</string>
+    <string name="aiuto_fuori">fuori da scuola</string>
+    <string name="aiuto_avviso">Richiesta di aiuto: %1$s</string>
+    <string name="canale_aiuto">Richieste di aiuto</string>
 </resources>

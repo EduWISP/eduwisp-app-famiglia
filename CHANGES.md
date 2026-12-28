@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+- Richieste di aiuto del figlio (ADR-0043): in cima al dettaglio del figlio, in rosso finché non sono lette, con testo, luogo, da quando e posizione se il figlio l'ha mandata. Notifica su un canale a priorità alta «Richieste di aiuto». Serve il server della famiglia con il campo `aiuto`.
+
 ## 1.1.0 — 27 dicembre 2026
 
 - **Filtro web: pubblicità e tracciamento** (ADR-0042). La nuova categoria compare con la spiegazione che è **senza avvisi**. Se nessun dispositivo del figlio la applica (app vecchia o versione dei negozi di app) l'interruttore non c'è e si legge perché; se manca solo su alcuni, sono elencati. / *New silent "ads and tracking" category, with the devices that do not apply it.*

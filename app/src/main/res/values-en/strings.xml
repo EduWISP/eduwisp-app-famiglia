@@ -393,4 +393,15 @@
     <string name="fw_silenziosa">No alerts: blocks banners and trackers, but does not send you the blocked sites. If an app stops working, allow its site.</string>
     <string name="fw_non_supportata">Not available: none of your child\'s devices applies it. Update the child app (the app-store version does not block ads).</string>
     <string name="fw_non_supportata_da">Not applied on: %1$s</string>
+    <string name="aiuto_pericolo_di">%1$s is in danger</string>
+    <string name="aiuto_bullismo_di">%1$s asks for help: someone is hurting them or making fun of them</string>
+    <string name="aiuto_da_quando">since %1$s</string>
+    <string name="aiuto_consiglio_pericolo">Call them now. If they do not answer and you are worried, call 112.</string>
+    <string name="aiuto_dove_si_trova">Where they are</string>
+    <string name="aiuto_ho_letto">I\'ve read it</string>
+    <string name="aiuto_a_scuola">at school</string>
+    <string name="aiuto_online">online</string>
+    <string name="aiuto_fuori">outside school</string>
+    <string name="aiuto_avviso">Request for help: %1$s</string>
+    <string name="canale_aiuto">Requests for help</string>
 </resources>
