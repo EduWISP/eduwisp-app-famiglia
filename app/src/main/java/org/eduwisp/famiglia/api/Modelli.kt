@@ -150,3 +150,58 @@ data class Persona(val id: Int, val persona: String, val istituto: String) {
         fun da(j: JSONObject) = Persona(j.getInt("id"), j.getString("persona"), j.getString("istituto"))
     }
 }
+
+/** SOS attivo (ADR-0045): chi, dove, chi sta andando. */
+data class Sos(
+    val uid: String,
+    val stato: String,
+    val studente: String,
+    val classe: String,
+    val il: String,
+    val pianta: String,
+    val zona: String,
+    val haPianta: Boolean,
+    val chiStaAndando: String,
+    val puoRispondere: Boolean,
+) {
+    companion object {
+        fun da(j: JSONObject) = Sos(
+            uid = j.getString("uid"),
+            stato = j.getString("stato"),
+            studente = j.getString("studente"),
+            classe = j.optString("classe"),
+            il = j.getString("il"),
+            pianta = j.optString("pianta_nome"),
+            zona = j.optString("zona"),
+            haPianta = !j.isNull("pianta"),
+            chiStaAndando = j.optString("chi_sta_andando"),
+            puoRispondere = j.optBoolean("puo_rispondere"),
+        )
+    }
+}
+
+/** Pianta di un SOS: zone in metri e punto stimato. */
+data class PiantaSos(
+    val nome: String,
+    val larghezza: Double,
+    val altezza: Double,
+    val zone: List<Triple<String, List<Pair<Double, Double>>, Boolean>>,
+    val x: Double?,
+    val y: Double?,
+    val incertezza: Double?,
+) {
+    companion object {
+        fun da(j: JSONObject) = PiantaSos(
+            nome = j.getString("nome"),
+            larghezza = j.getDouble("larghezza_m"),
+            altezza = j.getDouble("altezza_m"),
+            zone = j.getJSONArray("zone").oggetti().map { z ->
+                val p = z.getJSONArray("poligono")
+                Triple(z.getString("nome"), (0 until p.length()).map { p.getJSONArray(it).let { xy -> xy.getDouble(0) to xy.getDouble(1) } }, z.getBoolean("questa"))
+            },
+            x = if (j.isNull("x")) null else j.getDouble("x"),
+            y = if (j.isNull("y")) null else j.getDouble("y"),
+            incertezza = if (j.isNull("incertezza_m")) null else j.getDouble("incertezza_m"),
+        )
+    }
+}

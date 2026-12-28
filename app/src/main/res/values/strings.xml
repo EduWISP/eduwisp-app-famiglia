@@ -415,4 +415,13 @@
     <string name="segnala_scuola_invia">Invia alla scuola</string>
     <string name="aiuto_ho_letto_ok">Chiudi</string>
     <string name="aiuto_inoltra_scuola">Inoltra alla scuola</string>
+    <string name="sos_banner">SOS: %1$s %2$s</string>
+    <string name="sos_senza_zona">Posizione non disponibile</string>
+    <string name="sos_sta_andando">sta andando: %1$s</string>
+    <string name="sos_apri">Apri</string>
+    <string name="sos_chiuso">SOS chiuso.</string>
+    <string name="sos_vado">Sto andando</string>
+    <string name="sos_esito">Com’è andata (una riga)</string>
+    <string name="sos_chiudi">Chiudi l’SOS</string>
+    <string name="caricamento">Caricamento…</string>
 </resources>

@@ -263,6 +263,7 @@ private sealed interface Pagina {
     data object VediCome : Pagina
     data class Sicurezza(val famiglia: Boolean) : Pagina
     data object ServerFamiglia : Pagina
+    data class Sos(val uid: String) : Pagina
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -272,6 +273,9 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
     var io by remember { mutableStateOf<Io?>(null) }
     var errore by remember { mutableStateOf<String?>(null) }
     var pagina by remember { mutableStateOf<Pagina?>(null) }
+    // SOS a scuola (ADR-0045): controllati ogni 15 secondi finché l'app è aperta.
+    var sosAttivi by remember { mutableStateOf<List<org.eduwisp.famiglia.api.Sos>>(emptyList()) }
+    ControlloSos(sessione) { sosAttivi = it }
     var aggiorna by remember { mutableIntStateOf(0) }
     var menuRuoli by remember { mutableStateOf(false) }
     var menuAccount by remember { mutableStateOf(false) }
@@ -431,6 +435,7 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
         },
     ) { margini ->
         Column(Modifier.padding(margini).fillMaxSize()) {
+            sosAttivi.forEach { s -> BannerSos(s) { pagina = Pagina.Sos(s.uid) } }
             if (dati?.solaLettura == true) {
                 Banner(
                     dati.vediCome?.let { stringResource(R.string.banner_vedi_come, it) } ?: stringResource(R.string.banner_sola_lettura),
@@ -486,6 +491,7 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
                     if (p.famiglia) sessione::apiControllo else sessione::api,
                     !p.famiglia && dati?.solaLettura == true,
                 ) { pagina = null; aggiorna++ }
+                is Pagina.Sos -> DettaglioSos(sessione, p.uid, true) { pagina = null }
                 Pagina.ServerFamiglia -> Protetto {
                     ServerFamiglia(
                         sessione,
