@@ -435,6 +435,25 @@ fun SchedaFiglioControllo(
             avviso?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         }
 
+        // 0. Richieste di aiuto (ADR-0043): prima di tutto quelle da leggere; se sono tutte lette, l'ultima.
+        for (a in f.aiuto.filter { !it.letta }.ifEmpty { f.aiuto.take(1) }) {
+            item(key = "aiuto${a.id}") {
+                val studente = sessione.abbinamenti.studente(f.id)
+                var inoltra by remember { mutableStateOf(false) }
+                AiutoScheda(
+                    f.nome,
+                    a,
+                    solaLettura,
+                    quando = { fa(it) },
+                    onLetta = { esegui { sessione.controllo().aiutoLetto(a.id) } },
+                    onInoltra = studente?.let { { inoltra = true } },
+                )
+                if (inoltra && studente != null) {
+                    SegnalaScuola(sessione, studente, a.testo, a.luogo, a.daQuando, onChiudi = { inoltra = false })
+                }
+            }
+        }
+
         // 1. Cose da decidere, in alto.
         val inAttesa = f.richieste.filter { it.stato == "pending" }
         for (r in inAttesa) {
@@ -958,6 +977,7 @@ fun testoAvviso(ctx: Context, tipo: String, dettaglio: String, dispositivo: Stri
     "web_request" -> ctx.getString(R.string.fw_avviso_richiesta)
     "web_age" -> ctx.getString(R.string.fw_avviso_fascia, dettaglio)
     "web_summary" -> ctx.getString(R.string.fw_avviso_riepilogo, dettaglio)
+    "help" -> ctx.getString(R.string.aiuto_avviso, dettaglio)
     else -> dettaglio
 }
 

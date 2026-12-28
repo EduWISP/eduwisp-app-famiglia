@@ -140,6 +140,9 @@ class ControlloApi(
     /** Filtro web (ADR-0042): `categorie` ({categoria: bloccata}, solo le differenze dalla base), `consentiti`, `bloccati`. */
     fun filtroWeb(id: Int, campi: JSONObject): Esito<Unit> = chiama("PUT", "figli/$id/filtro-web", campi) { }
 
+    /** Richiesta di aiuto vista: spegne anche il suo avviso (ADR-0043). */
+    fun aiutoLetto(id: Int): Esito<Unit> = chiama("POST", "aiuto/$id/letto", JSONObject()) { }
+
     /** Richiesta del figlio di aprire un sito: se approvata il sito diventa consentito. */
     fun decidiSito(richiesta: Int, approva: Boolean): Esito<Unit> =
         chiama("POST", "filtro-web/richieste/$richiesta", JSONObject().put("approva", approva)) { }
@@ -202,6 +205,38 @@ data class CategoriaWeb(
 )
 
 data class TentativoWeb(val sito: String, val categoria: String, val il: String)
+
+/** Richiesta di aiuto del figlio (ADR-0043): «danger» o «bullying». */
+data class RichiestaAiuto(
+    val id: Int,
+    val tipo: String,
+    val testo: String,
+    val luogo: String,
+    val daQuando: String,
+    val lat: Double?,
+    val lon: Double?,
+    val precisioneM: Double?,
+    val creata: String,
+    val letta: Boolean,
+) {
+    companion object {
+        fun da(j: JSONObject): RichiestaAiuto {
+            val p = j.optJSONObject("posizione")
+            return RichiestaAiuto(
+                id = j.getInt("id"),
+                tipo = j.getString("tipo"),
+                testo = j.optString("testo"),
+                luogo = j.optString("luogo"),
+                daQuando = j.optString("da_quando"),
+                lat = p?.getDouble("lat"),
+                lon = p?.getDouble("lon"),
+                precisioneM = p?.takeIf { !it.isNull("accuracy") }?.getDouble("accuracy"),
+                creata = j.getString("creata"),
+                letta = !j.isNull("letta"),
+            )
+        }
+    }
+}
 
 data class RichiestaSito(val id: Int, val sito: String, val nota: String, val stato: String, val il: String)
 
@@ -352,6 +387,8 @@ data class FiglioControllo(
     val accessiPosizione: List<Pair<String, String>> = emptyList(),
     /** null = server senza filtro web. */
     val filtroWeb: FiltroWeb? = null,
+    /** Richieste di aiuto del figlio (ADR-0043), le più recenti prima. */
+    val aiuto: List<RichiestaAiuto> = emptyList(),
 ) {
     /** Telefoni ancora sotto controllo: quelli liberati dal genitore non contano per gli avvisi. */
     val telefoniAttivi: List<TelefonoFiglio> get() = telefoni.filter { !it.rimozioneConsentita }
@@ -402,6 +439,7 @@ data class FiglioControllo(
             mioRuolo = if (j.has("mio_ruolo")) j.optString("mio_ruolo") else null,
             accessiPosizione = j.optJSONArray("accessi_posizione")?.oggetti().orEmpty().map { it.getString("chi") to it.getString("il") },
             filtroWeb = j.optJSONObject("filtro_web")?.let(FiltroWeb::da),
+            aiuto = j.optJSONArray("aiuto")?.oggetti().orEmpty().map(RichiestaAiuto::da),
         )
 
         private fun telefono(t: JSONObject) = TelefonoFiglio(

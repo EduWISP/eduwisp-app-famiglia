@@ -393,4 +393,26 @@
     <string name="fw_silenziosa">Senza avvisi: blocca banner e tracciatori, ma non ti manda i siti bloccati. Se un\'app smette di funzionare, consenti il suo sito.</string>
     <string name="fw_non_supportata">Non disponibile: nessun dispositivo del figlio la applica. Aggiorna l\'app del figlio (la versione dei negozi di app non blocca la pubblicità).</string>
     <string name="fw_non_supportata_da">Non applicata su: %1$s</string>
+    <string name="aiuto_pericolo_di">%1$s è in pericolo</string>
+    <string name="aiuto_bullismo_di">%1$s chiede aiuto: dice di subire prepotenze o prese in giro</string>
+    <string name="aiuto_da_quando">da %1$s</string>
+    <string name="aiuto_consiglio_pericolo">Chiama subito. Se non risponde e sei in pensiero, chiama il 112.</string>
+    <string name="aiuto_dove_si_trova">Dove si trova</string>
+    <string name="aiuto_ho_letto">Ho letto</string>
+    <string name="aiuto_a_scuola">a scuola</string>
+    <string name="aiuto_online">online</string>
+    <string name="aiuto_fuori">fuori da scuola</string>
+    <string name="aiuto_avviso">Richiesta di aiuto: %1$s</string>
+    <string name="canale_aiuto">Richieste di aiuto</string>
+    <string name="segnala_scuola_titolo">Segnala alla scuola</string>
+    <string name="segnala_scuola_inviata">Segnalazione inviata alla scuola. Puoi seguirla dal portale della scuola.</string>
+    <string name="segnala_scuola_bullismo">Bullismo</string>
+    <string name="segnala_scuola_docente">Un docente</string>
+    <string name="segnala_scuola_chi_bullismo">Arriva al referente per il bullismo, al coordinatore di classe, al dirigente e ai vicepresidi. Non la vedono gli altri docenti né le altre famiglie.</string>
+    <string name="segnala_scuola_chi_docente">Arriva al dirigente, ai vicepresidi e al coordinatore di classe. Il docente segnalato non la vede.</string>
+    <string name="segnala_scuola_da_quando">Da quando? (facoltativo)</string>
+    <string name="segnala_scuola_cosa">Cosa è successo?</string>
+    <string name="segnala_scuola_invia">Invia alla scuola</string>
+    <string name="aiuto_ho_letto_ok">Chiudi</string>
+    <string name="aiuto_inoltra_scuola">Inoltra alla scuola</string>
 </resources>

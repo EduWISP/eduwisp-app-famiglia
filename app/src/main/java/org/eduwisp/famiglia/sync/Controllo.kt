@@ -58,7 +58,7 @@ class ControlloWorker(context: Context, params: WorkerParameters) : Worker(conte
 }
 
 /** Una novità del controllo familiare da notificare una volta sola ([chiave] stabile). */
-data class Novita(val chiave: String, val titolo: String, val testo: String) {
+data class Novita(val chiave: String, val titolo: String, val testo: String, val urgente: Boolean = false) {
     companion object {
         fun di(ctx: Context, f: FiglioControllo): List<Novita> {
             val l = mutableListOf<Novita>()
@@ -75,7 +75,7 @@ data class Novita(val chiave: String, val titolo: String, val testo: String) {
                 l += Novita("u:${t.id}:${t.aggiornamentoDisponibile}", f.nome, ctx.getString(R.string.notifica_aggiornamento, t.aggiornamentoDisponibile, t.modello))
             }
             for (a in f.avvisi.filter { !it.letto && it.tipo != "new_app" && it.tipo != "extra_time" }) {
-                l += Novita("a:${a.id}", f.nome, testoAvviso(ctx, a.tipo, a.dettaglio, a.dispositivo))
+                l += Novita("a:${a.id}", f.nome, testoAvviso(ctx, a.tipo, a.dettaglio, a.dispositivo), urgente = a.tipo == "help")
             }
             return l
         }
@@ -103,13 +103,25 @@ object Controllo {
     )
 
     /** Con il nome e il dettaglio; sulla schermata di blocco solo «Controllo familiare: una novità». */
+    /** Le richieste di aiuto (ADR-0043) hanno un canale a priorità alta, con suono anche se le altre sono silenziose. */
     fun notificaNovita(context: Context, n: Novita) = mostra(
-        context, "controllo", R.string.canale_controllo, 1000 + (n.chiave.hashCode() and 0xFFFFFF),
+        context, if (n.urgente) "aiuto" else "controllo", if (n.urgente) R.string.canale_aiuto else R.string.canale_controllo,
+        1000 + (n.chiave.hashCode() and 0xFFFFFF),
         n.titolo, n.testo,
         pubblica = context.resources.getQuantityString(R.plurals.notifica_controllo_testo, 1, 1),
+        importanza = if (n.urgente) NotificationManager.IMPORTANCE_HIGH else NotificationManager.IMPORTANCE_DEFAULT,
     )
 
-    private fun mostra(context: Context, canale: String, nomeCanale: Int, id: Int, titolo: String, testo: String, pubblica: String? = null) {
+    private fun mostra(
+        context: Context,
+        canale: String,
+        nomeCanale: Int,
+        id: Int,
+        titolo: String,
+        testo: String,
+        pubblica: String? = null,
+        importanza: Int = NotificationManager.IMPORTANCE_DEFAULT,
+    ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
@@ -117,7 +129,7 @@ object Controllo {
         }
         val nm = context.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel(canale, context.getString(nomeCanale), NotificationManager.IMPORTANCE_DEFAULT),
+            NotificationChannel(canale, context.getString(nomeCanale), importanza),
         )
         val apri = PendingIntent.getActivity(
             context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,

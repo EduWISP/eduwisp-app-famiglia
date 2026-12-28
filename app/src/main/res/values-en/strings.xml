@@ -393,4 +393,26 @@
     <string name="fw_silenziosa">No alerts: blocks banners and trackers, but does not send you the blocked sites. If an app stops working, allow its site.</string>
     <string name="fw_non_supportata">Not available: none of your child\'s devices applies it. Update the child app (the app-store version does not block ads).</string>
     <string name="fw_non_supportata_da">Not applied on: %1$s</string>
+    <string name="aiuto_pericolo_di">%1$s is in danger</string>
+    <string name="aiuto_bullismo_di">%1$s asks for help: someone is hurting them or making fun of them</string>
+    <string name="aiuto_da_quando">since %1$s</string>
+    <string name="aiuto_consiglio_pericolo">Call them now. If they do not answer and you are worried, call 112.</string>
+    <string name="aiuto_dove_si_trova">Where they are</string>
+    <string name="aiuto_ho_letto">I\'ve read it</string>
+    <string name="aiuto_a_scuola">at school</string>
+    <string name="aiuto_online">online</string>
+    <string name="aiuto_fuori">outside school</string>
+    <string name="aiuto_avviso">Request for help: %1$s</string>
+    <string name="canale_aiuto">Requests for help</string>
+    <string name="segnala_scuola_titolo">Report to the school</string>
+    <string name="segnala_scuola_inviata">Report sent to the school. You can follow it on the school portal.</string>
+    <string name="segnala_scuola_bullismo">Bullying</string>
+    <string name="segnala_scuola_docente">A teacher</string>
+    <string name="segnala_scuola_chi_bullismo">It goes to the anti-bullying contact, the class coordinator, the head teacher and deputies. Other teachers and families do not see it.</string>
+    <string name="segnala_scuola_chi_docente">It goes to the head teacher, the deputies and the class coordinator. The teacher you report does not see it.</string>
+    <string name="segnala_scuola_da_quando">Since when? (optional)</string>
+    <string name="segnala_scuola_cosa">What happened?</string>
+    <string name="segnala_scuola_invia">Send to the school</string>
+    <string name="aiuto_ho_letto_ok">Close</string>
+    <string name="aiuto_inoltra_scuola">Forward to the school</string>
 </resources>
