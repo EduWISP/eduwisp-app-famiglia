@@ -56,6 +56,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -79,6 +80,8 @@ import org.eduwisp.famiglia.StudenteScuola
 import org.eduwisp.famiglia.api.Accesso
 import org.eduwisp.famiglia.api.EduApi
 import org.eduwisp.famiglia.api.Esito
+import org.eduwisp.famiglia.api.PushStato
+import org.eduwisp.famiglia.push.Push
 import org.eduwisp.famiglia.api.Figlio
 import org.eduwisp.famiglia.api.FiglioBreve
 import org.eduwisp.famiglia.api.Io
@@ -276,6 +279,9 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
     // SOS a scuola (ADR-0045): controllati ogni 15 secondi finché l'app è aperta.
     var sosAttivi by remember { mutableStateOf<List<org.eduwisp.famiglia.api.Sos>>(emptyList()) }
     ControlloSos(sessione) { sosAttivi = it }
+    // Notifiche immediate (ADR-0046): stato sul server della scuola, per spiegare come attivarle.
+    val contesto = LocalContext.current
+    var push by remember { mutableStateOf<PushStato?>(null) }
     var aggiorna by remember { mutableIntStateOf(0) }
     var menuRuoli by remember { mutableStateOf(false) }
     var menuAccount by remember { mutableStateOf(false) }
@@ -309,6 +315,11 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
     }
     // null finché non si sa; poi se il server ha il controllo familiare completo.
     var controllo by remember { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(aggiorna) {
+        if (Push.preferenze(contesto).getString(Push.INDIRIZZO, null) != null) Push.inviaIndirizzo(contesto)
+        push = (io { sessione.api().pushStato() } as? Esito.Ok)?.valore
+    }
+
     LaunchedEffect(aggiorna) {
         val e = io { sessione.controllo().figli() }
         controllo = e is Esito.Ok || (e is Esito.Errore && e.codice != 404)
@@ -399,6 +410,7 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
                             Sblocco.blocca()
                             scope.launch {
                                 if (sessione.serverFamiglia != null) io { sessione.apiControllo().esci() }
+                                Push.disattiva(contesto)
                                 io { sessione.api().esci() }
                                 onEsci()
                             }
@@ -436,6 +448,11 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
     ) { margini ->
         Column(Modifier.padding(margini).fillMaxSize()) {
             sosAttivi.forEach { s -> BannerSos(s) { pagina = Pagina.Sos(s.uid) } }
+            push?.let { st ->
+                if (st.disponibili && !st.attive && dati?.solaLettura != true) {
+                    RiquadroPush(st, contesto) { aggiorna++ }
+                }
+            }
             if (dati?.solaLettura == true) {
                 Banner(
                     dati.vediCome?.let { stringResource(R.string.banner_vedi_come, it) } ?: stringResource(R.string.banner_sola_lettura),
@@ -736,4 +753,25 @@ private fun voceTitolo(v: VoceMenu): String = when (v.id) {
     "figli" -> stringResource(R.string.menu_figli)
     CONTROLLO -> stringResource(R.string.menu_controllo)
     else -> v.titolo
+}
+
+@Composable
+private fun RiquadroPush(stato: PushStato, contesto: android.content.Context, onCambiato: () -> Unit) {
+    val server = stato.server.orEmpty()
+    val errore = Push.preferenze(contesto).getString(Push.ERRORE, null)
+    Surface(color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Text(stringResource(R.string.push_titolo), style = MaterialTheme.typography.titleSmall)
+            Text(
+                if (errore != null) stringResource(R.string.push_errore, errore, server) else stringResource(R.string.push_spiega, server),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            if (Push.distributoreInstallato(contesto)) {
+                TextButton(onClick = {
+                    (contesto as? android.app.Activity)?.let { Push.attiva(it) }
+                    onCambiato()
+                }) { Text(stringResource(R.string.push_attiva)) }
+            }
+        }
+    }
 }

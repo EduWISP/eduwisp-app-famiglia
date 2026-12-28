@@ -424,4 +424,12 @@
     <string name="sos_esito">Com’è andata (una riga)</string>
     <string name="sos_chiudi">Chiudi l’SOS</string>
     <string name="caricamento">Caricamento…</string>
+    <string name="canale_sos">Allarmi SOS a scuola</string>
+    <string name="notifica_sos_titolo">SOS a scuola</string>
+    <string name="notifica_sos_testo">Tuo figlio ha chiesto aiuto a scuola: apri l\'app per vedere dove.</string>
+    <string name="push_titolo">Notifiche immediate per l\'SOS non attive</string>
+    <string name="push_spiega">Per ricevere l\'SOS anche ad app chiusa installa l\'app ntfy (F-Droid o Google Play) e nelle sue impostazioni metti come server predefinito: %1$s</string>
+    <string name="push_attiva">Attiva</string>
+    <string name="push_errore">Il server non ha accettato l\'indirizzo: %1$s. Nell\'app ntfy il server predefinito deve essere %2$s.</string>
+    <string name="notifica_sos_dove">Allarme: tuo figlio chiede aiuto a scuola, in %1$s. Apri l\'app.</string>
 </resources>

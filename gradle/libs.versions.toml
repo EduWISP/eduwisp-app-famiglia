@@ -3,6 +3,7 @@
 agp = "9.5.3"
 kotlin = "2.4.21"
 work = "2.12.0"
+unifiedpush = "3.3.6"
 junit = "4.13.2"
 json = "20261213"
 composeBom = "2026.12.00"
@@ -12,6 +13,7 @@ biometric = "1.4.0"
 [libraries]
 # Solo per disegnare il QR (Apache-2.0).
 zxing-core = { module = "com.google.zxing:core", version = "3.6.0" }
+unifiedpush-connector = { module = "org.unifiedpush.android:connector", version.ref = "unifiedpush" }
 androidx-work-runtime = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
