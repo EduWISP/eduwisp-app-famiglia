@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+## 1.3.0 — 2026-12-29
+
 - Notifiche immediate (ADR-0046): con l'app ntfy configurata sul server della scuola, l'SOS del figlio arriva anche ad app chiusa, con una notifica d'allarme senza nomi sulla schermata di blocco. Un riquadro spiega come attivarle. Libreria UnifiedPush connector 3.3.6 (Apache 2.0). / *Immediate SOS notifications through UnifiedPush.*
 
 ## 1.2.0 — 2026-12-28
